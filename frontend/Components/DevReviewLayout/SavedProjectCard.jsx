@@ -2,26 +2,27 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Bookmark, Code2, Heart } from "lucide-react";
-import { getProjectLikesCount } from "@/utils/projectCounts";
+import { Bookmark, Code2, Heart, MessageSquare, Trash2 } from "lucide-react";
+import { getProjectLikesCount, getProjectReviewsCount } from "@/utils/projectCounts";
 
 export function SavedProjectsEmptyState() {
   const router = useRouter();
 
   return (
-    <div className="bg-surface border border-line rounded-[24px] p-5 sm:p-8 text-center shadow-sm">
-      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-surface-2 rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
-        <Bookmark className="w-7 h-7 sm:w-8 sm:h-8 text-muted" />
+    <div className="bg-surface border border-dashed border-line rounded-2xl p-10 text-center space-y-3">
+      <div className="w-11 h-11 bg-accent-soft text-accent rounded-xl flex items-center justify-center mx-auto">
+        <Bookmark className="w-5 h-5" strokeWidth={1.75} />
       </div>
-      <h3 className="text-base sm:text-lg font-bold text-ink mb-1.5 sm:mb-2">No Saved Projects</h3>
-      <p className="text-muted font-medium max-w-sm mx-auto text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6">
-        Projects you save while browsing will appear here.
-      </p>
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-ink">No Saved Projects</h3>
+        <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed">
+          Projects you bookmark while exploring will appear here for quick access.
+        </p>
+      </div>
       <button
         type="button"
         onClick={() => router.push("/projects/explore")}
-        className="bg-page border border-line text-ink px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-surface-2 hover:border-accent/30 transition-colors shadow-sm"
+        className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
       >
         Explore Projects
       </button>
@@ -29,62 +30,103 @@ export function SavedProjectsEmptyState() {
   );
 }
 
-export default function SavedProjectCard({ project, onRemove }) {
+export default function SavedProjectCard({ project, onRemove, onUnsave }) {
   const router = useRouter();
+  const removeHandler = onRemove || onUnsave;
 
   return (
-    <motion.article
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
-      className="bg-surface border border-line rounded-[24px] overflow-hidden group shadow-sm hover:shadow-xl hover:shadow-accent/5 hover:border-accent/30 cursor-pointer transition-all duration-300"
+    <article
+      onClick={() => router.push(`/projects/${project._id}`)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          router.push(`/projects/${project._id}`);
+        }
+      }}
+      className="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between h-full cursor-pointer group hover:border-accent/45 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <button
-        type="button"
-        onClick={() => router.push(`/projects/${project._id}`)}
-        className="w-full text-left"
-        aria-label={`View project: ${project.title}`}
-      >
-        <div className="h-36 sm:h-44 bg-surface-2 border-b border-line relative overflow-hidden">
-          {onRemove && (
-            <button
-              type="button"
-              onClick={(event) => { event.stopPropagation(); onRemove(event, project._id); }}
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-xl bg-surface/90 border border-line text-accent flex items-center justify-center shadow-sm hover:bg-accent hover:text-accent-ink transition-colors"
-              aria-label="Remove from saved projects"
-              title="Remove from saved"
-            >
-              <Bookmark className="w-4 h-4 fill-current" />
-            </button>
-          )}
-          {project.thumbnail ? (
-            <Image fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out" src={project.thumbnail} alt={project.title} />
-          ) : (
-            <div className="flex items-center justify-center h-full text-muted"><Code2 className="w-8 h-8 opacity-40" /></div>
+      {/* Thumbnail */}
+      <div className="relative aspect-video w-full bg-surface-2 border-b border-line overflow-hidden">
+        {project.thumbnail ? (
+          <Image
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            src={project.thumbnail}
+            alt={project.title}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full text-muted">
+            <Code2 className="w-7 h-7 opacity-40" strokeWidth={1.5} />
+          </div>
+        )}
+
+        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent text-accent-ink text-[11px] font-medium">
+          <Bookmark className="w-3 h-3 fill-current" strokeWidth={2} />
+          <span>Saved</span>
+        </span>
+      </div>
+
+      {/* Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-ink truncate group-hover:text-accent transition-colors">
+            {project.title}
+          </h3>
+          <p className="text-xs text-muted leading-relaxed line-clamp-2">
+            {project.description || "No description provided for this project."}
+          </p>
+
+          {(project.techStack || []).length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {project.techStack.slice(0, 3).map((tech, idx) => (
+                <span
+                  key={idx}
+                  className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[11px] font-medium"
+                >
+                  {tech}
+                </span>
+              ))}
+              {project.techStack.length > 3 && (
+                <span className="px-2 py-0.5 rounded-md bg-surface-2 text-muted text-[11px]">
+                  +{project.techStack.length - 3}
+                </span>
+              )}
+            </div>
           )}
         </div>
 
-        <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
-          <div>
-            <h3 className="font-bold text-lg text-ink group-hover:text-accent transition-colors line-clamp-1">{project.title}</h3>
-            <p className="text-sm text-muted font-medium line-clamp-2 mt-1.5 leading-relaxed">{project.description || "No description provided for this project."}</p>
+        {/* Footer */}
+        <div className="flex items-center justify-between pt-3 border-t border-line">
+          <div className="flex items-center gap-3 text-xs text-muted tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 text-like" strokeWidth={1.75} />
+              {getProjectLikesCount(project)}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+              {getProjectReviewsCount(project)}
+            </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {(project.techStack || []).slice(0, 3).map((tech, idx) => (
-              <span key={idx} className="text-[10px] font-bold bg-page border border-line px-2.5 py-1 rounded-lg text-muted font-mono">{tech}</span>
-            ))}
-          </div>
-          <div className="pt-4 border-t border-surface-2 flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-0">
-              {project.owner?.profileImage ? (
-                <Image src={project.owner.profileImage} alt={project.owner.name || "Project owner"} width={28} height={28} className="w-7 h-7 rounded-full object-cover" />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-surface-2" />
-              )}
-              <span className="text-xs font-bold text-muted truncate">{project.owner?.name || project.owner?.username || "Developer"}</span>
-            </div>
-            <span className="flex items-center gap-1 text-xs font-bold text-muted"><Heart className="w-4 h-4 text-danger" />{getProjectLikesCount(project)}</span>
-          </div>
+
+          {removeHandler && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                removeHandler(e, project._id);
+              }}
+              aria-label={`Remove ${project.title} from saved`}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Remove</span>
+            </button>
+          )}
         </div>
-      </button>
-    </motion.article>
+      </div>
+    </article>
   );
 }
