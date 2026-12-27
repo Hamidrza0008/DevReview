@@ -3,58 +3,62 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import {
-  ArrowLeft, GitBranch, ExternalLink, Heart, MessageSquare,
-  Bookmark, Code2, Star, CheckCircle2, Edit3, Edit2, Trash2,
-  Calendar, Layers, Sparkles, AlertCircle, Loader2, Globe, Flame, ArrowUpRight
+  ArrowLeft,
+  GitBranch,
+  ExternalLink,
+  Heart,
+  MessageSquare,
+  Bookmark,
+  Code2,
+  Star,
+  Edit3,
+  Edit2,
+  Trash2,
+  Calendar,
+  AlertCircle,
+  Loader2,
+  Globe,
+  ArrowRight,
+  ChevronRight,
+  User as UserIcon,
 } from "lucide-react";
 import { getProjectById } from "@/services/getProjectByIdApi";
 import { deleteProject } from "@/services/editProjectApi";
 import { toggleLikes } from "@/services/toggleLikesApi";
 import { toggleSaveProject } from "@/services/savedProjectsApi";
-import { addReviews, deleteReview, editReview, getReviews } from "@/services/reviewApis";
+import {
+  addReviews,
+  deleteReview,
+  editReview,
+  getReviews,
+} from "@/services/reviewApis";
 import { ConfirmDialog } from "@/Components/shared";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
 
 function ProjectSkeleton() {
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.2 } }}
-      className="w-full py-6 animate-pulse"
-    >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="h-5 w-32 bg-line rounded-lg" />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 xl:col-span-8">
-            <div className="aspect-video bg-surface border-2 border-surface-2 rounded-[28px] shadow-sm shimmer" />
-          </div>
-
-          <div className="lg:col-span-5 xl:col-span-4 space-y-6">
-            <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 shadow-sm space-y-6">
-              <div className="space-y-3">
-                <div className="h-6 w-24 bg-surface-2 rounded-md shimmer" />
-                <div className="h-10 w-3/4 bg-surface-2 rounded-xl shimmer" />
-              </div>
-              <div className="h-16 w-full bg-surface-2 rounded-xl shimmer" />
-              <div className="space-y-2">
-                <div className="h-4 w-full bg-surface-2 rounded shimmer" />
-                <div className="h-4 w-5/6 bg-surface-2 rounded shimmer" />
-                <div className="h-4 w-4/6 bg-surface-2 rounded shimmer" />
-              </div>
-              <div className="pt-4 border-t border-surface-2 grid grid-cols-2 gap-3">
-                <div className="h-12 bg-surface-2 rounded-xl shimmer" />
-                <div className="h-12 bg-surface-2 rounded-xl shimmer" />
-              </div>
-            </div>
+    <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-9 space-y-4">
+          <SkeletonBox className="h-48 w-full rounded-2xl" />
+          <SkeletonBox className="h-12 w-full rounded-xl" />
+          <SkeletonBox className="aspect-video w-full rounded-2xl" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SkeletonBox className="h-44 rounded-2xl" />
+            <SkeletonBox className="h-44 rounded-2xl" />
           </div>
         </div>
+        <div className="lg:col-span-3 space-y-4">
+          <SkeletonBox className="h-44 rounded-2xl" />
+          <SkeletonBox className="h-36 rounded-2xl" />
+          <SkeletonBox className="h-40 rounded-2xl" />
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -62,18 +66,20 @@ export default function SingleProject() {
   const router = useRouter();
   const { id } = useParams();
   const { user } = useAuth();
-  
+  const { showToast } = useToast();
+
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
+  const [activeTab, setActiveTab] = useState("overview");
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
-  
+
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  
+
   const [reviews, setReviews] = useState([]);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewRating, setReviewRating] = useState(0);
@@ -83,71 +89,69 @@ export default function SingleProject() {
   const [reviewError, setReviewError] = useState("");
   const [reviewToDelete, setReviewToDelete] = useState(null);
 
-  const { showToast } = useToast();
-
   const currentLoggedInUserId = user?._id;
   const ownerId = project?.owner?._id?.toString();
-  const showManagementActions = ownerId && currentLoggedInUserId && ownerId === currentLoggedInUserId;
+  const showManagementActions =
+    ownerId && currentLoggedInUserId && ownerId === currentLoggedInUserId;
 
   useEffect(() => {
     let isMounted = true;
-    
+
     const fetchInitialData = async () => {
       if (!id) return;
-      
       try {
         setLoading(true);
         const [projectRes, reviewsRes] = await Promise.all([
           getProjectById(id),
-          getReviews(id)
+          getReviews(id),
         ]);
-        
+
         if (isMounted) {
           if (projectRes?.project) {
             setProject(projectRes.project);
-            setLiked(projectRes.isLiked);
-            setBookmarked(projectRes.isSaved || false);
+            setLiked(Boolean(projectRes.isLiked));
+            setBookmarked(Boolean(projectRes.isSaved));
             setLikesCount(projectRes.likesCount || 0);
           } else {
-            setError("Blueprint not found.");
+            setError("Project not found.");
           }
           if (reviewsRes?.reviews) {
             setReviews(reviewsRes.reviews);
           }
         }
-      } catch (err) {
+      } catch {
         if (isMounted) setError("Failed to fetch project details.");
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     };
 
     fetchInitialData();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const refreshReviews = async () => {
     try {
       const res = await getReviews(id);
       if (res?.reviews) setReviews(res.reviews);
-    } catch (err) {
-      console.error("Failed to refresh reviews", err);
+    } catch {
+      // silent
     }
   };
 
   const handleLikeButton = async () => {
     const previousLiked = liked;
     const previousCount = likesCount;
-    
+
     setLiked(!liked);
-    setLikesCount(liked ? likesCount - 1 : likesCount + 1);
+    setLikesCount(liked ? Math.max(0, likesCount - 1) : likesCount + 1);
 
     try {
       const res = await toggleLikes(id);
-      if (!res.success) throw new Error("Toggle failed");
-    } catch (err) {
+      if (!res?.success) throw new Error("Toggle failed");
+    } catch {
       setLiked(previousLiked);
       setLikesCount(previousCount);
       showToast("error", "Action failed. Please try again.");
@@ -161,7 +165,7 @@ export default function SingleProject() {
     try {
       const res = await toggleSaveProject(id);
       if (!res?.success) throw new Error("Toggle failed");
-    } catch (err) {
+    } catch {
       setBookmarked(previousBookmarked);
       showToast("error", "Action failed. Please try again.");
     }
@@ -171,15 +175,14 @@ export default function SingleProject() {
     try {
       setIsDeleting(true);
       const response = await deleteProject(id);
-
       if (response?.success) {
         showToast("success", "Project deleted successfully.");
-        setTimeout(() => router.push("/projects/my"), 1000);
+        setTimeout(() => router.push("/projects/my"), 800);
       } else {
         throw new Error("Deletion failed");
       }
-    } catch (error) {
-      showToast("error", "Failed to delete project workspace.");
+    } catch {
+      showToast("error", "Failed to delete project.");
       setIsDeleting(false);
       setShowDeleteConfirm(false);
     }
@@ -206,17 +209,19 @@ export default function SingleProject() {
       } else {
         const res = await addReviews(id, reviewRating, reviewComment);
         if (res && res.success === false) {
-          setReviewError(res.message || "You have already submitted a review for this project.");
+          setReviewError(
+            res.message || "You have already submitted a review for this project."
+          );
           return;
         }
         showToast("success", "Review published.");
       }
-      
+
       setReviewComment("");
       setReviewRating(0);
       setEditingReview(null);
       await refreshReviews();
-    } catch (err) {
+    } catch {
       setReviewError("An unexpected error occurred while processing your review.");
       showToast("error", "Failed to process review.");
     } finally {
@@ -225,15 +230,16 @@ export default function SingleProject() {
   };
 
   const handleEditReviewSetup = (review) => {
+    setActiveTab("reviews");
     setReviewError("");
     setReviewComment(review.review);
     setReviewRating(review.rating);
     setEditingReview(review);
-    document.getElementById("review-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  const handleReviewDelete = async (reviewId) => {
-    setReviewToDelete(reviewId);
+    setTimeout(() => {
+      document
+        .getElementById("review-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
   };
 
   const confirmReviewDelete = async () => {
@@ -242,7 +248,7 @@ export default function SingleProject() {
       await deleteReview(reviewToDelete);
       showToast("success", "Review removed.");
       await refreshReviews();
-    } catch (err) {
+    } catch {
       showToast("error", "Failed to delete review.");
     } finally {
       setReviewToDelete(null);
@@ -250,545 +256,693 @@ export default function SingleProject() {
   };
 
   const isThumbnailValid = project?.thumbnail && project.thumbnail.trim() !== "";
-  const avgRating = reviews.length > 0 ? (reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length).toFixed(1) : "0.0";
+  const hasLive = Boolean(project?.liveUrl && project.liveUrl.trim());
+  const hasRepo = Boolean(project?.githubUrl && project.githubUrl.trim());
+  const avgRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
+          reviews.length
+        ).toFixed(1)
+      : "0.0";
+
+  const formattedDate = project?.createdAt
+    ? new Date(project.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
+
+  const ownerName = project?.owner?.name || "Developer";
+  const ownerUsername = project?.owner?.username;
+  const ownerAvatar =
+    project?.owner?.profileImage ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      ownerName
+    )}&background=0D7A82&color=fff`;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-page">
+        <ProjectSkeleton />
+      </div>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <div className="min-h-screen bg-page flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-12 h-12 rounded-xl bg-danger/10 text-danger flex items-center justify-center mb-4">
+          <AlertCircle className="w-6 h-6" strokeWidth={1.75} />
+        </div>
+        <h2 className="text-base font-semibold text-ink mb-1">
+          {error || "Project not found"}
+        </h2>
+        <p className="text-xs text-muted mb-5">
+          This project may have been removed or is unavailable.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push("/projects/explore")}
+          className="px-4 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium cursor-pointer"
+        >
+          Back to Explore
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="relative bg-page min-h-screen w-full overflow-x-hidden [scrollbar-gutter:stable] text-ink font-sans antialiased selection:bg-accent/20 selection:text-accent">
-
-
-      <div className="absolute top-[-100px] right-[-100px] w-[600px] h-[600px] bg-linear-to-bl from-accent/25 via-accent-2/15 to-accent-2/10 rounded-full blur-[140px] pointer-events-none z-0" />
-      <div className="absolute top-[400px] left-[-200px] w-[500px] h-[500px] bg-linear-to-tr from-accent-2/20 to-info/10 rounded-full blur-[120px] pointer-events-none z-0" />
-      <div
-        className="fixed inset-0 opacity-[0.35] pointer-events-none z-0"
-        style={{ backgroundImage: `radial-gradient(var(--color-muted) 1px, transparent 1px)`, backgroundSize: "28px 28px" }}
-      />
-
-      <div className="relative z-10 w-full pb-24">
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <ProjectSkeleton key="skeleton" />
-          ) : error || !project ? (
-            <motion.div 
-              key="error"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-              className="flex items-center justify-center p-6 h-[80vh]"
-            >
-              <div className="bg-surface border-2 border-danger/20 rounded-[28px] p-8 max-w-md w-full text-center shadow-xl shadow-danger/5">
-                <div className="w-16 h-16 rounded-2xl bg-danger/10 flex items-center justify-center mx-auto mb-5 border border-danger/20">
-                  <AlertCircle className="w-8 h-8 text-danger" />
-                </div>
-                <h2 className="text-xl font-extrabold text-ink mb-2 tracking-tight">Workspace Unavailable</h2>
-                <p className="text-sm text-muted mb-6 font-medium">{error || "This project may have been deleted or set to private."}</p>
-                <button 
-                  onClick={() => router.push('/projects/explore')}
-                  className="bg-ink text-page px-6 py-3 rounded-xl font-bold hover:brightness-125 transition-colors w-full shadow-md cursor-pointer"
-                >
-                  Return to Explore
-                </button>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div 
-              key="content"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15, transition: { duration: 0.2 } }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-8"
-            >
-              <div className="flex items-center justify-between gap-4 border-b-2 border-surface-2 pb-4">
-                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold">
-                  <motion.button
-                    whileHover={{ x: -4 }}
-                    onClick={() => router.push("/projects/explore")}
-                    className="text-muted hover:text-accent transition-colors focus:outline-none cursor-pointer"
-                  >
-                    Explore
-                  </motion.button>
-                  <span className="text-muted/50">/</span>
-                  <span className="text-ink truncate max-w-[200px]">{project?.title || "Project"}</span>
-                </nav>
+    <div className="min-h-screen bg-page text-ink font-sans antialiased">
+      <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+        >
+          {/* Main Column */}
+          <div className="lg:col-span-9 space-y-4">
+            {/* Project Hero Header */}
+            <section className="relative rounded-2xl overflow-hidden border border-line bg-surface p-5 sm:p-6 space-y-4">
+              <div className="absolute inset-0 pointer-events-none select-none opacity-45">
+                <Image
+                  src="/assets/dashboard/light/hero-banner.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1280px) 100vw, 1100px"
+                  className="object-cover object-[right_64%] dark:hidden"
+                />
+                <Image
+                  src="/assets/dashboard/dark/hero-banner.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1280px) 100vw, 1100px"
+                  className="object-cover object-[right_64%] hidden dark:block"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-surface from-25% via-surface/85 via-50% to-transparent to-70%" />
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-                  <motion.div
-                    animate={{ y: [-4, 4, -4] }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="bg-surface border-2 border-surface-2 hover:border-accent/30 rounded-[28px] overflow-hidden shadow-xl shadow-accent/5 relative aspect-video group flex flex-col justify-between transition-colors duration-300"
+              {/* Breadcrumb & Top Links */}
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-muted min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => router.back()}
+                    className="inline-flex items-center gap-1 hover:text-ink transition-colors cursor-pointer shrink-0"
                   >
-                    
-                    <div className="flex items-center justify-between px-5 py-3 bg-surface/90 md:backdrop-blur-md border-b border-surface-2 shrink-0 z-10">
-                      <div className="flex items-center space-x-2">
-                        <span className="w-3 h-3 rounded-full bg-like shadow-sm" />
-                        <span className="w-3 h-3 rounded-full bg-star shadow-sm" />
-                        <span className="w-3 h-3 rounded-full bg-accent-2 shadow-sm" />
-                      </div>
-                      <div className="bg-page rounded-lg text-xs px-6 py-1.5 border border-line text-muted font-mono font-bold tracking-tight flex items-center gap-2">
-                        <Globe className="w-3 h-3 text-accent" />
-                        {(() => {
-                          if (!project.liveUrl) return "localhost:3000";
-                          try {
-                            return new URL(project.liveUrl).hostname;
-                          } catch {
-                            return "localhost:3000";
-                          }
-                        })()}
-                      </div>
-                      <div className="w-8" />
-                    </div>
-
-                    <div className="flex-1 relative overflow-hidden bg-linear-to-br from-accent-soft/50 to-surface-2 flex items-center justify-center">
-                      {isThumbnailValid ? (
-                        <Image
-                          src={project.thumbnail}
-                          alt={project.title}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 60vw"
-                          className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-accent-2">
-                          <div className="w-16 h-16 rounded-2xl bg-surface border border-accent/20 flex items-center justify-center shadow-sm mb-4">
-                            <Code2 className="w-8 h-8 opacity-60" />
-                          </div>
-                          <span className="text-xs font-mono font-extrabold uppercase tracking-widest bg-surface text-accent border border-accent/20 px-4 py-1.5 rounded-lg shadow-sm">
-                            Source Code Only
-                          </span>
-                        </div>
-                      )}
-
-                      {likesCount > 5 && (
-                        <div className="absolute top-4 left-4">
-                          <span className="text-[10px] font-extrabold px-3 py-1.5 rounded-lg shadow-md tracking-wide text-ink bg-star inline-flex items-center gap-1.5">
-                            <Flame className="w-3 h-3 fill-ink" /> Trending
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 backdrop-blur-[2px] transition-all duration-300 flex items-center justify-center pointer-events-none">
-                        {project.liveUrl && (
-                          <span className="bg-surface text-accent px-5 py-3 rounded-xl text-xs font-extrabold tracking-wide flex items-center gap-2 shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 pointer-events-auto">
-                            Open Live Preview <ArrowUpRight className="w-4 h-4 text-accent stroke-[3]" />
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
+                    <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Projects</span>
+                  </button>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                  <span className="font-medium text-ink truncate">
+                    {project.title}
+                  </span>
                 </div>
 
-
-                <div className="lg:col-span-5 xl:col-span-4 space-y-6">
-                  <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 shadow-xl shadow-accent/5 space-y-5">
-                    
-                    <div className="space-y-2">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-linear-to-r from-accent/10 to-accent-2/10 border border-accent/30 text-accent font-extrabold text-xs uppercase tracking-wider">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Project Blueprint</span>
-                      </div>
-                      <h1 className="text-2xl font-extrabold tracking-tight text-ink leading-tight">
-                        {project.title}
-                      </h1>
-                    </div>
-
-                    <div 
-                      onClick={() => router.push(`/users/${project.owner?.username}`)}
-                      className="flex items-center space-x-3 p-3.5 bg-page border border-line rounded-2xl cursor-pointer hover:border-accent/40 hover:bg-accent-soft/40 transition-colors group"
+                <div className="flex items-center gap-2 flex-wrap">
+                  {hasLive && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity"
                     >
-                      <Image
-                        src={project.owner?.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(project.owner?.name || 'U')}&background=E5E7EB&color=111827`}
-                        alt={project.owner?.username}
-                        width={40}
-                        height={40}
-                        className="w-10 h-10 rounded-full object-cover border-2 border-surface shadow-sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-bold text-ink truncate group-hover:text-accent transition-colors">
-                          {project.owner?.name || 'Developer'}
-                        </h4>
-                        <p className="text-xs text-muted font-medium font-mono truncate">
-                          @{project.owner?.username || 'anonymous'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="text-sm text-muted leading-relaxed line-clamp-4 font-medium">
-                      {project.description || "No description provided for this repository."}
-                    </p>
-
-                    <div className="flex items-center space-x-3 pt-2 text-sm font-bold text-muted">
-                      <span className="flex items-center space-x-1.5 bg-like/10 px-3 py-1.5 rounded-lg border border-like/20">
-                        <Heart className="w-4 h-4 text-like fill-like" />
-                        <span className="text-ink">{likesCount} Likes</span>
-                      </span>
-                      <span className="flex items-center space-x-1.5 bg-info/10 px-3 py-1.5 rounded-lg border border-info/20">
-                        <MessageSquare className="w-4 h-4 text-info" />
-                        <span className="text-ink">{reviews.length} Reviews</span>
-                      </span>
-                    </div>
-
-                    <div className="space-y-3 pt-5 border-t-2 border-page">
-                      <div className="grid grid-cols-2 gap-3">
-                        <motion.a
-                          whileHover={{ scale: 1.02, y: -2 }}
-                          whileTap={{ scale: 0.98 }}
-                          href={project.liveUrl || "#"}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`flex items-center justify-center space-x-2 font-extrabold text-sm py-3 px-4 rounded-xl transition-all ${project.liveUrl ? 'bg-linear-to-r from-accent to-accent-2 hover:brightness-110 text-accent-ink shadow-md shadow-accent/25' : 'bg-surface-2 text-muted pointer-events-none'}`}
-                        >
-                          <span>View Live</span>
-                          <ExternalLink className="w-4 h-4" />
-                        </motion.a>
-
-                        <motion.a
-                          whileHover={{ scale: 1.02, y: -2 }}
-                          whileTap={{ scale: 0.98 }}
-                          href={project.githubUrl || "#"}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`flex items-center justify-center space-x-2 font-extrabold text-sm py-3 px-4 rounded-xl transition-all ${project.githubUrl ? 'bg-ink hover:brightness-125 text-page shadow-md' : 'bg-surface-2 text-muted pointer-events-none'}`}
-                        >
-                          <GitBranch className="w-4 h-4" />
-                          <span>Source</span>
-                        </motion.a>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <motion.button
-                          whileTap={{ scale: 0.92 }}
-                          onClick={handleLikeButton}
-                          className={`flex items-center justify-center space-x-2 text-sm font-extrabold py-3 px-4 rounded-xl border-2 transition-all outline-none cursor-pointer ${
-                            liked
-                              ? 'bg-like/10 text-like border-like/30 shadow-sm shadow-like/10'
-                              : 'bg-surface text-ink border-line hover:bg-like/5 hover:border-like/30'
-                          }`}
-                        >
-                          <Heart className={`w-4 h-4 ${liked ? 'fill-like text-like' : ''}`} />
-                          <span>{liked ? 'Liked' : 'Like'}</span>
-                        </motion.button>
-
-                        <motion.button
-                          whileTap={{ scale: 0.92 }}
-                          onClick={handleSaveButton}
-                          className={`flex items-center justify-center space-x-2 text-sm font-extrabold py-3 px-4 rounded-xl border-2 transition-all outline-none cursor-pointer ${
-                            bookmarked
-                              ? 'bg-accent-soft text-accent border-accent/30 shadow-sm shadow-accent/10'
-                              : 'bg-surface text-ink border-line hover:bg-accent-soft/50 hover:border-accent/30'
-                          }`}
-                        >
-                          <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-accent text-accent' : ''}`} />
-                          <span>{bookmarked ? 'Saved' : 'Save'}</span>
-                        </motion.button>
-                      </div>
-                    </div>
-                  </div>
+                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>Live Demo</span>
+                    </a>
+                  )}
+                  {hasRepo && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-ink hover:border-accent/40 transition-colors"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>GitHub</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
+              {/* Identity */}
+              <div className="relative z-10 flex items-start gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 overflow-hidden relative">
+                  {isThumbnailValid ? (
+                    <Image
+                      src={project.thumbnail}
+                      alt={project.title}
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Code2 className="w-6 h-6" strokeWidth={1.75} />
+                  )}
+                </div>
 
-                <div className="lg:col-span-8 space-y-6">
-                  
-                  <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 shadow-sm hover:border-accent/30 transition-colors space-y-4">
-                    <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-accent-soft text-accent"><Layers className="w-4 h-4" /></span>
-                      Technology Stack
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {project.techStack?.length > 0 ? project.techStack.map((tech, index) => (
+                <div className="min-w-0 space-y-2 flex-1">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
+                      {project.title}
+                    </h1>
+                    {hasLive && (
+                      <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[11px] font-medium">
+                        Live
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-muted leading-relaxed max-w-2xl line-clamp-2">
+                    {project.description}
+                  </p>
+
+                  {project.techStack?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {project.techStack.map((tech, idx) => (
                         <span
-                          key={index}
-                          className="text-xs font-bold font-mono bg-page text-ink border border-surface-2 px-3 py-1.5 rounded-lg select-none hover:border-accent/30 hover:bg-accent-soft hover:text-accent transition-colors capitalize"
+                          key={idx}
+                          className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[11px] font-medium"
                         >
                           {tech}
                         </span>
-                      )) : (
-                        <span className="text-sm text-muted italic">No technologies listed.</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 shadow-sm hover:border-accent/30 transition-colors space-y-4">
-                    <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-info/10 text-info"><Code2 className="w-4 h-4" /></span>
-                      Implementation Details
-                    </h3>
-                    <p className="text-sm text-muted leading-relaxed whitespace-pre-wrap font-medium">
-                      {project.description || "No supplemental details available for this blueprint."}
-                    </p>
-                  </div>
-                </div>
-
-
-                <div className="lg:col-span-4 space-y-6">
-                  <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 shadow-sm space-y-5">
-                    <h3 className="text-sm font-extrabold text-ink">Repository Metadata</h3>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1 bg-page border border-surface-2 rounded-xl p-3">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted block">Likes</span>
-                        <p className="text-lg font-extrabold text-ink">{likesCount}</p>
-                      </div>
-                      <div className="space-y-1 bg-page border border-surface-2 rounded-xl p-3">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted block">Reviews</span>
-                        <p className="text-lg font-extrabold text-ink">{reviews.length}</p>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t-2 border-page space-y-3 text-sm font-semibold text-muted">
-                      <div className="flex justify-between items-center">
-                        <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-accent" /> Deployed</span>
-                        <span className="text-ink">
-                          {project.createdAt ? new Date(project.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
-                        </span>
-                      </div>
-                    </div>
-
-
-                    {showManagementActions && (
-                      <div className="pt-4 border-t-2 border-page space-y-3">
-                        <div className="flex flex-col gap-2 w-full">
-                          <motion.button
-                            whileHover={{ scale: 1.01 }}
-                            whileTap={{ scale: 0.99 }}
-                            onClick={() => router.push(`/projects/${id}/edit`)}
-                            className="w-full inline-flex items-center justify-center space-x-2 bg-surface border-2 border-line text-ink font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm hover:border-accent/40 hover:bg-accent-soft/40 transition-all cursor-pointer"
-                          >
-                            <Edit3 className="w-4 h-4 text-accent" />
-                            <span>Edit Workspace</span>
-                          </motion.button>
-
-                          <div className="relative w-full">
-                            <AnimatePresence>
-                              {showDeleteConfirm && (
-                                <motion.div 
-                                  initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                                  exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                                  className="absolute left-0 bottom-full mb-2 w-full bg-surface border-2 border-danger/30 rounded-xl p-4 shadow-xl z-50"
-                                >
-                                  <p className="text-xs font-bold text-ink mb-3">Permanently delete this project?</p>
-                                  <div className="flex gap-2">
-                                    <button type="button" onClick={() => setShowDeleteConfirm(false)} className="flex-1 bg-surface-2 text-muted text-xs font-bold py-2 rounded-lg hover:bg-line transition-colors cursor-pointer">Cancel</button>
-                                    <button type="button" onClick={executeDelete} disabled={isDeleting} className="flex-1 bg-danger text-accent-ink text-xs font-bold py-2 rounded-lg hover:brightness-110 transition-colors flex items-center justify-center cursor-pointer">
-                                      {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Confirm"}
-                                    </button>
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-
-                            <motion.button
-                              whileHover={{ scale: 1.01 }}
-                              whileTap={{ scale: 0.99 }}
-                              onClick={() => setShowDeleteConfirm(true)}
-                              className="w-full inline-flex items-center justify-center space-x-2 bg-danger/10 border-2 border-danger/20 text-danger font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm hover:bg-danger/20 transition-all cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              <span>Delete Project</span>
-                            </motion.button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-
-              <div className="bg-surface border-2 border-surface-2 rounded-[28px] p-6 md:p-8 shadow-sm space-y-8">
-                <div className="flex items-center justify-between border-b-2 border-surface-2 pb-4 flex-wrap gap-4">
-                  <div>
-                    <h3 className="text-lg font-extrabold text-ink flex items-center gap-2 tracking-tight">
-                      <MessageSquare className="w-5 h-5 text-info" />
-                      Peer Reviews
-                    </h3>
-                    <p className="text-sm text-muted mt-1 font-medium">Constructive feedback from the developer community.</p>
-                  </div>
-                  <div className="bg-star/10 border border-star/30 px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm">
-                    <Star className="w-5 h-5 text-star fill-star" />
-                    <span className="font-extrabold text-ink">{avgRating}</span>
-                    <span className="text-xs text-muted font-semibold">/ 5.0</span>
-                  </div>
-                </div>
-
-                {user && !showManagementActions && (
-                  <form id="review-form" onSubmit={handleReviewSubmit} className="bg-linear-to-br from-page to-accent-soft/30 border-2 border-line rounded-2xl p-6 space-y-5">
-                    <div className="space-y-2">
-                      <label className="text-xs font-extrabold uppercase tracking-wider text-muted block">
-                        Overall Rating
-                      </label>
-                      <div className="flex items-center space-x-1 cursor-pointer">
-                        {[1, 2, 3, 4, 5].map((starValue) => {
-                          const isFilled = hoveredRating ? starValue <= hoveredRating : starValue <= reviewRating;
-                          return (
-                            <button
-                              key={starValue}
-                              type="button"
-                              onClick={() => setReviewRating(starValue)}
-                              onMouseEnter={() => setHoveredRating(starValue)}
-                              onMouseLeave={() => setHoveredRating(0)}
-                              className="focus:outline-none transition-transform hover:scale-110 active:scale-95 cursor-pointer"
-                            >
-                              <Star className={`w-6 h-6 transition-colors ${isFilled ? "fill-star text-star stroke-star" : "text-line stroke-muted"}`} />
-                            </button>
-                          );
-                        })}
-                        {reviewRating > 0 && <span className="text-sm font-extrabold text-ink pl-3">{reviewRating} out of 5</span>}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="comment" className="text-xs font-extrabold uppercase tracking-wider text-muted block">
-                        Written Feedback
-                      </label>
-                      <textarea
-                        id="comment"
-                        rows={3}
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="Share your thoughts on the code quality, UX, and architecture..."
-                        className="w-full bg-surface border-2 border-line rounded-xl text-sm p-4 focus:outline-none focus:ring-4 focus:ring-accent/10 focus:border-accent-2 placeholder-muted transition-all resize-none shadow-sm"
-                      />
-                    </div>
-
-
-                    <AnimatePresence mode="wait">
-                      {reviewError && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0, y: -8 }}
-                          animate={{ opacity: 1, height: "auto", y: 0 }}
-                          exit={{ opacity: 0, height: 0, y: -8 }}
-                          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="flex items-start space-x-3 bg-danger/10 border border-danger/30 p-3.5 rounded-xl text-danger">
-                            <AlertCircle className="w-5 h-5 mt-0.5 shrink-0 text-danger" />
-                            <div className="flex-1 text-sm font-semibold tracking-wide leading-relaxed">
-                              {reviewError}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <div className="flex justify-end pt-2">
-                      {editingReview && (
-                        <button 
-                          type="button" 
-                          onClick={() => { setEditingReview(null); setReviewComment(""); setReviewRating(0); setReviewError(""); }}
-                          className="mr-3 text-sm font-bold text-muted hover:text-ink transition-colors px-4 py-2 cursor-pointer"
-                        >
-                          Cancel Edit
-                        </button>
-                      )}
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        type="submit"
-                        disabled={isSubmittingReview}
-                        className="flex items-center space-x-2 text-accent-ink font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md shadow-accent/25 transition-all disabled:opacity-70 cursor-pointer bg-linear-to-r from-accent to-accent-2 hover:brightness-110"
-                      >
-                        {isSubmittingReview && <Loader2 className="w-4 h-4 animate-spin" />}
-                        <span>{editingReview ? "Update Review" : "Publish Review"}</span>
-                      </motion.button>
-                    </div>
-                  </form>
-                )}
-
-                <div className="space-y-5">
-                  {reviews.length > 0 ? (
-                    reviews.map((review) => (
-                      <motion.div
-                        key={review._id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-5 bg-surface border-2 border-surface-2 hover:border-accent/30 rounded-2xl shadow-sm relative group transition-colors"
-                      >
-                        <div className="flex items-start space-x-4">
-                          <Image
-                            src={review.user?.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(review.user?.name || 'U')}&background=F1F5F9&color=111827`}
-                            alt="Reviewer"
-                            width={40}
-                            height={40}
-                            className="w-10 h-10 rounded-full object-cover border-2 border-line shrink-0"
-                          />
-                          <div className="flex-1 min-w-0 space-y-2">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                              <div>
-                                <h5 className="text-sm font-extrabold text-ink inline-block mr-2">
-                                  {review.user?.name || "Anonymous Developer"}
-                                </h5>
-                                <span className="text-xs text-muted font-mono font-semibold">
-                                  @{review.user?.username || "user"}
-                                </span>
-                              </div>
-                              
-                              <div className="flex items-center gap-3">
-                                <div className="flex items-center bg-star/10 border border-star/30 rounded-lg px-2 py-1">
-                                  {[...Array(5)].map((_, index) => (
-                                    <Star key={index} className={`w-3.5 h-3.5 ${index < review.rating ? 'fill-star text-star' : 'text-line stroke-line'}`} />
-                                  ))}
-                                </div>
-                                <span className="text-xs font-semibold text-muted">
-                                  {review.createdAt ? new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Just now"}
-                                </span>
-                              </div>
-                            </div>
-                            
-                            <p className="text-sm text-muted leading-relaxed font-medium">
-                              {review.review}
-                              {review.isEdited && <span className="ml-2 text-xs italic text-accent font-semibold">(Edited)</span>}
-                            </p>
-
-                            {review.user?._id?.toString() === currentLoggedInUserId && (
-                              <div className="pt-3 flex items-center gap-2">
-                                <button
-                                  onClick={() => handleEditReviewSetup(review)}
-                                  className="text-xs font-bold text-muted hover:text-accent transition-colors flex items-center gap-1 bg-surface-2 hover:bg-accent-soft px-3 py-1.5 rounded-lg cursor-pointer"
-                                >
-                                  <Edit2 className="w-3.5 h-3.5" /> Edit
-                                </button>
-                                <button
-                                  onClick={() => handleReviewDelete(review._id)}
-                                  className="text-xs font-bold text-muted hover:text-danger transition-colors flex items-center gap-1 bg-surface-2 hover:bg-danger/10 px-3 py-1.5 rounded-lg cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" /> Delete
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))
-                  ) : (
-                    <div className="text-center py-12 border-2 border-dashed border-line rounded-[28px] bg-linear-to-br from-page to-accent-soft/20">
-                      <div className="w-14 h-14 bg-surface rounded-2xl flex items-center justify-center mx-auto mb-4 border border-line shadow-sm">
-                        <MessageSquare className="w-6 h-6 text-accent-2" />
-                      </div>
-                      <p className="text-sm font-extrabold text-ink">No reviews yet</p>
-                      <p className="text-xs text-muted mt-1 font-medium">Be the first to share your thoughts on this project.</p>
+                      ))}
                     </div>
                   )}
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              {/* Metrics Strip */}
+              <div className="relative z-10 flex flex-wrap items-center gap-5 pt-1 text-xs text-muted tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  <Heart className="w-3.5 h-3.5 text-like" strokeWidth={1.75} />
+                  <strong className="text-ink font-semibold">{likesCount}</strong> Likes
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                  <strong className="text-ink font-semibold">{reviews.length}</strong> Reviews
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-star fill-star" strokeWidth={1.75} />
+                  <strong className="text-ink font-semibold">{avgRating}</strong> Avg Rating
+                </span>
+                {formattedDate && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-muted" strokeWidth={1.75} />
+                    <span>{formattedDate}</span>
+                  </span>
+                )}
+              </div>
+            </section>
+
+            {/* Tabs */}
+            <div
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+              role="tablist"
+              aria-label="Project sections"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "overview"}
+                onClick={() => setActiveTab("overview")}
+                className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  activeTab === "overview"
+                    ? "bg-accent text-accent-ink"
+                    : "bg-surface border border-line text-muted hover:text-ink"
+                }`}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "reviews"}
+                onClick={() => setActiveTab("reviews")}
+                className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  activeTab === "reviews"
+                    ? "bg-accent text-accent-ink"
+                    : "bg-surface border border-line text-muted hover:text-ink"
+                }`}
+              >
+                <span>Reviews</span>
+                <span className="tabular-nums opacity-80">({reviews.length})</span>
+              </button>
+            </div>
+
+            {activeTab === "overview" ? (
+              <div className="space-y-4">
+                {/* Full Showcase Image */}
+                <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-line bg-surface-2">
+                  {isThumbnailValid ? (
+                    <Image
+                      src={project.thumbnail}
+                      alt={project.title}
+                      fill
+                      priority
+                      sizes="(max-width: 1280px) 100vw, 1000px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full text-muted gap-2">
+                      <Code2 className="w-10 h-10 opacity-40" />
+                      <p className="text-xs">No project preview uploaded</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Overview + Tech Stack Row */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                  <section className="md:col-span-7 bg-surface border border-line rounded-2xl p-5 space-y-3">
+                    <h2 className="text-sm font-semibold text-ink">
+                      Project Overview
+                    </h2>
+                    <p className="text-xs sm:text-sm text-muted leading-relaxed whitespace-pre-line">
+                      {project.description}
+                    </p>
+                  </section>
+
+                  <section className="md:col-span-5 bg-surface border border-line rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-semibold text-ink">Tech Stack</h2>
+                      <span className="text-xs text-muted tabular-nums">
+                        {project.techStack?.length || 0} tools
+                      </span>
+                    </div>
+                    {project.techStack?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {project.techStack.map((tech, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2.5 py-1.5 rounded-xl bg-page border border-line text-xs font-medium text-ink"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted">No technologies listed.</p>
+                    )}
+                  </section>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Review Form */}
+                <section
+                  id="review-form"
+                  className="bg-surface border border-line rounded-2xl p-5 space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-ink">
+                      {editingReview ? "Edit Your Review" : "Write a Review"}
+                    </h2>
+                    {editingReview && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingReview(null);
+                          setReviewComment("");
+                          setReviewRating(0);
+                          setReviewError("");
+                        }}
+                        className="text-xs font-medium text-muted hover:text-ink cursor-pointer"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleReviewSubmit} className="space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted mr-1">Rating:</span>
+                      {[1, 2, 3, 4, 5].map((starVal) => (
+                        <button
+                          key={starVal}
+                          type="button"
+                          onMouseEnter={() => setHoveredRating(starVal)}
+                          onMouseLeave={() => setHoveredRating(0)}
+                          onClick={() => setReviewRating(starVal)}
+                          aria-label={`Rate ${starVal} stars`}
+                          className="p-0.5 cursor-pointer"
+                        >
+                          <Star
+                            className={`w-5 h-5 transition-colors ${
+                              starVal <= (hoveredRating || reviewRating)
+                                ? "text-star fill-star"
+                                : "text-line"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+
+                    <textarea
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      rows={3}
+                      placeholder="Share constructive feedback on architecture, UI, or code quality..."
+                      className="w-full p-3 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none"
+                    />
+
+                    {reviewError && (
+                      <p className="text-xs text-danger" role="alert">
+                        {reviewError}
+                      </p>
+                    )}
+
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={isSubmittingReview}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                      >
+                        {isSubmittingReview && (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        )}
+                        <span>
+                          {editingReview ? "Update Review" : "Submit Review"}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                {/* Reviews List */}
+                {reviews.length === 0 ? (
+                  <div className="bg-surface border border-line rounded-2xl p-10 text-center space-y-2">
+                    <MessageSquare className="w-6 h-6 text-muted mx-auto" strokeWidth={1.5} />
+                    <p className="text-sm font-semibold text-ink">No reviews yet</p>
+                    <p className="text-xs text-muted">
+                      Be the first developer to share feedback on this project.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {reviews.map((rev, idx) => {
+                      const reviewerName = rev.user?.name || "Developer";
+                      const isMyReview =
+                        currentLoggedInUserId &&
+                        rev.user?._id === currentLoggedInUserId;
+                      return (
+                        <article
+                          key={rev._id || idx}
+                          className="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-9 h-9 rounded-full bg-accent-soft border border-line text-accent text-xs font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+                                {rev.user?.profileImage ? (
+                                  <img
+                                    src={rev.user.profileImage}
+                                    alt={reviewerName}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  reviewerName.substring(0, 2).toUpperCase()
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-ink truncate">
+                                  {reviewerName}
+                                </p>
+                                <div className="flex items-center gap-1 mt-0.5">
+                                  {[...Array(5)].map((_, sIdx) => (
+                                    <Star
+                                      key={sIdx}
+                                      className={`w-3 h-3 ${
+                                        sIdx < (rev.rating || 0)
+                                          ? "text-star fill-star"
+                                          : "text-line"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            {isMyReview && (
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditReviewSetup(rev)}
+                                  aria-label="Edit review"
+                                  className="w-7 h-7 rounded-lg border border-line bg-page text-muted hover:text-ink flex items-center justify-center cursor-pointer"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setReviewToDelete(rev._id)}
+                                  aria-label="Delete review"
+                                  className="w-7 h-7 rounded-lg border border-line bg-page text-muted hover:text-danger flex items-center justify-center cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          <p className="text-[13px] text-muted leading-relaxed">
+                            {rev.review}
+                          </p>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Bottom Community Banner */}
+            <div className="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-ink">
+                  Keep building, keep growing
+                </p>
+                <p className="text-[11px] text-muted mt-0.5">
+                  Explore more projects and connect with developers on DevReview.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => router.push("/projects/explore")}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+              >
+                <span>Explore Projects</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+
+          {/* Right Sidebar Rail */}
+          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-6">
+            {/* Status & Links */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    hasLive ? "bg-ok" : "bg-accent"
+                  }`}
+                />
+                <span className="text-xs font-semibold text-ink">
+                  {hasLive ? "Project is Live" : "Source Available"}
+                </span>
+              </div>
+              {formattedDate && (
+                <p className="text-[11px] text-muted">
+                  Published on {formattedDate}
+                </p>
+              )}
+
+              <div className="space-y-2 pt-1">
+                {hasLive && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full h-9 rounded-xl bg-accent text-accent-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+                  >
+                    <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Visit Live Site</span>
+                  </a>
+                )}
+                {hasRepo && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full h-9 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <GitBranch className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>View Source Code</span>
+                  </a>
+                )}
+              </div>
+            </section>
+
+            {/* Author Card */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-ink">Author</h2>
+                {ownerUsername && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/users/${ownerUsername}`)}
+                    className="text-xs font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    View Profile
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Image
+                  src={ownerAvatar}
+                  alt={ownerName}
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 rounded-full object-cover ring-1 ring-line shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-ink truncate">
+                    {ownerName}
+                  </p>
+                  {ownerUsername && (
+                    <p className="text-[11px] text-muted truncate">
+                      @{ownerUsername}
+                    </p>
+                  )}
+                </div>
+                <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-medium shrink-0">
+                  Owner
+                </span>
+              </div>
+
+              {!showManagementActions && project.owner?._id && (
+                <button
+                  type="button"
+                  onClick={() => router.push(`/messages/user/${project.owner._id}`)}
+                  className="w-full h-9 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 hover:text-accent inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <UserIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Message Author</span>
+                </button>
+              )}
+            </section>
+
+            {/* Project Stats */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+              <h2 className="text-sm font-semibold text-ink">Project Stats</h2>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-2.5 rounded-xl bg-page border border-line">
+                  <p className="text-sm font-semibold text-ink tabular-nums">
+                    {likesCount}
+                  </p>
+                  <p className="text-[10px] text-muted">Likes</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-page border border-line">
+                  <p className="text-sm font-semibold text-ink tabular-nums">
+                    {reviews.length}
+                  </p>
+                  <p className="text-[10px] text-muted">Reviews</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-page border border-line">
+                  <p className="text-sm font-semibold text-ink tabular-nums">
+                    {avgRating} ★
+                  </p>
+                  <p className="text-[10px] text-muted">Avg Rating</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-page border border-line">
+                  <p className="text-sm font-semibold text-ink tabular-nums">
+                    {project.techStack?.length || 0}
+                  </p>
+                  <p className="text-[10px] text-muted">Tech Stack</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Quick Actions */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-2">
+              <h2 className="text-sm font-semibold text-ink mb-1">Quick Actions</h2>
+
+              <button
+                type="button"
+                onClick={handleLikeButton}
+                className={`w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  liked
+                    ? "bg-like/10 border-like/30 text-like"
+                    : "bg-page border-line text-ink hover:border-accent/40"
+                }`}
+              >
+                <Heart
+                  className={`w-3.5 h-3.5 ${liked ? "fill-current" : ""}`}
+                  strokeWidth={1.75}
+                />
+                <span>{liked ? "Liked Project" : "Like Project"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveButton}
+                className={`w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  bookmarked
+                    ? "bg-accent-soft border-accent/30 text-accent"
+                    : "bg-page border-line text-ink hover:border-accent/40"
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${bookmarked ? "fill-current" : ""}`}
+                  strokeWidth={1.75}
+                />
+                <span>{bookmarked ? "Saved Project" : "Save Project"}</span>
+              </button>
+
+              {showManagementActions && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/projects/${id}/edit`)}
+                    className="w-full h-9 px-3 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 hover:text-accent flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 text-muted" strokeWidth={1.75} />
+                    <span>Edit Project</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="w-full h-9 px-3 rounded-xl bg-page border border-line text-xs font-medium text-danger hover:bg-danger/10 hover:border-danger/30 flex items-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>{isDeleting ? "Deleting..." : "Delete Project"}</span>
+                  </button>
+                </>
+              )}
+            </section>
+          </aside>
+        </motion.div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={executeDelete}
+        title="Delete Project?"
+        message="This will permanently delete this project and all its reviews. This action cannot be undone."
+        confirmLabel={isDeleting ? "Deleting..." : "Delete"}
+        variant="danger"
+      />
 
       <ConfirmDialog
         isOpen={!!reviewToDelete}
         onClose={() => setReviewToDelete(null)}
         onConfirm={confirmReviewDelete}
-        title="Delete this review?"
-        message="This will permanently remove your review. This action cannot be undone."
-        confirmLabel="Delete Review"
+        title="Delete Review?"
+        message="Are you sure you want to delete your review?"
+        confirmLabel="Delete"
         variant="danger"
       />
     </div>
