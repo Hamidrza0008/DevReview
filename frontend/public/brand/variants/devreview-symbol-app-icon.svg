@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>DevReview</title><rect width="256" height="256" rx="57.6" fill="#06151C"/><g transform="translate(47.36 47.36) scale(0.63)" fill="#ffffff">
+  <title id="title">DevReview Symbol</title>
+  <path fill="#ffffff" d="M 68 62 L 86 80 L 38 128 L 86 176 L 68 194 L 2 128 Z"/>
+  <path fill="#ffffff" d="M 188 62 L 254 128 L 188 194 L 170 176 L 218 128 L 170 80 Z"/>
+  <polygon fill="#ffffff" points="128,74 142,106 178,110 151,134 158,170 128,152 98,170 105,134 78,110 114,106"/>
+</g></svg>

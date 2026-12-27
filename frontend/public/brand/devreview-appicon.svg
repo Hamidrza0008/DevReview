@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">DevReview App Icon</title>
+  <defs>
+    <linearGradient id="drBg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D2833"/>
+      <stop offset="100%" stop-color="#051319"/>
+    </linearGradient>
+    <linearGradient id="drStar" x1="128" y1="74" x2="128" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#D99B26"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#drBg)"/>
+  <g transform="translate(34, 34) scale(0.734375)">
+    <path fill="#2ED8C3" d="M 68 62 L 86 80 L 38 128 L 86 176 L 68 194 L 2 128 Z"/>
+    <path fill="#2ED8C3" d="M 188 62 L 254 128 L 188 194 L 170 176 L 218 128 L 170 80 Z"/>
+    <polygon fill="url(#drStar)" points="128,74 142,106 178,110 151,134 158,170 128,152 98,170 105,134 78,110 114,106"/>
+  </g>
+</svg>
