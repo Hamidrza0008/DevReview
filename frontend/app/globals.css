@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
    DevReview Design Tokens — "Review Ledger" Theme
@@ -13,44 +14,44 @@
    ============================================================ */
 
 @theme {
-  --color-page: #F6F5F0;
+  --color-page: #F3F7F6;
   --color-surface: #FFFFFF;
-  --color-surface-2: #EFEDE4;
-  --color-line: #E2DFD3;
+  --color-surface-2: #E8F0EE;
+  --color-line: #DCE6E3;
 
-  --color-ink: #1C2321;
-  --color-muted: #6E7268;
+  --color-ink: #0F1F24;
+  --color-muted: #5E7379;
 
-  --color-accent: #2F6F4E;
-  --color-accent-2: #3FA97A;
-  --color-accent-ink: #F3FBF6;
-  --color-accent-soft: #E4EFE7;
+  --color-accent: #0F766E;
+  --color-accent-2: #2DD4BF;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-soft: #E0F2EF;
 
-  --color-ok: #2F6F4E;
-  --color-star: #B98A2E;
-  --color-like: #B4574F;
-  --color-danger: #B4453F;
+  --color-ok: #0F766E;
+  --color-star: #D99B26;
+  --color-like: #E15B64;
+  --color-danger: #DC4C54;
   --color-info: #6D5FA8;
 }
 
 .dark {
-  --color-page: #10160F;
-  --color-surface: #171F19;
-  --color-surface-2: #1D2620;
-  --color-line: #29352C;
+  --color-page: #071216;
+  --color-surface: #0C1B20;
+  --color-surface-2: #12252C;
+  --color-line: #1B333C;
 
-  --color-ink: #EAF0EB;
-  --color-muted: #8B9990;
+  --color-ink: #EAF4F2;
+  --color-muted: #84A0A7;
 
-  --color-accent: #4FAE7E;
-  --color-accent-2: #6FC79A;
-  --color-accent-ink: #08150F;
-  --color-accent-soft: #1C2A20;
+  --color-accent: #4CE8B5;
+  --color-accent-2: #2DD4BF;
+  --color-accent-ink: #061A16;
+  --color-accent-soft: #102B29;
 
-  --color-ok: #4FAE7E;
-  --color-star: #D7A53D;
-  --color-like: #E28783;
-  --color-danger: #E0736C;
+  --color-ok: #4CE8B5;
+  --color-star: #F0B443;
+  --color-like: #F45B69;
+  --color-danger: #F06868;
   --color-info: #9B8FD1;
 }
 
