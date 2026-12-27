@@ -14,20 +14,20 @@
    ============================================================ */
 
 @theme {
-  --color-page: #F3F7F6;
+  --color-page: #F2F7F9;
   --color-surface: #FFFFFF;
-  --color-surface-2: #E8F0EE;
-  --color-line: #DCE6E3;
+  --color-surface-2: #E6F0F4;
+  --color-line: #D4E3EA;
 
-  --color-ink: #0F1F24;
-  --color-muted: #5E7379;
+  --color-ink: #0A1E26;
+  --color-muted: #567480;
 
-  --color-accent: #0F766E;
-  --color-accent-2: #2DD4BF;
+  --color-accent: #0D7A82;
+  --color-accent-2: #2ED8C3;
   --color-accent-ink: #FFFFFF;
-  --color-accent-soft: #E0F2EF;
+  --color-accent-soft: #DFEFF2;
 
-  --color-ok: #0F766E;
+  --color-ok: #16A37A;
   --color-star: #D99B26;
   --color-like: #E15B64;
   --color-danger: #DC4C54;
@@ -35,20 +35,20 @@
 }
 
 .dark {
-  --color-page: #071216;
-  --color-surface: #0C1B20;
-  --color-surface-2: #12252C;
-  --color-line: #1B333C;
+  --color-page: #06151C;
+  --color-surface: #0B2029;
+  --color-surface-2: #102B36;
+  --color-line: #183A47;
 
-  --color-ink: #EAF4F2;
-  --color-muted: #84A0A7;
+  --color-ink: #EAF6FA;
+  --color-muted: #82A6B3;
 
-  --color-accent: #4CE8B5;
-  --color-accent-2: #2DD4BF;
-  --color-accent-ink: #061A16;
-  --color-accent-soft: #102B29;
+  --color-accent: #2ED8C3;
+  --color-accent-2: #1BC5B4;
+  --color-accent-ink: #051A1F;
+  --color-accent-soft: #0E343D;
 
-  --color-ok: #4CE8B5;
+  --color-ok: #2ED8C3;
   --color-star: #F0B443;
   --color-like: #F45B69;
   --color-danger: #F06868;

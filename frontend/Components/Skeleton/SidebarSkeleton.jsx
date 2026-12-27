@@ -26,10 +26,10 @@ export default function SidebarSkeleton() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="w-64 bg-surface dark:bg-[#081216] border-r border-line dark:border-white/[0.08] fixed top-0 bottom-0 left-0 z-40 flex-col justify-between hidden md:flex"
+      className="w-64 bg-surface dark:bg-[#071820] border-r border-line dark:border-[#183A47] fixed top-0 bottom-0 left-0 z-40 flex-col justify-between hidden md:flex"
     >
       {/* Header skeleton */}
-      <div className="h-12 flex items-center justify-between px-3.5 border-b border-line dark:border-white/[0.07] shrink-0">
+      <div className="h-12 flex items-center justify-between px-3.5 border-b border-line dark:border-[#183A47] shrink-0">
         <div className="flex items-center gap-2">
           <SkeletonBox className="w-7 h-7 rounded-lg" />
           <SkeletonBox className="w-22 h-4 rounded" />
@@ -68,7 +68,7 @@ export default function SidebarSkeleton() {
       </div>
 
       {/* Footer skeleton */}
-      <div className="px-3 py-2.5 border-t border-line dark:border-white/[0.08] bg-surface dark:bg-[#081216] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-3 py-2.5 border-t border-line dark:border-[#183A47] bg-surface dark:bg-[#071820] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <SkeletonBox className="w-8 h-8 rounded-full shrink-0" />
           <div className="flex flex-col gap-1">

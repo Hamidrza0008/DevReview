@@ -89,12 +89,12 @@ function BrandLogo({ collapsed, onClick }) {
       onClick={onClick}
       className="flex items-center gap-2 cursor-pointer group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
     >
-      <div className="w-7 h-7 rounded-lg bg-accent dark:bg-[#4CE8B5] flex items-center justify-center shrink-0 transition-transform duration-150 group-active:scale-95">
-        <Terminal className="w-4 h-4 text-accent-ink dark:text-[#061A16]" strokeWidth={2.25} />
+      <div className="w-7 h-7 rounded-lg bg-accent dark:bg-[#2ED8C3] flex items-center justify-center shrink-0 transition-transform duration-150 group-active:scale-95">
+        <Terminal className="w-4 h-4 text-accent-ink dark:text-[#051A1F]" strokeWidth={2.25} />
       </div>
       {!collapsed && (
         <span className="text-[17px] font-semibold tracking-tight text-ink dark:text-white leading-none">
-          Dev<span className="text-accent dark:text-[#4CE8B5]">Review</span>
+          Dev<span className="text-accent dark:text-[#2ED8C3]">Review</span>
         </span>
       )}
     </button>
@@ -172,8 +172,8 @@ function NavList({ onNavigate, forceExpanded = false }) {
               collapsed ? "justify-center px-2" : "px-2.5"
             } ${
               isActive
-                ? "bg-accent text-accent-ink dark:bg-[#135E54] dark:text-white font-medium border border-accent/20 dark:border-[#2C8E7E]/40"
-                : "text-muted dark:text-[#9AB0B8] font-normal hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-white/[0.06] border border-transparent"
+                ? "bg-accent text-accent-ink dark:bg-gradient-to-r dark:from-[#0F525A] dark:to-[#0B353D] dark:text-white font-medium border border-accent/20 dark:border-[#2ED8C3]/30"
+                : "text-muted dark:text-[#82A6B3] font-normal hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36] border border-transparent"
             }`}
           >
             <div className={`flex items-center ${collapsed ? "gap-0 relative" : "gap-2.5 min-w-0"}`}>
@@ -181,14 +181,14 @@ function NavList({ onNavigate, forceExpanded = false }) {
                 <Icon
                   className={`w-4 h-4 transition-colors duration-150 ${
                     isActive
-                      ? "text-accent-ink dark:text-[#6FF2C6]"
-                      : "text-muted dark:text-[#7A949D] group-hover:text-ink dark:group-hover:text-white"
+                      ? "text-accent-ink dark:text-[#2ED8C3]"
+                      : "text-muted dark:text-[#6E93A0] group-hover:text-ink dark:group-hover:text-white"
                   }`}
                   strokeWidth={1.75}
                 />
               </span>
               {collapsed && badgeValue && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-like ring-2 ring-surface dark:ring-[#081216]" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-like ring-2 ring-surface dark:ring-[#071820]" />
               )}
               {!collapsed && <span className="truncate">{item.name}</span>}
             </div>
@@ -255,7 +255,7 @@ function PromoCard({ onNavigate }) {
             </p>
           </div>
 
-          <span className="text-[11px] font-medium text-[#68F0C4]">
+          <span className="text-[11px] font-medium text-[#2ED8C3]">
             Ship a project
           </span>
         </div>
@@ -263,7 +263,7 @@ function PromoCard({ onNavigate }) {
         {/* CTA Arrow */}
         <span
           aria-hidden="true"
-          className="absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full bg-[#68F0C4] text-[#071B18] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5"
+          className="absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full bg-[#2ED8C3] text-[#051A1F] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5"
         >
           <ArrowRight className="w-4 h-4" strokeWidth={2} />
         </span>
@@ -288,7 +288,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
 
   if (collapsed) {
     return (
-      <div className="border-t border-line dark:border-white/[0.08] bg-surface dark:bg-[#081216] flex flex-col items-center py-2.5 gap-2 px-2 shrink-0">
+      <div className="border-t border-line dark:border-[#183A47] bg-surface dark:bg-[#071820] flex flex-col items-center py-2.5 gap-2 px-2 shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -303,12 +303,12 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
             alt="Profile avatar"
             width={32}
             height={32}
-            className="w-8 h-8 rounded-full object-cover ring-1 ring-line dark:ring-white/15"
+            className="w-8 h-8 rounded-full object-cover ring-1 ring-line dark:ring-[#183A47]"
           />
-          <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok rounded-full ring-2 ring-surface dark:ring-[#081216]" />
+          <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok rounded-full ring-2 ring-surface dark:ring-[#071820]" />
         </button>
 
-        <ThemeToggle className="!w-7 !h-7 !rounded-lg !border-line dark:!border-white/10 !bg-surface-2 dark:!bg-white/[0.06] !text-muted dark:!text-[#9AB0B8] hover:!shadow-none hover:!scale-100 hover:!translate-y-0" />
+        <ThemeToggle className="!w-7 !h-7 !rounded-lg !border-line dark:!border-[#183A47] !bg-surface-2 dark:!bg-[#102B36] !text-muted dark:!text-[#82A6B3] hover:!shadow-none hover:!scale-100 hover:!translate-y-0" />
 
         <button
           type="button"
@@ -318,7 +318,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
           }}
           title="Settings"
           aria-label="Settings"
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36] transition-colors cursor-pointer"
         >
           <Settings className="w-4 h-4" strokeWidth={1.75} />
         </button>
@@ -328,7 +328,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
           onClick={() => logout()}
           title="Log Out"
           aria-label="Log Out"
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.75} />
         </button>
@@ -337,7 +337,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
   }
 
   return (
-    <div className="border-t border-line dark:border-white/[0.08] bg-surface dark:bg-[#081216] px-3 py-2.5 shrink-0">
+    <div className="border-t border-line dark:border-[#183A47] bg-surface dark:bg-[#071820] px-3 py-2.5 shrink-0">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -353,22 +353,22 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
               alt="Profile avatar"
               width={32}
               height={32}
-              className="w-8 h-8 rounded-full object-cover ring-1 ring-line dark:ring-white/15"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-line dark:ring-[#183A47]"
             />
-            <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok rounded-full ring-2 ring-surface dark:ring-[#081216]" />
+            <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok rounded-full ring-2 ring-surface dark:ring-[#071820]" />
           </div>
           <div className="min-w-0">
             <p className="text-[13px] font-medium text-ink dark:text-white truncate leading-tight group-hover:text-accent transition-colors">
               {displayName}
             </p>
-            <p className="text-[11px] text-muted dark:text-[#7A949D] font-normal truncate leading-tight mt-0.5">
+            <p className="text-[11px] text-muted dark:text-[#82A6B3] font-normal truncate leading-tight mt-0.5">
               {displayHandle}
             </p>
           </div>
         </button>
 
         <div className="flex items-center gap-1 shrink-0">
-          <ThemeToggle className="!w-7 !h-7 !rounded-lg !border-line dark:!border-white/10 !bg-surface-2 dark:!bg-white/[0.06] !text-muted dark:!text-[#9AB0B8] hover:!shadow-none hover:!scale-100 hover:!translate-y-0" />
+          <ThemeToggle className="!w-7 !h-7 !rounded-lg !border-line dark:!border-[#183A47] !bg-surface-2 dark:!bg-[#102B36] !text-muted dark:!text-[#82A6B3] hover:!shadow-none hover:!scale-100 hover:!translate-y-0" />
           <button
             type="button"
             onClick={() => {
@@ -377,7 +377,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
             }}
             title="Account Settings"
             aria-label="Account Settings"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36] transition-colors cursor-pointer"
           >
             <Settings className="w-4 h-4" strokeWidth={1.75} />
           </button>
@@ -386,7 +386,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
             onClick={() => logout()}
             title="Log Out"
             aria-label="Log Out"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" strokeWidth={1.75} />
           </button>
@@ -413,7 +413,7 @@ export default function Sidebar() {
   return (
     <>
       {/* ---- MOBILE TOP BAR ---- */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 bg-surface/95 dark:bg-[#081216]/95 backdrop-blur-md border-b border-line dark:border-white/[0.08]">
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 bg-surface/95 dark:bg-[#071820]/95 backdrop-blur-md border-b border-line dark:border-[#183A47]">
         <BrandLogo collapsed={false} onClick={() => router.push("/dashboard")} />
 
         <div className="flex items-center gap-2">
@@ -456,7 +456,7 @@ export default function Sidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="md:hidden fixed top-0 bottom-0 left-0 w-72 max-w-[82vw] bg-surface dark:bg-[#081216] border-r border-line dark:border-white/[0.08] z-50 flex flex-col justify-between shadow-xl"
+              className="md:hidden fixed top-0 bottom-0 left-0 w-72 max-w-[82vw] bg-surface dark:bg-[#071820] border-r border-line dark:border-[#183A47] z-50 flex flex-col justify-between shadow-xl"
               role="dialog"
               aria-modal="true"
               aria-label="Mobile navigation menu"
@@ -506,13 +506,13 @@ export default function Sidebar() {
 
       {/* ---- DESKTOP SIDEBAR ---- */}
       <aside
-        className={`bg-surface dark:bg-[#081216] border-r border-line dark:border-white/[0.08] fixed top-0 bottom-0 left-0 z-30 flex-col justify-between transition-[width,background-color,border-color] duration-200 hidden md:flex ${
+        className={`bg-surface dark:bg-[#071820] border-r border-line dark:border-[#183A47] fixed top-0 bottom-0 left-0 z-30 flex-col justify-between transition-[width,background-color,border-color] duration-200 hidden md:flex ${
           collapsed ? "w-16" : "w-64"
         }`}
       >
         {/* Header */}
         <div
-          className={`h-12 flex items-center border-b border-line dark:border-white/[0.07] shrink-0 ${
+          className={`h-12 flex items-center border-b border-line dark:border-[#183A47] shrink-0 ${
             collapsed ? "justify-center px-2" : "justify-between px-3.5"
           }`}
         >
