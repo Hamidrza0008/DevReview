@@ -18,24 +18,22 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#1C2321",
+          background: "linear-gradient(135deg, #0D2833 0%, #051319 100%)",
           borderRadius: "40px",
         }}
       >
-        <svg width="80" height="80" viewBox="0 0 34 34" fill="none">
+        <svg width="132" height="132" viewBox="0 0 256 256" fill="none">
           <path
-            d="M14 10L7 17L14 24"
-            stroke="#3FA97A"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M 68 62 L 86 80 L 38 128 L 86 176 L 68 194 L 2 128 Z"
+            fill="#2ED8C3"
           />
           <path
-            d="M18 18L22 22L28 12"
-            stroke="#F3FBF6"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M 188 62 L 254 128 L 188 194 L 170 176 L 218 128 L 170 80 Z"
+            fill="#2ED8C3"
+          />
+          <polygon
+            points="128,74 142,106 178,110 151,134 158,170 128,152 98,170 105,134 78,110 114,106"
+            fill="#F0B443"
           />
         </svg>
       </div>

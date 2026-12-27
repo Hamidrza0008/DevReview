@@ -2,32 +2,12 @@
 
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { DevReviewMark, DevReviewWordmark } from '@/Components/shared/DevReviewLogo';
 
 export const DevReviewLogo = () => (
-  <div className="flex items-center gap-2 select-none cursor-pointer">
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-
-      <rect width="28" height="28" rx="8" className="fill-ink"/>
-
-      <path
-        d="M11 10L7 14L11 18"
-        className="stroke-accent-2"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      <path
-        d="M15 15L18 18L22 11"
-        className="stroke-accent-ink"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-    <span className="text-xl font-bold tracking-tight text-ink">
-      Dev<span className="text-accent">Review</span>
-    </span>
+  <div className="flex items-center gap-2.5 select-none cursor-pointer group">
+    <DevReviewMark size={30} className="transition-transform duration-150 group-hover:scale-105" />
+    <DevReviewWordmark className="text-xl" />
   </div>
 );
 

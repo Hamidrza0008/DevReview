@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { DevReviewMark, DevReviewWordmark } from '@/Components/shared/DevReviewLogo';
 
 export default function Preloader({ onComplete }) {
   const [isExiting, setIsExiting] = useState(false);
@@ -40,11 +41,8 @@ export default function Preloader({ onComplete }) {
             transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
             className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/25"
           />
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ink shadow-[0_18px_45px_rgba(24,43,33,0.18)]">
-            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-              <path d="M14 10L7 17L14 24" className="stroke-accent-2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M18 18L22 22L28 12" className="stroke-accent-ink" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl shadow-[0_18px_45px_rgba(6,21,28,0.28)]">
+            <DevReviewMark size={64} />
           </div>
         </motion.div>
 
@@ -54,8 +52,8 @@ export default function Preloader({ onComplete }) {
           transition={{ delay: reduceMotion ? 0 : 0.16, duration: 0.45 }}
           className="text-center"
         >
-          <h1 className="text-2xl font-extrabold tracking-[-0.04em] text-ink">
-            Dev<span className="text-accent">Review</span>
+          <h1 className="text-2xl">
+            <DevReviewWordmark className="text-2xl" />
           </h1>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted/70">
             Build · Share · Improve
