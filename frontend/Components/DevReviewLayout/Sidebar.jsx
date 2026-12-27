@@ -27,6 +27,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
+import { DevReviewMark, DevReviewWordmark } from "@/Components/shared/DevReviewLogo";
 import { ThemeToggle } from "@/Components/LandingPage/atoms";
 import { getUnreadCountApi } from "@/services/conversationsApis";
 import { getUnreadNotificationCountApi } from "@/services/getNotificationsApi";
@@ -87,15 +88,11 @@ function BrandLogo({ collapsed, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2 cursor-pointer group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+      className="flex items-center gap-2.5 cursor-pointer group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
     >
-      <div className="w-7 h-7 rounded-lg bg-accent dark:bg-[#2ED8C3] flex items-center justify-center shrink-0 transition-transform duration-150 group-active:scale-95">
-        <Terminal className="w-4 h-4 text-accent-ink dark:text-[#051A1F]" strokeWidth={2.25} />
-      </div>
+      <DevReviewMark size={28} className="transition-transform duration-150 group-active:scale-95" />
       {!collapsed && (
-        <span className="text-[17px] font-semibold tracking-tight text-ink dark:text-white leading-none">
-          Dev<span className="text-accent dark:text-[#2ED8C3]">Review</span>
-        </span>
+        <DevReviewWordmark className="text-[17px]" />
       )}
     </button>
   );

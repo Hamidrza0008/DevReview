@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import GoogleButton from "./GoogleButton";
 import Link from "next/link";
+import { DevReviewMark, DevReviewWordmark } from "@/Components/shared/DevReviewLogo";
 
 
 export function LoginSkeleton() {
@@ -144,10 +145,8 @@ export default function Login() {
           className="relative z-10 max-w-xl w-full text-accent-ink space-y-8"
         >
           <motion.div variants={itemVariants} className="flex items-center space-x-3 w-fit">
-            <div className="w-9 h-9 bg-accent-ink rounded-xl flex items-center justify-center shadow-xs">
-              <span className="text-accent font-black text-xl">&lt;/&gt;</span>
-            </div>
-            <span className="text-2xl font-bold tracking-tight">DevReview</span>
+            <DevReviewMark size={38} />
+            <DevReviewWordmark variant="on-accent" className="text-2xl" />
           </motion.div>
           
           <motion.div variants={itemVariants} className="space-y-3">
