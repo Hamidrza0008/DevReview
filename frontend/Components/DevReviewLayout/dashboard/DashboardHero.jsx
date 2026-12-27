@@ -50,8 +50,8 @@ export default function DashboardHero({ user }) {
           sizes="(max-width: 1280px) 100vw, 1400px"
           className="object-cover object-[right_64%] hidden dark:block"
         />
-        {/* Left-focused scrim: keeps left text crisp while letting skyline & developer shine in HD */}
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/75 via-40% to-transparent dark:from-surface dark:via-surface/75 dark:via-40% dark:to-transparent" />
+        {/* Left-focused scrim: keeps left text crisp while keeping skyline & developer 100% vibrant */}
+        <div className="absolute inset-0 bg-gradient-to-r from-surface from-15% via-surface/70 via-35% to-transparent to-55% dark:from-surface dark:from-15% dark:via-surface/70 dark:via-35% dark:to-transparent dark:to-55%" />
       </div>
 
       <div className="relative z-10 p-5 sm:p-6 md:p-7 flex flex-col lg:flex-row lg:items-start justify-between gap-5">

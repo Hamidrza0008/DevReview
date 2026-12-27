@@ -25,7 +25,7 @@ export default function MyProjectsHero() {
           sizes="(max-width: 1280px) 100vw, 1100px"
           className="object-cover object-[right_64%] hidden dark:block"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/80 via-45% to-transparent dark:from-surface dark:via-surface/80 dark:via-45% dark:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-surface from-15% via-surface/70 via-35% to-transparent to-55% dark:from-surface dark:from-15% dark:via-surface/70 dark:via-35% dark:to-transparent dark:to-55%" />
       </div>
 
       <div className="relative z-10 p-5 sm:p-6 md:p-7 flex items-center justify-between gap-6 w-full">
@@ -41,7 +41,7 @@ export default function MyProjectsHero() {
           </p>
         </div>
 
-        <blockquote className="hidden xl:block max-w-[200px] text-xs text-ink/80 dark:text-white/85 leading-relaxed pr-16">
+        <blockquote className="hidden xl:block max-w-[200px] text-xs text-ink/80 dark:text-white/85 leading-relaxed mr-36">
           &ldquo;Small steps deliver big results.&rdquo;
           <footer className="mt-1 text-[11px] font-medium text-muted">
             DevReview

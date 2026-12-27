@@ -1,606 +1,556 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Trophy,
-  Medal,
   Crown,
+  Medal,
   TrendingUp,
-  ArrowUpRight,
-  Sparkles,
   AlertCircle,
-  Loader2,
   ChevronLeft,
   ChevronRight,
+  Users2,
+  FolderGit2,
+  MessageSquare,
+  Heart,
+  ArrowRight,
+  Plus,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getLeaderboard, getMyRanking } from "@/services/leaderboardApi";
+import { getStats } from "@/services/statsApi";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
+
+const LIMIT = 20;
 
 function getAvatarUrl(profileImage, name) {
   if (profileImage) return profileImage;
   const encoded = encodeURIComponent(name || "U");
-  return `https://ui-avatars.com/api/?name=${encoded}&background=2F6F4E&color=fff&bold=true&size=128`;
+  return `https://ui-avatars.com/api/?name=${encoded}&background=0D7A82&color=fff&bold=true&size=128`;
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120, damping: 18 } },
-};
-
-const heroTextVariants = {
-  hidden: { opacity: 0, y: 15 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 15 } },
-};
-
-function PodiumCard({ developer, position }) {
-  const isFirst = position === 1;
-  const medal = position === 1 ? Crown : Medal;
-  const medalColor = position === 1 ? "text-star" : position === 2 ? "text-muted" : "text-star/70";
-  const medalLabel = position === 1 ? "1st" : position === 2 ? "2nd" : "3rd";
-  const borderClass = position === 1 ? "border-star/30 shadow-star/10" : "border-line shadow-2xs";
-  const sizeClass = isFirst
-    ? "w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36"
-    : "w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28";
-  const nameSize = isFirst ? "text-sm sm:text-base lg:text-lg" : "text-xs sm:text-sm";
-  const scoreSize = isFirst ? "text-lg sm:text-xl" : "text-sm sm:text-base";
-
-  const userName = developer.user?.name || "Unknown";
-  const userUsername = developer.user?.username || "unknown";
-  const userProfileImage = developer.user?.profileImage || "";
-
-  return (
-    <div className={`flex flex-col items-center ${isFirst ? "order-2 -mt-4 sm:-mt-6 lg:-mt-8" : position === 2 ? "order-1" : "order-3"}`}>
-      <motion.div
-        variants={itemVariants}
-        whileHover={{ y: -6 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="relative group"
-      >
-        <div className={`absolute -inset-2 rounded-full blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none ${position === 1 ? "bg-star/20" : "bg-accent/10"}`} />
-
-        <div className={`relative ${sizeClass} rounded-full overflow-hidden border-4 ${borderClass} transition-all duration-300 ${isFirst ? "ring-4 ring-star/20" : ""}`}>
-          <Image
-            src={getAvatarUrl(userProfileImage, userName)}
-            alt={`${userName}'s avatar`}
-            fill
-            sizes="144px"
-            className="object-cover"
-          />
-        </div>
-
-        <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold tracking-wide uppercase ${
-          position === 1
-            ? "bg-linear-to-r from-star to-amber-400 text-white shadow-lg shadow-star/30"
-            : "bg-surface-2 text-ink border border-line"
-        }`}>
-          {React.createElement(medal, { className: `w-3 h-3 ${medalColor}` })}
-          {medalLabel}
-        </div>
-      </motion.div>
-
-      <motion.div variants={itemVariants} className="text-center mt-4 sm:mt-5">
-        <p className={`${nameSize} font-bold text-ink tracking-tight`}>{userName}</p>
-        <p className="text-xs text-muted font-medium">@{userUsername}</p>
-        <p className={`${scoreSize} font-extrabold text-accent mt-1 tabular-nums`}>{developer.score} pts</p>
-      </motion.div>
-    </div>
-  );
-}
-
-function LeaderboardRow({ developer }) {
-  const userName = developer.user?.name || "Unknown";
-  const userUsername = developer.user?.username || "unknown";
-  const userProfileImage = developer.user?.profileImage || "";
-
-  return (
-    <motion.div
-      variants={itemVariants}
-      whileHover={{ y: -2, backgroundColor: "var(--color-surface)" }}
-      className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl transition-colors duration-200 group"
-    >
-      <span className="w-7 sm:w-8 text-center text-sm font-extrabold text-muted tabular-nums">
-        {developer.rank}
+function RankBadge({ rank }) {
+  if (rank === 1) {
+    return (
+      <span className="w-7 h-7 rounded-full bg-star/15 text-star inline-flex items-center justify-center">
+        <Crown className="w-3.5 h-3.5 fill-current" strokeWidth={1.75} />
       </span>
-
-      <div className="relative shrink-0">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-surface shadow-sm">
-          <Image
-            src={getAvatarUrl(userProfileImage, userName)}
-            alt={`${userName}'s avatar`}
-            width={40}
-            height={40}
-            className="w-full h-full object-cover"
-          />
-        </div>
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink truncate">{userName}</p>
-        <p className="text-[11px] text-muted font-medium truncate">@{userUsername}</p>
-      </div>
-
-      <div className="text-right shrink-0">
-        <span className="text-sm font-extrabold text-accent tabular-nums">{developer.score}</span>
-        <span className="text-[10px] text-muted font-semibold ml-1">pts</span>
-      </div>
-    </motion.div>
-  );
-}
-
-function MyRankingCard({ ranking }) {
+    );
+  }
+  if (rank === 2) {
+    return (
+      <span className="w-7 h-7 rounded-full bg-surface-2 text-ink inline-flex items-center justify-center">
+        <Medal className="w-3.5 h-3.5" strokeWidth={1.75} />
+      </span>
+    );
+  }
+  if (rank === 3) {
+    return (
+      <span className="w-7 h-7 rounded-full bg-star/10 text-star/80 inline-flex items-center justify-center">
+        <Medal className="w-3.5 h-3.5" strokeWidth={1.75} />
+      </span>
+    );
+  }
   return (
-    <motion.div
-      variants={itemVariants}
-      className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent/20 flex items-center justify-center">
-          <TrendingUp className="w-4 h-4 text-accent" />
-        </div>
-        <h3 className="text-sm font-bold text-ink tracking-tight">Your Ranking</h3>
-      </div>
-
-      <div className="flex items-center gap-4 mb-4">
-        <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-accent-soft border border-accent/20 text-accent font-extrabold text-lg">
-          #{ranking.rank}
-        </div>
-        <div>
-          <p className="text-2xl font-extrabold text-accent tabular-nums">{ranking.score} <span className="text-sm font-semibold text-muted">pts</span></p>
-          <p className="text-xs text-muted font-medium">Keep building to climb higher</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-page rounded-xl p-3 border border-line">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Projects</p>
-          <p className="text-sm font-extrabold text-ink tabular-nums">{ranking.projectPoints}</p>
-        </div>
-        <div className="bg-page rounded-xl p-3 border border-line">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Reviews</p>
-          <p className="text-sm font-extrabold text-ink tabular-nums">{ranking.reviewPoints}</p>
-        </div>
-        <div className="bg-page rounded-xl p-3 border border-line">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Likes</p>
-          <p className="text-sm font-extrabold text-ink tabular-nums">{ranking.likePoints}</p>
-        </div>
-        <div className="bg-page rounded-xl p-3 border border-line">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Followers</p>
-          <p className="text-sm font-extrabold text-ink tabular-nums">{ranking.followerPoints}</p>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function LoadingSkeleton() {
-  return (
-    <div className="space-y-4">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-5 py-3.5">
-          <div className="w-8 h-4 bg-surface-2 rounded animate-pulse" />
-          <div className="w-10 h-10 rounded-full bg-surface-2 animate-pulse" />
-          <div className="flex-1 space-y-2">
-            <div className="h-4 bg-surface-2 rounded w-32 animate-pulse" />
-            <div className="h-3 bg-surface-2 rounded w-20 animate-pulse" />
-          </div>
-          <div className="h-4 bg-surface-2 rounded w-12 animate-pulse" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PodiumSkeleton() {
-  return (
-    <div className="flex items-end justify-center gap-6 lg:gap-10">
-      <div className="flex flex-col items-center">
-        <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full bg-surface-2 animate-pulse" />
-        <div className="mt-4 space-y-2 text-center">
-          <div className="h-4 bg-surface-2 rounded w-20 mx-auto animate-pulse" />
-          <div className="h-3 bg-surface-2 rounded w-16 mx-auto animate-pulse" />
-        </div>
-      </div>
-      <div className="flex flex-col items-center -mt-6">
-        <div className="w-32 h-32 lg:w-36 lg:h-36 rounded-full bg-surface-2 animate-pulse" />
-        <div className="mt-4 space-y-2 text-center">
-          <div className="h-5 bg-surface-2 rounded w-24 mx-auto animate-pulse" />
-          <div className="h-3 bg-surface-2 rounded w-20 mx-auto animate-pulse" />
-        </div>
-      </div>
-      <div className="flex flex-col items-center">
-        <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full bg-surface-2 animate-pulse" />
-        <div className="mt-4 space-y-2 text-center">
-          <div className="h-4 bg-surface-2 rounded w-20 mx-auto animate-pulse" />
-          <div className="h-3 bg-surface-2 rounded w-16 mx-auto animate-pulse" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="text-center py-16">
-      <div className="w-16 h-16 bg-surface-2 rounded-2xl flex items-center justify-center mx-auto mb-4">
-        <Trophy className="w-8 h-8 text-muted" />
-      </div>
-      <h3 className="text-lg font-bold text-ink mb-2">No rankings yet</h3>
-      <p className="text-sm text-muted max-w-md mx-auto leading-relaxed">
-        Be the first developer to start climbing the leaderboard.
-        Create projects, give reviews, and engage with the community.
-      </p>
-    </div>
-  );
-}
-
-function ErrorState({ onRetry }) {
-  return (
-    <div className="text-center py-16">
-      <div className="w-16 h-16 bg-danger/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-        <AlertCircle className="w-8 h-8 text-danger" />
-      </div>
-      <h3 className="text-lg font-bold text-ink mb-2">Unable to load leaderboard</h3>
-      <p className="text-sm text-muted max-w-md mx-auto leading-relaxed mb-6">
-        Something went wrong while fetching the leaderboard data.
-        Please try again.
-      </p>
-      <button
-        onClick={onRetry}
-        className="px-6 py-2.5 bg-accent text-accent-ink text-sm font-bold rounded-xl hover:brightness-110 transition-all active:scale-[0.98] cursor-pointer"
-      >
-        Try Again
-      </button>
-    </div>
+    <span className="w-7 text-center text-xs font-semibold text-muted tabular-nums inline-block">
+      {rank}
+    </span>
   );
 }
 
 export default function Leaderboard() {
+  const router = useRouter();
   const { user } = useAuth();
+
   const [leaderboardData, setLeaderboardData] = useState([]);
   const [myRanking, setMyRanking] = useState(null);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [myRankingLoading, setMyRankingLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [myRankingError, setMyRankingError] = useState(false);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState(null);
+  const [sortTab, setSortTab] = useState("overall");
 
-  const LIMIT = 20;
-
-  const fetchLeaderboard = async (pageNum = 1) => {
+  const fetchLeaderboard = useCallback(async (pageNum = 1) => {
     try {
       setLoading(true);
       setError(null);
       const res = await getLeaderboard(pageNum, LIMIT);
       if (res?.success && res.data) {
         setLeaderboardData(res.data);
-        setPagination(res.pagination);
+        setPagination(res.pagination || null);
       } else {
         setError(res?.message || "Failed to load leaderboard");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load leaderboard");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchMyRanking = async () => {
+  useEffect(() => {
+    fetchLeaderboard(page);
+  }, [page, fetchLeaderboard]);
+
+  useEffect(() => {
+    getStats()
+      .then((res) => {
+        if (res) setStats(res);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (!user) {
       setMyRankingLoading(false);
       return;
     }
-    try {
-      setMyRankingLoading(true);
-      setMyRankingError(false);
-      const res = await getMyRanking();
-      if (res?.success && res.data) {
-        setMyRanking(res.data);
-      } else {
-        setMyRankingError(true);
-      }
-    } catch (err) {
-      setMyRankingError(true);
-    } finally {
-      setMyRankingLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLeaderboard(page);
-  }, [page]);
-
-  useEffect(() => {
-    fetchMyRanking();
+    let cancelled = false;
+    setMyRankingLoading(true);
+    getMyRanking()
+      .then((res) => {
+        if (!cancelled && res?.success && res.data) {
+          setMyRanking(res.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setMyRankingLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
-  const topThree = useMemo(() => leaderboardData.slice(0, 3), [leaderboardData]);
-  const restOfList = useMemo(() => leaderboardData.slice(3), [leaderboardData]);
+  const sortedRows = useMemo(() => {
+    if (sortTab === "projects") {
+      return [...leaderboardData].sort(
+        (a, b) => (b.projectPoints ?? 0) - (a.projectPoints ?? 0)
+      );
+    }
+    if (sortTab === "reviews") {
+      return [...leaderboardData].sort(
+        (a, b) => (b.reviewPoints ?? 0) - (a.reviewPoints ?? 0)
+      );
+    }
+    if (sortTab === "likes") {
+      return [...leaderboardData].sort(
+        (a, b) => (b.likePoints ?? 0) - (a.likePoints ?? 0)
+      );
+    }
+    return leaderboardData;
+  }, [leaderboardData, sortTab]);
+
+  const tabs = [
+    { key: "overall", label: "Overall" },
+    { key: "projects", label: "Most Projects" },
+    { key: "reviews", label: "Most Reviews" },
+    { key: "likes", label: "Most Liked" },
+  ];
+
+  const communityStatCards = [
+    {
+      label: "Total Users",
+      value: stats?.totalUsers ?? leaderboardData.length,
+      icon: Users2,
+      style: "bg-accent-soft text-accent",
+    },
+    {
+      label: "Projects",
+      value: stats?.totalProjects ?? 0,
+      icon: FolderGit2,
+      style: "bg-info/15 text-info",
+    },
+    {
+      label: "Reviews",
+      value: stats?.totalReviews ?? 0,
+      icon: MessageSquare,
+      style: "bg-star/15 text-star",
+    },
+    {
+      label: "Likes",
+      value: stats?.totalLikes ?? 0,
+      icon: Heart,
+      style: "bg-like/10 text-like",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-page text-ink font-sans antialiased relative selection:bg-accent/20 selection:text-accent">
-
-      <div className="absolute inset-0 bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-size-[24px_24px] opacity-40 pointer-events-none z-0" />
-
-      <div className="hidden md:block fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <motion.div
-          animate={{ x: [0, 100, 0], y: [0, -50, 0], scale: [1, 1.2, 1] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[10%] -left-[5%] w-[500px] h-[500px] bg-accent/20 rounded-full blur-[100px]"
-        />
-        <motion.div
-          animate={{ x: [0, -100, 0], y: [0, 100, 0], scale: [1, 1.3, 1] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[30%] -right-[10%] w-[600px] h-[600px] bg-accent-2/20 rounded-full blur-[120px]"
-        />
-        <div
-          className="absolute inset-0 opacity-[0.3]"
-          style={{ backgroundImage: `radial-gradient(var(--color-muted) 1px, transparent 1px)`, backgroundSize: "28px 28px" }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12">
-
-        {/* Hero Section */}
-        <motion.section
-          className="text-center mb-10 lg:mb-16"
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-        >
-          <motion.div variants={heroTextVariants} className="flex justify-center mb-4">
-            <motion.div
-              whileHover={{ scale: 1.04 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-accent/20 text-accent shadow-sm shadow-accent/10"
+    <div className="min-h-screen bg-page text-ink font-sans antialiased">
+      <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-9 space-y-4">
+              <SkeletonBox className="h-44 w-full rounded-2xl" />
+              <SkeletonBox className="h-14 w-full rounded-2xl" />
+              <SkeletonBox className="h-96 w-full rounded-2xl" />
+            </div>
+            <div className="lg:col-span-3 space-y-4">
+              <SkeletonBox className="h-48 w-full rounded-2xl" />
+              <SkeletonBox className="h-52 w-full rounded-2xl" />
+            </div>
+          </div>
+        ) : error ? (
+          <div className="py-20 text-center">
+            <div className="w-12 h-12 bg-danger/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <AlertCircle className="w-6 h-6 text-danger" strokeWidth={1.75} />
+            </div>
+            <h2 className="text-base font-semibold text-ink mb-1">
+              Unable to load leaderboard
+            </h2>
+            <p className="text-xs text-muted mb-5 max-w-sm mx-auto">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchLeaderboard(page)}
+              className="px-4 py-2 bg-accent text-accent-ink text-xs font-medium rounded-xl hover:opacity-90 cursor-pointer"
             >
-              <motion.span
-                animate={{ rotate: [0, 15, -15, 0] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-              </motion.span>
-              Community Rankings
-            </motion.div>
-          </motion.div>
-
-          <motion.h1
-            variants={heroTextVariants}
-            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink leading-tight mb-3"
-          >
-            Developer{" "}
-            <span className="bg-gradient-to-r from-accent via-accent to-accent-2 bg-clip-text text-transparent animate-gradient-x">
-              Leaderboard
-            </span>
-          </motion.h1>
-
-          <motion.p
-            variants={heroTextVariants}
-            className="text-sm sm:text-base text-muted max-w-lg mx-auto leading-relaxed"
-          >
-            Discover the top developers making an impact on DevReview.
-            See where you rank in the community.
-          </motion.p>
-        </motion.section>
-
-        {/* Top 3 Podium */}
-        <motion.section
-          className="mb-10 lg:mb-14"
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-        >
-          {loading ? (
-            <PodiumSkeleton />
-          ) : error ? (
-            <ErrorState onRetry={fetchLeaderboard} />
-          ) : topThree.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <motion.div variants={itemVariants} className="flex items-end justify-center gap-4 sm:gap-6 lg:gap-10 mb-8">
-              {topThree.map((dev) => (
-                <PodiumCard
-                  key={dev.user?._id || dev.rank}
-                  developer={dev}
-                  position={dev.rank}
-                />
-              ))}
-            </motion.div>
-          )}
-        </motion.section>
-
-        {/* Main Content: Leaderboard List + My Ranking */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          {/* Leaderboard List */}
+              Try Again
+            </button>
+          </div>
+        ) : (
           <motion.div
-            className="lg:col-span-8"
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
           >
-            <motion.div variants={itemVariants} className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent/20 flex items-center justify-center">
-                <Trophy className="w-4 h-4 text-accent" />
-              </div>
-              <h2 className="text-sm font-bold text-ink tracking-tight">All Developers</h2>
-              {!loading && !error && (
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-accent-soft text-accent">{leaderboardData.length}</span>
-              )}
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="bg-surface border border-line rounded-2xl overflow-hidden shadow-2xs">
-              <div className="px-4 sm:px-5 py-3 border-b border-line flex items-center text-[10px] font-bold uppercase tracking-wider text-muted">
-                <span className="w-7 sm:w-8 text-center">Rank</span>
-                <span className="ml-3 sm:ml-4 flex-1">Developer</span>
-                <span className="text-right">Score</span>
-              </div>
-
-              {loading ? (
-                <LoadingSkeleton />
-              ) : error ? (
-                <div className="py-12">
-                  <ErrorState onRetry={() => fetchLeaderboard(page)} />
+            {/* Main Column */}
+            <div className="lg:col-span-9 space-y-4">
+              {/* Hero Banner */}
+              <section className="relative rounded-2xl overflow-hidden border border-line bg-surface min-h-[168px] flex items-center">
+                <div className="absolute inset-0 pointer-events-none select-none">
+                  <Image
+                    src="/assets/dashboard/light/hero-banner.jpg"
+                    alt=""
+                    fill
+                    priority
+                    quality={95}
+                    sizes="(max-width: 1280px) 100vw, 1100px"
+                    className="object-cover object-[right_64%] dark:hidden"
+                  />
+                  <Image
+                    src="/assets/dashboard/dark/hero-banner.jpg"
+                    alt=""
+                    fill
+                    priority
+                    quality={95}
+                    sizes="(max-width: 1280px) 100vw, 1100px"
+                    className="object-cover object-[right_64%] hidden dark:block"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-surface from-15% via-surface/70 via-35% to-transparent to-55% dark:from-surface dark:from-15% dark:via-surface/70 dark:via-35% dark:to-transparent dark:to-55%" />
                 </div>
-              ) : restOfList.length === 0 ? (
-                <EmptyState />
-              ) : (
-                <div className="divide-y divide-line">
-                  {restOfList.map((dev) => (
-                    <LeaderboardRow key={dev.user?._id || dev.rank} developer={dev} />
-                  ))}
-                </div>
-              )}
 
-              {pagination && pagination.pages > 1 && (
-                <div className="px-4 sm:px-5 py-3 border-t border-line flex items-center justify-between">
-                  <span className="text-[11px] text-muted font-medium">
-                    Page {pagination.page} of {pagination.pages} ({pagination.total} developers)
+                <div className="relative z-10 p-5 sm:p-6 md:p-7 flex items-center justify-between gap-6 w-full">
+                  <div className="space-y-2.5 max-w-lg">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-soft text-accent text-xs font-medium">
+                      <Trophy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>Leaderboards</span>
+                    </span>
+                    <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">
+                      Top Developers
+                    </h1>
+                    <p className="text-sm text-muted leading-relaxed">
+                      Recognizing the most active and impactful builders in our community. Build, contribute, and climb the ranks.
+                    </p>
+                  </div>
+
+                  <blockquote className="hidden xl:block max-w-[200px] text-xs text-ink/80 dark:text-white/85 leading-relaxed mr-36">
+                    &ldquo;Great developers lift each other up.&rdquo;
+                    <footer className="mt-1 text-[11px] font-medium text-muted">
+                      DevReview
+                    </footer>
+                  </blockquote>
+                </div>
+              </section>
+
+              {/* Sort Tabs */}
+              <div className="bg-surface border border-line rounded-2xl p-3 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  {tabs.map((tab) => {
+                    const isActive = sortTab === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setSortTab(tab.key)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-accent text-accent-ink"
+                            : "bg-surface-2 text-muted hover:text-ink"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {pagination && (
+                  <span className="text-xs text-muted tabular-nums pr-1">
+                    Page {pagination.page || page} of {pagination.totalPages || 1}
                   </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-page hover:text-ink transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                      aria-label="Previous page"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    {Array.from({ length: Math.min(5, pagination.pages) }, (_, i) => {
-                      let pageNum;
-                      if (pagination.pages <= 5) {
-                        pageNum = i + 1;
-                      } else if (page <= 3) {
-                        pageNum = i + 1;
-                      } else if (page >= pagination.pages - 2) {
-                        pageNum = pagination.pages - 4 + i;
-                      } else {
-                        pageNum = page - 2 + i;
-                      }
+                )}
+              </div>
+
+              {/* Leaderboard Table */}
+              {sortedRows.length === 0 ? (
+                <div className="bg-surface border border-line rounded-2xl p-12 text-center space-y-2.5">
+                  <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center mx-auto">
+                    <Trophy className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <h2 className="text-sm font-semibold text-ink">No rankings yet</h2>
+                  <p className="text-xs text-muted max-w-sm mx-auto">
+                    Create projects, review peers, and engage with the community to appear on the leaderboard.
+                  </p>
+                </div>
+              ) : (
+                <section className="bg-surface border border-line rounded-2xl overflow-hidden">
+                  {/* Table Header */}
+                  <div className="grid grid-cols-12 items-center px-4 py-2.5 border-b border-line bg-page/60 text-[11px] font-medium text-muted">
+                    <div className="col-span-2 sm:col-span-1 text-center">#</div>
+                    <div className="col-span-6 sm:col-span-5">Developer</div>
+                    <div className="hidden sm:block sm:col-span-2 text-center">Score</div>
+                    <div className="hidden md:block md:col-span-2 text-center">Projects / Reviews</div>
+                    <div className="col-span-4 sm:col-span-2 text-right">Profile</div>
+                  </div>
+
+                  {/* Rows */}
+                  <div className="divide-y divide-line">
+                    {sortedRows.map((dev, idx) => {
+                      const displayRank = sortTab === "overall" ? dev.rank : idx + 1;
+                      const userName = dev.user?.name || "Developer";
+                      const username = dev.user?.username || "";
+                      const isTopThree = displayRank <= 3;
+
                       return (
-                        <button
-                          key={pageNum}
-                          type="button"
-                          onClick={() => setPage(pageNum)}
-                          className={`w-8 h-8 flex items-center justify-center rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                            page === pageNum
-                              ? "bg-accent text-accent-ink"
-                              : "border border-line text-muted hover:bg-page hover:text-ink"
-                          }`}
+                        <div
+                          key={dev._id || dev.user?._id || idx}
+                          onClick={() => username && router.push(`/users/${username}`)}
+                          role={username ? "button" : undefined}
+                          tabIndex={username ? 0 : undefined}
+                          onKeyDown={(e) => {
+                            if (username && (e.key === "Enter" || e.key === " ")) {
+                              e.preventDefault();
+                              router.push(`/users/${username}`);
+                            }
+                          }}
+                          className={`grid grid-cols-12 items-center px-4 py-3 transition-colors ${
+                            username ? "cursor-pointer hover:bg-surface-2" : ""
+                          } ${isTopThree ? "bg-accent-soft/20" : ""}`}
                         >
-                          {pageNum}
-                        </button>
+                          <div className="col-span-2 sm:col-span-1 flex justify-center">
+                            <RankBadge rank={displayRank} />
+                          </div>
+
+                          <div className="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
+                            <Image
+                              src={getAvatarUrl(dev.user?.profileImage, userName)}
+                              alt={userName}
+                              width={36}
+                              height={36}
+                              className="w-9 h-9 rounded-full object-cover ring-1 ring-line shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-ink truncate">
+                                {userName}
+                              </p>
+                              {username && (
+                                <p className="text-[11px] text-muted truncate">
+                                  @{username}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="hidden sm:block sm:col-span-2 text-center">
+                            <span className="text-xs font-semibold text-accent tabular-nums">
+                              {dev.score ?? 0} pts
+                            </span>
+                          </div>
+
+                          <div className="hidden md:block md:col-span-2 text-center text-xs text-muted tabular-nums">
+                            {dev.projectPoints ?? 0} / {dev.reviewPoints ?? 0}
+                          </div>
+
+                          <div className="col-span-4 sm:col-span-2 flex justify-end">
+                            {username && (
+                              <span className="px-2.5 py-1 rounded-lg border border-line bg-page text-[11px] font-medium text-ink">
+                                View
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       );
                     })}
-                    <button
-                      type="button"
-                      onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-                      disabled={page >= pagination.pages}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-page hover:text-ink transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                      aria-label="Next page"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
                   </div>
-                </div>
+                </section>
               )}
-            </motion.div>
-          </motion.div>
 
-          {/* My Ranking Sidebar */}
-          <motion.div
-            className="lg:col-span-4"
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-          >
-            {!user ? (
-              <motion.div
-                variants={itemVariants}
-                className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent/20 flex items-center justify-center">
-                    <TrendingUp className="w-4 h-4 text-accent" />
-                  </div>
-                  <h3 className="text-sm font-bold text-ink tracking-tight">Your Ranking</h3>
-                </div>
-                <div className="text-center py-6">
-                  <p className="text-sm text-muted mb-4">Sign in to see your ranking on the leaderboard.</p>
-                  <Link
-                    href="/auth/login"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-accent-ink text-sm font-bold rounded-xl hover:brightness-110 transition-all active:scale-[0.98]"
-                  >
-                    Sign In
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </motion.div>
-            ) : myRankingLoading ? (
-              <motion.div
-                variants={itemVariants}
-                className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent/20 flex items-center justify-center">
-                    <TrendingUp className="w-4 h-4 text-accent" />
-                  </div>
-                  <h3 className="text-sm font-bold text-ink tracking-tight">Your Ranking</h3>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-surface-2 animate-pulse" />
-                    <div className="space-y-2">
-                      <div className="h-7 bg-surface-2 rounded w-24 animate-pulse" />
-                      <div className="h-3 bg-surface-2 rounded w-32 animate-pulse" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {[...Array(4)].map((_, i) => (
-                      <div key={i} className="bg-page rounded-xl p-3 border border-line">
-                        <div className="h-3 bg-surface-2 rounded w-12 mb-1 animate-pulse" />
-                        <div className="h-4 bg-surface-2 rounded w-8 animate-pulse" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ) : myRankingError ? (
-              <motion.div
-                variants={itemVariants}
-                className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent/20 flex items-center justify-center">
-                    <TrendingUp className="w-4 h-4 text-accent" />
-                  </div>
-                  <h3 className="text-sm font-bold text-ink tracking-tight">Your Ranking</h3>
-                </div>
-                <div className="text-center py-4">
-                  <p className="text-sm text-muted mb-3">Unable to load your ranking.</p>
+              {/* Pagination */}
+              {pagination && pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between bg-surface border border-line rounded-2xl px-4 py-3">
                   <button
-                    onClick={fetchMyRanking}
-                    className="text-sm text-accent font-bold hover:underline cursor-pointer"
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    Try Again
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Previous</span>
+                  </button>
+                  <span className="text-xs text-muted tabular-nums">
+                    Page {page} of {pagination.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </motion.div>
-            ) : myRanking ? (
-              <MyRankingCard ranking={myRanking} />
-            ) : null}
+              )}
+
+              {/* Bottom Banner */}
+              <div className="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-muted">
+                  Top contributors are featured across DevReview. Connect with builders and grow together.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push("/users/explore")}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                >
+                  <span>Explore Developers</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Rail */}
+            <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-6">
+              {/* Your Ranking */}
+              <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.75} />
+                  <h2 className="text-sm font-semibold text-ink">Your Ranking</h2>
+                </div>
+
+                {myRankingLoading ? (
+                  <SkeletonBox className="h-28 w-full rounded-xl" />
+                ) : myRanking ? (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent font-semibold text-base flex items-center justify-center tabular-nums shrink-0">
+                        #{myRanking.rank}
+                      </div>
+                      <div>
+                        <p className="text-lg font-semibold text-ink tabular-nums leading-tight">
+                          {myRanking.score} <span className="text-xs font-normal text-muted">pts</span>
+                        </p>
+                        <p className="text-[11px] text-muted">Current standing</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-page border border-line p-2.5">
+                        <p className="text-[10px] text-muted">Projects</p>
+                        <p className="text-xs font-semibold text-ink tabular-nums mt-0.5">
+                          {myRanking.projectPoints ?? 0}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-page border border-line p-2.5">
+                        <p className="text-[10px] text-muted">Reviews</p>
+                        <p className="text-xs font-semibold text-ink tabular-nums mt-0.5">
+                          {myRanking.reviewPoints ?? 0}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-page border border-line p-2.5">
+                        <p className="text-[10px] text-muted">Likes</p>
+                        <p className="text-xs font-semibold text-ink tabular-nums mt-0.5">
+                          {myRanking.likePoints ?? 0}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-page border border-line p-2.5">
+                        <p className="text-[10px] text-muted">Followers</p>
+                        <p className="text-xs font-semibold text-ink tabular-nums mt-0.5">
+                          {myRanking.followerPoints ?? 0}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-muted leading-relaxed">
+                    Publish a project or leave peer reviews to earn your first leaderboard rank.
+                  </p>
+                )}
+              </section>
+
+              {/* Community Stats */}
+              <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-ink">Community Stats</h2>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/community")}
+                    className="text-xs font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    Community
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {communityStatCards.map((st) => {
+                    const Icon = st.icon;
+                    return (
+                      <div
+                        key={st.label}
+                        className="p-2.5 rounded-xl bg-page border border-line flex items-center gap-2"
+                      >
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${st.style}`}
+                        >
+                          <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-ink tabular-nums leading-tight">
+                            {Number(st.value).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-muted truncate">{st.label}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Climb the Ranks CTA */}
+              <section className="bg-accent-soft border border-accent/20 rounded-2xl p-4 space-y-3">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-ink">Climb the Ranks</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Share new projects and review community builds to boost your score.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push("/projects/create")}
+                  className="w-full h-9 rounded-xl bg-accent text-accent-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>New Project</span>
+                </button>
+              </section>
+            </aside>
           </motion.div>
-        </div>
+        )}
       </div>
     </div>
   );
