@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { createProject } from "@/services/createProjectApi";
+import Image from "next/image";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
   Rocket,
@@ -17,9 +17,12 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
-  ArrowRight,
-  ArrowLeft
+  ArrowLeft,
+  Upload,
+  Check,
+  Circle,
 } from "lucide-react";
+import { createProject } from "@/services/createProjectApi";
 import { ConfirmDialog } from "@/Components/shared";
 
 const INITIAL_FORM_DATA = {
@@ -32,10 +35,8 @@ const INITIAL_FORM_DATA = {
 export default function CreateProjects() {
   const router = useRouter();
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-
   const [thumbnail, setThumbnail] = useState(null);
   const [preview, setPreview] = useState("");
-
   const [techStack, setTechStack] = useState([]);
   const [techInput, setTechInput] = useState("");
   const [errors, setErrors] = useState({});
@@ -54,7 +55,13 @@ export default function CreateProjects() {
     }
   }, [submitStatus]);
 
-  const hasFormData = formData.title || formData.description || formData.GitBranchUrl || formData.liveUrl || techStack.length > 0 || thumbnail;
+  const hasFormData =
+    formData.title ||
+    formData.description ||
+    formData.GitBranchUrl ||
+    formData.liveUrl ||
+    techStack.length > 0 ||
+    thumbnail;
 
   const clearForm = () => {
     setFormData(INITIAL_FORM_DATA);
@@ -80,13 +87,9 @@ export default function CreateProjects() {
   };
 
   const handleThumbnailChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
-
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
+    if (preview) URL.revokeObjectURL(preview);
     setThumbnail(file);
     setPreview(URL.createObjectURL(file));
   };
@@ -113,10 +116,12 @@ export default function CreateProjects() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.title.trim()) newErrors.title = "Required";
-    if (!formData.description.trim()) newErrors.description = "Required";
-    if (techStack.length === 0) newErrors.techStack = "Add at least one";
-    
+    if (!formData.title.trim()) newErrors.title = "Project title is required";
+    if (!formData.description.trim())
+      newErrors.description = "Project description is required";
+    if (techStack.length === 0)
+      newErrors.techStack = "Add at least one technology";
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -135,24 +140,32 @@ export default function CreateProjects() {
       uploadFormData.append("image", thumbnail);
 
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload`, {
-          method: "POST",
-          body: uploadFormData,
-          credentials: "include",
-        });
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/upload`,
+          {
+            method: "POST",
+            body: uploadFormData,
+            credentials: "include",
+          }
+        );
 
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok || !data.imageUrl) {
-          setErrorMessage(data?.message || "Failed to upload project thumbnail. Please check the file and try again.");
+          setErrorMessage(
+            data?.message ||
+              "Failed to upload project thumbnail. Please check the file and try again."
+          );
           setSubmitStatus("error");
           setIsSubmitting(false);
           return;
         }
 
         imageUrl = data.imageUrl;
-      } catch (err) {
-        setErrorMessage("Network error while uploading thumbnail. Please check your connection.");
+      } catch {
+        setErrorMessage(
+          "Network error while uploading thumbnail. Please check your connection."
+        );
         setSubmitStatus("error");
         setIsSubmitting(false);
         return;
@@ -163,7 +176,7 @@ export default function CreateProjects() {
       title: formData.title.trim(),
       description: formData.description.trim(),
       thumbnail: imageUrl || null,
-      techStack: techStack,
+      techStack,
       githubUrl: formData.GitBranchUrl?.trim() || "",
       GitBranchUrl: formData.GitBranchUrl?.trim() || "",
       liveUrl: formData.liveUrl.trim() || null,
@@ -181,9 +194,8 @@ export default function CreateProjects() {
       setFormData(INITIAL_FORM_DATA);
       setTechStack([]);
       setThumbnail(null);
-      setPreview(""); 
+      setPreview("");
       setTimeout(() => router.push("/projects/explore"), 1000);
-      
     } catch (error) {
       setErrorMessage(error.message || "Failed to publish project.");
       setSubmitStatus("error");
@@ -192,231 +204,362 @@ export default function CreateProjects() {
     }
   };
 
+  const checklist = [
+    { label: "Project title", done: Boolean(formData.title.trim()) },
+    { label: "Clear description", done: Boolean(formData.description.trim()) },
+    { label: "At least 1 tech tag", done: techStack.length > 0 },
+    { label: "Thumbnail preview", done: Boolean(preview) },
+    {
+      label: "GitHub or Live link",
+      done: Boolean(formData.GitBranchUrl.trim() || formData.liveUrl.trim()),
+    },
+  ];
+
   return (
-    <div className="min-h-screen md:h-screen w-full bg-page flex items-center justify-center p-4 sm:p-6 md:overflow-hidden relative selection:bg-accent/20">
-
-      <div className="absolute inset-0 bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-size-[24px_24px] opacity-50 pointer-events-none z-0" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-accent/10 rounded-full blur-[100px] pointer-events-none z-0" />
-
-      {/* Floating Notifications */}
-      <AnimatePresence>
-        {submitStatus === "success" && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 bg-ok/10 border border-ok/30 rounded-xl flex items-center gap-3 shadow-lg shadow-ok/10"
-          >
-            <CheckCircle2 className="w-5 h-5 text-ok" />
-            <span className="text-sm font-bold text-ok">Project published successfully!</span>
-          </motion.div>
-        )}
-        {submitStatus === "error" && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 bg-danger/10 border border-danger/30 rounded-xl flex items-center gap-3 shadow-lg shadow-danger/10"
-          >
-            <AlertCircle className="w-5 h-5 text-danger" />
-            <span className="text-sm font-bold text-danger">{errorMessage || "Failed to publish project."}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-5xl md:max-h-[92vh] flex flex-col bg-surface border border-line rounded-3xl shadow-xl relative z-10 overflow-hidden"
-      >
-
-        <div className="px-4 sm:px-6 py-4 border-b border-line bg-surface flex items-center gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="w-9 h-9 flex items-center justify-center rounded-xl bg-surface-2 border border-line text-muted hover:bg-line hover:text-ink transition-all focus:outline-none focus:ring-2 focus:ring-line shrink-0"
-            title="Go Back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-
-          <div className="w-10 h-10 bg-accent-soft border border-accent/20 rounded-xl flex items-center justify-center shrink-0">
-            <Rocket className="w-5 h-5 text-accent" />
-          </div>
-
-          <div>
-            <h1 className="text-xl font-extrabold text-ink tracking-tight">Publish Project</h1>
-            <p className="text-xs text-muted">Share your architecture and gather community feedback.</p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-          <div className="flex-1 overflow-y-auto p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5 lg:h-full">
-
-              <div className="flex flex-col gap-5 h-full justify-start">
-
-                <div>
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
-                    Title <span className="text-danger">*</span>
-                  </label>
-                  <div className="relative group">
-                    <Type className={`absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 transition-colors ${errors.title ? 'text-danger' : 'text-muted group-focus-within:text-accent'}`} />
-                    <input
-                      type="text"
-                      name="title"
-                      value={formData.title}
-                      onChange={handleInputChange}
-                      placeholder="e.g., E-Commerce Dashboard"
-                      className={`w-full pl-9 pr-3 py-2 bg-page border rounded-lg text-sm transition-all focus:outline-none focus:bg-surface focus:ring-2 focus:ring-accent/20 ${errors.title ? "border-danger/40 focus:border-danger bg-danger/5" : "border-line focus:border-accent"}`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
-                    Description <span className="text-danger">*</span>
-                  </label>
-                  <div className="relative group">
-                    <FileText className={`absolute top-2.5 left-3 w-4 h-4 transition-colors ${errors.description ? 'text-danger' : 'text-muted group-focus-within:text-accent'}`} />
-                    <textarea
-                      name="description"
-                      rows={4}
-                      value={formData.description}
-                      onChange={handleInputChange}
-                      placeholder="Explain features and problem solved..."
-                      className={`w-full pl-9 pr-3 py-2 bg-page border rounded-lg text-sm resize-none transition-all focus:outline-none focus:bg-surface focus:ring-2 focus:ring-accent/20 ${errors.description ? "border-danger/40 focus:border-danger bg-danger/5" : "border-line focus:border-accent"}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col flex-1">
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
-                    Tech Stack <span className="text-danger">*</span>
-                  </label>
-                  <div className="flex gap-2 mb-2">
-                    <div className="relative group flex-grow">
-                      <Code2 className={`absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 transition-colors ${errors.techStack ? 'text-danger' : 'text-muted group-focus-within:text-accent'}`} />
-                      <input
-                        type="text"
-                        value={techInput}
-                        onChange={(e) => setTechInput(e.target.value)}
-                        onKeyDown={handleTechKeyDown}
-                        placeholder="e.g., React, Node"
-                        className={`w-full pl-9 pr-3 py-2 bg-page border rounded-lg text-sm transition-all focus:outline-none focus:bg-surface focus:ring-2 focus:ring-accent/20 ${errors.techStack ? "border-danger/40 focus:border-danger bg-danger/5" : "border-line focus:border-accent"}`}
-                      />
-                    </div>
-                    <button type="button" onClick={addTechTag} className="px-4 bg-accent-soft text-accent font-semibold text-xs border border-accent/20 rounded-lg hover:bg-accent/20 transition-colors">Add</button>
-                  </div>
-
-                  <div className={`flex-1 min-h-[60px] max-h-[100px] overflow-y-auto p-2 border rounded-lg bg-surface flex flex-wrap gap-1.5 content-start ${errors.techStack ? 'border-danger/30 bg-danger/5' : 'border-line'}`}>
-                    {techStack.length === 0 ? (
-                      <span className="text-xs text-muted w-full text-center mt-2">No tech added</span>
-                    ) : (
-                      techStack.map((tech, index) => (
-                        <span key={index} className="inline-flex items-center gap-1 pl-2 pr-1 py-1 bg-surface-2 border border-line rounded text-[11px] font-bold text-ink">
-                          {tech}
-                          <button type="button" onClick={() => removeTechTag(index)} className="w-4 h-4 hover:bg-surface hover:text-danger rounded flex items-center justify-center transition-colors">
-                            <X className="w-2.5 h-2.5" />
-                          </button>
-                        </span>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-5 h-full justify-start">
-
-                <div>
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">GitBranch Repo</label>
-                  <div className="relative group">
-                    <GitBranch className="absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 text-muted group-focus-within:text-ink transition-colors" />
-                    <input
-                      type="url"
-                      name="GitBranchUrl"
-                      value={formData.GitBranchUrl}
-                      onChange={handleInputChange}
-                      placeholder="https://github.com/..."
-                      className="w-full pl-9 pr-3 py-2 bg-page border border-line rounded-lg text-sm transition-all focus:outline-none focus:bg-surface focus:border-ink focus:ring-2 focus:ring-line"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">Live Demo</label>
-                  <div className="relative group">
-                    <Globe className="absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 text-muted group-focus-within:text-ok transition-colors" />
-                    <input
-                      type="url"
-                      name="liveUrl"
-                      value={formData.liveUrl}
-                      onChange={handleInputChange}
-                      placeholder="https://yourproject.com"
-                      className="w-full pl-9 pr-3 py-2 bg-page border border-line rounded-lg text-sm transition-all focus:outline-none focus:bg-surface focus:border-ok focus:ring-2 focus:ring-ok/20"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex-1 flex flex-col">
-                  <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">Thumbnail (Optional)</label>
-                  <div className="relative group mb-3">
-                    <ImageIcon className="absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 text-muted group-focus-within:text-info transition-colors" />
-                    <input
-                      type="file"
-                      accept="image/*"
-                      name="thumbnail"
-                      onChange={handleThumbnailChange}
-                      className="w-full pl-9 pr-3 py-2 bg-page border border-line rounded-lg text-sm transition-all focus:outline-none focus:bg-surface focus:border-info focus:ring-2 focus:ring-info/20"
-                    />
-                  </div>
-
-                  <div className="flex-1 bg-page border border-dashed border-line rounded-lg overflow-hidden flex items-center justify-center min-h-[100px]">
-                    {preview ? (
-                      <img src={preview} alt="Preview" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                    ) : (
-                      <div className="text-center text-muted">
-                        <ImageIcon className="w-6 h-6 mx-auto mb-1 opacity-50" />
-                        <span className="text-[10px] font-medium uppercase tracking-wider">No Preview</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-              </div>
+    <div className="min-h-screen bg-page text-ink font-sans antialiased">
+      <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        {/* Header */}
+        <header className="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Go back"
+              className="w-9 h-9 rounded-xl bg-page border border-line text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+            <div>
+              <h1 className="text-lg sm:text-xl font-semibold text-ink tracking-tight">
+                Publish New Project
+              </h1>
+              <p className="text-xs text-muted mt-0.5">
+                Share your build with the DevReview community and get constructive feedback.
+              </p>
             </div>
           </div>
 
-          <div className="px-6 py-4 bg-page border-t border-line flex items-center justify-end gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleClear}
-              className="px-5 py-2 text-sm font-semibold text-muted bg-surface border border-line rounded-lg hover:bg-page hover:text-ink transition-all"
-            >
-              Clear
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2 text-sm font-semibold text-page bg-ink rounded-lg shadow hover:brightness-125 hover:-translate-y-0.5 transition-all disabled:opacity-70 disabled:hover:translate-y-0 min-w-[140px] justify-center"
-            >
-              {isSubmitting ? <><Loader2 className="w-4 h-4 animate-spin" /> Publishing</> : <>Publish <ArrowRight className="w-4 h-4" /></>}
-            </button>
-          </div>
-        </form>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-medium self-start sm:self-center">
+            <Rocket className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>New Submission</span>
+          </span>
+        </header>
 
-      </motion.div>
+        {/* Status Alerts */}
+        {submitStatus === "success" && (
+          <div className="p-3.5 rounded-xl bg-ok/10 border border-ok/30 text-ok text-xs font-medium flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Project published successfully! Redirecting to Explore...</span>
+          </div>
+        )}
+        {submitStatus === "error" && (
+          <div className="p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs font-medium flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* Main Grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+        >
+          {/* Form Column */}
+          <form
+            onSubmit={handleSubmit}
+            className="lg:col-span-8 bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-5"
+          >
+            {/* Title */}
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>Project Title</span>
+              </label>
+              <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleInputChange}
+                placeholder="e.g. DevReview — Code Review Platform"
+                className={`w-full h-10 px-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                  errors.title ? "border-danger" : "border-line"
+                }`}
+              />
+              {errors.title && (
+                <p className="text-[11px] text-danger">{errors.title}</p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>Description</span>
+              </label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                rows={4}
+                placeholder="Describe what your project solves, key features, and architecture..."
+                className={`w-full p-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none ${
+                  errors.description ? "border-danger" : "border-line"
+                }`}
+              />
+              {errors.description && (
+                <p className="text-[11px] text-danger">{errors.description}</p>
+              )}
+            </div>
+
+            {/* Tech Stack */}
+            <div className="space-y-2">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <Code2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>Tech Stack</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={techInput}
+                  onChange={(e) => setTechInput(e.target.value)}
+                  onKeyDown={handleTechKeyDown}
+                  placeholder="Type a technology and press Enter (e.g. Next.js, Tailwind)"
+                  className={`flex-1 h-10 px-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                    errors.techStack ? "border-danger" : "border-line"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={addTechTag}
+                  className="h-10 px-3.5 rounded-xl bg-surface-2 border border-line text-xs font-medium text-ink hover:border-accent/40 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+              {errors.techStack && (
+                <p className="text-[11px] text-danger">{errors.techStack}</p>
+              )}
+              {techStack.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {techStack.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-soft text-accent text-xs font-medium"
+                    >
+                      <span>{tag}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeTechTag(idx)}
+                        aria-label={`Remove ${tag}`}
+                        className="hover:text-danger cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Links */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                  <GitBranch className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                  <span>GitHub Repository URL</span>
+                </label>
+                <input
+                  type="url"
+                  name="GitBranchUrl"
+                  value={formData.GitBranchUrl}
+                  onChange={handleInputChange}
+                  placeholder="https://github.com/username/repo"
+                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                  <Globe className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                  <span>Live Demo URL</span>
+                </label>
+                <input
+                  type="url"
+                  name="liveUrl"
+                  value={formData.liveUrl}
+                  onChange={handleInputChange}
+                  placeholder="https://your-project.vercel.app"
+                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                />
+              </div>
+            </div>
+
+            {/* Thumbnail Upload */}
+            <div className="space-y-2">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <ImageIcon className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>Project Thumbnail</span>
+              </label>
+
+              {preview ? (
+                <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-line bg-surface-2">
+                  <img
+                    src={preview}
+                    alt="Thumbnail preview"
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(preview);
+                      setThumbnail(null);
+                      setPreview("");
+                    }}
+                    aria-label="Remove thumbnail"
+                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-surface/90 border border-line text-ink hover:text-danger flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-line bg-page/60 hover:border-accent/50 transition-colors cursor-pointer text-center">
+                  <div className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                    <Upload className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-ink">
+                      Click to upload thumbnail
+                    </p>
+                    <p className="text-[11px] text-muted mt-0.5">
+                      PNG, JPG, or WEBP (16:9 recommended)
+                    </p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleThumbnailChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl border border-line bg-page text-xs font-medium text-muted hover:text-ink cursor-pointer disabled:opacity-50"
+              >
+                Clear
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Publishing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Rocket className="w-3.5 h-3.5" strokeWidth={2} />
+                    <span>Publish Project</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {/* Right Rail: Live Preview & Checklist */}
+          <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-6">
+            {/* Live Preview Card */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+              <h2 className="text-sm font-semibold text-ink">Live Card Preview</h2>
+
+              <div className="rounded-xl border border-line bg-page/50 overflow-hidden">
+                <div className="relative aspect-video w-full bg-surface-2 border-b border-line flex items-center justify-center">
+                  {preview ? (
+                    <img
+                      src={preview}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-7 h-7 text-muted opacity-40" />
+                  )}
+                </div>
+                <div className="p-3.5 space-y-2">
+                  <p className="text-sm font-semibold text-ink truncate">
+                    {formData.title.trim() || "Untitled Project"}
+                  </p>
+                  <p className="text-xs text-muted line-clamp-2 leading-relaxed">
+                    {formData.description.trim() ||
+                      "Your project description preview will appear here."}
+                  </p>
+                  {techStack.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {techStack.slice(0, 3).map((t, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-medium"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Checklist */}
+            <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+              <h2 className="text-sm font-semibold text-ink">
+                Submission Checklist
+              </h2>
+              <ul className="space-y-2">
+                {checklist.map((item) => (
+                  <li
+                    key={item.label}
+                    className="flex items-center gap-2 text-xs"
+                  >
+                    {item.done ? (
+                      <Check
+                        className="w-3.5 h-3.5 text-accent shrink-0"
+                        strokeWidth={2.25}
+                      />
+                    ) : (
+                      <Circle
+                        className="w-3.5 h-3.5 text-line shrink-0"
+                        strokeWidth={2}
+                      />
+                    )}
+                    <span className={item.done ? "text-muted" : "text-ink"}>
+                      {item.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </motion.div>
+      </div>
 
       <ConfirmDialog
         isOpen={showClearConfirm}
         onClose={() => setShowClearConfirm(false)}
-        onConfirm={() => { clearForm(); setShowClearConfirm(false); }}
-        title="Clear form?"
-        message="All entered data will be lost. This cannot be undone."
-        confirmLabel="Clear form"
-        variant="warning"
+        onConfirm={clearForm}
+        title="Clear project form?"
+        message="This will reset all fields, tech tags, and your uploaded thumbnail."
+        confirmLabel="Clear Form"
+        variant="danger"
       />
     </div>
   );

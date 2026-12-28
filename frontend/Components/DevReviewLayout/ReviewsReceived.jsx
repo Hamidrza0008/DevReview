@@ -1,41 +1,88 @@
-"use client"
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Star, MessageSquare, ArrowDownLeft, ArrowUpRight, Heart, Activity, AlertCircle } from 'lucide-react';
-import { getMyReviews, markReviewAsReadApi } from '@/services/reviewApis';
-import { useRouter } from 'next/navigation';
+"use client";
+
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import {
+  Star,
+  MessageSquare,
+  Heart,
+  FolderGit2,
+  AlertCircle,
+  ExternalLink,
+  Trophy,
+  Compass,
+  Settings,
+  ArrowUpRight,
+} from "lucide-react";
+import { getMyReviews, markReviewAsReadApi } from "@/services/reviewApis";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
+
+function formatRelativeDate(dateStr) {
+  if (!dateStr) return "";
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
 
 export default function ReviewsDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retrying, setRetrying] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
   const [data, setData] = useState({
-    stats: { totalProjects: 0, totalLikes: 0, totalGivenReviews: 0, totalReceivedReviews: 0 },
+    stats: {
+      totalProjects: 0,
+      totalLikes: 0,
+      totalGivenReviews: 0,
+      totalReceivedReviews: 0,
+    },
     projectLikes: [],
     receivedReviews: [],
-    givenReviews: []
+    givenReviews: [],
   });
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       const res = await getMyReviews();
       if (res && res.success) {
         setData({
-          stats: res.stats || data.stats,
+          stats: res.stats || {
+            totalProjects: 0,
+            totalLikes: 0,
+            totalGivenReviews: 0,
+            totalReceivedReviews: 0,
+          },
           projectLikes: res.projectLikes || [],
           receivedReviews: res.receivedReviews || [],
-          givenReviews: res.givenReviews || []
+          givenReviews: res.givenReviews || [],
         });
         setError(null);
       } else {
         setError("Failed to load review data.");
       }
-    } catch (error) {
-      console.error("Error fetching reviews:", error);
+    } catch {
       setError("Failed to load reviews. Please try again.");
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const loadData = async () => {
+      await fetchDashboardData();
+      setLoading(false);
+    };
+    loadData();
+  }, [fetchDashboardData]);
 
   const handleRetry = async () => {
     setRetrying(true);
@@ -44,209 +91,428 @@ export default function ReviewsDashboard() {
   };
 
   const handleReviewRead = async (reviewId) => {
-    setData(prev => ({
+    setData((prev) => ({
       ...prev,
-      receivedReviews: prev.receivedReviews.map(r =>
+      receivedReviews: prev.receivedReviews.map((r) =>
         r._id === reviewId ? { ...r, isRead: true } : r
-      )
+      ),
     }));
     markReviewAsReadApi(reviewId);
   };
 
-  useEffect(() => {
-    const loadData = async () => {
-      await fetchDashboardData();
-      setLoading(false);
-    };
-    loadData();
-  }, []);
+  const visibleReviews = useMemo(() => {
+    if (activeTab === "given") return data.givenReviews;
+    if (activeTab === "positive") {
+      return data.receivedReviews.filter((r) => (r.rating || 0) >= 4);
+    }
+    if (activeTab === "constructive") {
+      return data.receivedReviews.filter((r) => (r.rating || 0) < 4);
+    }
+    return data.receivedReviews;
+  }, [activeTab, data.receivedReviews, data.givenReviews]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-  
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 }
-  };
+  const topProjects = useMemo(() => {
+    return [...(data.projectLikes || [])]
+      .sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0))
+      .slice(0, 5);
+  }, [data.projectLikes]);
 
-  if (loading) {
-    return (
-      <div className="p-4 md:p-8 bg-page min-h-screen space-y-6 animate-pulse">
-        <div className="h-8 md:h-10 bg-line rounded w-1/3 mb-2"></div>
-        <div className="h-4 bg-line rounded w-1/4 mb-6"></div>
-        <div className="bg-surface border border-line rounded-2xl px-6 py-5 mb-8">
-          <div className="grid grid-cols-2 gap-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="flex flex-col items-center gap-2">
-                <div className="h-8 bg-line rounded w-12"></div>
-                <div className="h-3 bg-line rounded w-16"></div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="h-64 bg-surface rounded-xl border border-line"></div>
-          <div className="h-64 bg-surface rounded-xl border border-line"></div>
-        </div>
-      </div>
-    );
-  }
+  const tabs = [
+    { key: "all", label: "All" },
+    { key: "positive", label: "Positive" },
+    { key: "constructive", label: "Constructive" },
+    { key: "given", label: "Given" },
+  ];
 
-  if (error) {
-    return (
-      <div className="p-4 md:p-8 bg-page min-h-screen flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 bg-danger/10 rounded-xl flex items-center justify-center mb-4">
-          <AlertCircle className="w-6 h-6 text-danger" />
-        </div>
-        <p className="text-sm text-danger font-semibold mb-4">{error}</p>
-        <button
-          onClick={handleRetry}
-          disabled={retrying}
-          className="px-4 py-2 bg-accent text-accent-ink text-sm font-bold rounded-xl disabled:opacity-50"
-        >
-          {retrying ? "Retrying..." : "Retry"}
-        </button>
-      </div>
-    );
-  }
+  const statCards = [
+    {
+      label: "Received",
+      value: data.stats.totalReceivedReviews ?? 0,
+      icon: Star,
+      iconStyle: "bg-star/15 text-star",
+    },
+    {
+      label: "Given",
+      value: data.stats.totalGivenReviews ?? 0,
+      icon: MessageSquare,
+      iconStyle: "bg-accent-soft text-accent",
+    },
+    {
+      label: "Likes",
+      value: data.stats.totalLikes ?? 0,
+      icon: Heart,
+      iconStyle: "bg-like/10 text-like",
+    },
+    {
+      label: "Projects",
+      value: data.stats.totalProjects ?? 0,
+      icon: FolderGit2,
+      iconStyle: "bg-info/15 text-info",
+    },
+  ];
 
   return (
-    <div className="p-4 md:p-8 bg-page min-h-screen text-ink">
-      <motion.div initial="hidden" animate="show" variants={containerVariants} className="max-w-7xl mx-auto">
-        
-        {/* Header Section */}
-        <motion.div variants={itemVariants} className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink">Activity Dashboard</h1>
-          <p className="text-muted mt-2">Track your project likes, reviews received, and feedback given.</p>
-        </motion.div>
-
-        {/* Stats - Instagram style compact */}
-        <motion.div variants={itemVariants} className="bg-surface border border-line rounded-2xl px-4 sm:px-6 py-4 shadow-sm mb-10">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-            {[
-              { label: "projects", val: data.stats.totalProjects },
-              { label: "likes", val: data.stats.totalLikes },
-              { label: "reviews received", val: data.stats.totalReceivedReviews },
-              { label: "reviews given", val: data.stats.totalGivenReviews }
-            ].map((st, idx) => (
-              <div key={idx} className="flex flex-col items-center group cursor-default">
-                <span className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-ink group-hover:text-accent transition-colors tabular-nums">{st.val}</span>
-                <span className="text-[11px] sm:text-xs font-semibold text-muted lowercase">{st.label}</span>
+    <div className="min-h-screen bg-page text-ink font-sans antialiased">
+      <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-9 space-y-4">
+              <SkeletonBox className="h-24 w-full rounded-2xl" />
+              <div className="space-y-3">
+                {[...Array(4)].map((_, i) => (
+                  <SkeletonBox key={i} className="h-32 w-full rounded-2xl" />
+                ))}
               </div>
-            ))}
+            </div>
+            <div className="lg:col-span-3 space-y-4">
+              <SkeletonBox className="h-44 w-full rounded-2xl" />
+              <SkeletonBox className="h-52 w-full rounded-2xl" />
+            </div>
           </div>
-        </motion.div>
-
-        {/* Project Likes Section */}
-        <motion.div variants={itemVariants} className="mb-10">
-          <h3 className="font-bold text-xl mb-4 flex items-center"><Activity className="w-5 h-5 mr-2 text-info"/> Top Projects Engagement</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {data.projectLikes.map((proj, idx) => (
-              <div key={idx} className="bg-surface border border-line p-4 rounded-xl shadow-sm hover:border-info/50 hover:-translate-y-1 transition-all duration-300 flex justify-between items-center">
-                <span className="font-semibold text-ink truncate pr-2">{proj.title || "Untitled Project"}</span>
-                <span className="flex items-center text-like font-bold bg-like/10 px-3 py-1 rounded-full text-sm">
-                  <Heart className="w-4 h-4 fill-current mr-1.5" /> {proj.likesCount}
-                </span>
-              </div>
-            ))}
+        ) : error ? (
+          <div className="py-20 text-center">
+            <div className="w-12 h-12 bg-danger/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <AlertCircle className="w-6 h-6 text-danger" strokeWidth={1.75} />
+            </div>
+            <h2 className="text-base font-semibold text-ink mb-1">
+              Something went wrong
+            </h2>
+            <p className="text-xs text-muted mb-5">{error}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              disabled={retrying}
+              className="px-4 py-2 bg-accent text-accent-ink text-xs font-medium rounded-xl hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            >
+              {retrying ? "Retrying..." : "Try Again"}
+            </button>
           </div>
-        </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+          >
+            {/* Main Column */}
+            <div className="lg:col-span-9 space-y-4">
+              {/* Header */}
+              <header className="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <h1 className="text-xl font-semibold text-ink tracking-tight">
+                      Reviews Received
+                    </h1>
+                    <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-xs font-semibold tabular-nums">
+                      {data.receivedReviews.length}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted mt-1">
+                    See what others are saying about your work. Great feedback helps you grow.
+                  </p>
+                </div>
 
-        {/* Reviews Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
-          {/* Received Reviews Column */}
-          <motion.div variants={itemVariants} className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
-            <h3 className="font-bold text-lg mb-6 flex items-center text-accent">
-              <ArrowDownLeft className="w-5 h-5 mr-2"/> Feedback Received
-            </h3>
-            <div className="space-y-4">
-              {data.receivedReviews.length > 0 ? data.receivedReviews.map((rev, i) => (
                 <div
-                  key={rev._id || i}
-                  role={rev.project?._id ? "link" : undefined}
-                  tabIndex={rev.project?._id ? 0 : undefined}
-                  onClick={() => {
-                    if (!rev.isRead) handleReviewRead(rev._id);
-                    if (rev.project?._id) router.push(`/projects/${rev.project._id}`);
-                  }}
-                  onKeyDown={(event) => {
-                    if (rev.project?._id && (event.key === "Enter" || event.key === " ")) {
-                      event.preventDefault();
-                      if (!rev.isRead) handleReviewRead(rev._id);
-                      router.push(`/projects/${rev.project._id}`);
-                    }
-                  }}
-                  className={`relative p-4 rounded-xl border transition-all duration-300 ${rev.project?._id ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent" : ""} ${!rev.isRead ? "bg-accent-soft/35 border-accent/20" : "bg-surface-2 border-surface-2 hover:bg-surface hover:border-accent/40 hover:shadow-md"}`}
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"
+                  role="tablist"
+                  aria-label="Review filters"
                 >
-                  {!rev.isRead && <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-accent" />}
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h4 className="font-bold text-sm text-ink">Project: {rev.project?.title || "Unknown"}</h4>
-                      <p className="text-xs text-muted">From User</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {!rev.isRead && <span className="w-2 h-2 rounded-full bg-accent shrink-0" />}
-                      <div className="flex items-center text-star bg-star/10 px-2 py-0.5 rounded text-xs font-bold border border-star/30">
-                        <Star className="w-3.5 h-3.5 fill-current mr-1" /> {rev.rating}/5
+                  {tabs.map((tab) => {
+                    const isActive = activeTab === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveTab(tab.key)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-accent text-accent-ink"
+                            : "bg-surface-2 text-muted hover:text-ink"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </header>
+
+              {/* Reviews Feed */}
+              {visibleReviews.length === 0 ? (
+                <div className="bg-surface border border-line rounded-2xl p-10 text-center space-y-2.5">
+                  <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center mx-auto">
+                    <MessageSquare className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <h2 className="text-sm font-semibold text-ink">
+                    {activeTab === "given"
+                      ? "No reviews given yet"
+                      : "No reviews in this view"}
+                  </h2>
+                  <p className="text-xs text-muted max-w-sm mx-auto">
+                    {activeTab === "given"
+                      ? "Explore community projects and leave constructive reviews for fellow developers."
+                      : "Share your projects with the community to start receiving peer reviews."}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {visibleReviews.map((rev, idx) => {
+                    const isGivenTab = activeTab === "given";
+                    const reviewerName = isGivenTab
+                      ? "You"
+                      : rev.user?.name || "Community Member";
+                    const reviewerHandle = !isGivenTab && rev.user?.username
+                      ? `@${rev.user.username}`
+                      : isGivenTab
+                        ? "Feedback Given"
+                        : "Reviewer";
+                    const initials = reviewerName.substring(0, 2).toUpperCase();
+                    const isPositive = (rev.rating || 0) >= 4;
+                    const isUnread = !isGivenTab && !rev.isRead;
+
+                    return (
+                      <article
+                        key={rev._id || idx}
+                        role={rev.project?._id ? "link" : undefined}
+                        tabIndex={rev.project?._id ? 0 : undefined}
+                        onClick={() => {
+                          if (isUnread) handleReviewRead(rev._id);
+                          if (rev.project?._id) router.push(`/projects/${rev.project._id}`);
+                        }}
+                        onKeyDown={(e) => {
+                          if (rev.project?._id && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            if (isUnread) handleReviewRead(rev._id);
+                            router.push(`/projects/${rev.project._id}`);
+                          }
+                        }}
+                        className={`relative bg-surface border rounded-2xl p-4 sm:p-5 transition-colors group ${
+                          rev.project?._id
+                            ? "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            : ""
+                        } ${
+                          isUnread
+                            ? "border-accent/30 border-l-2 border-l-accent bg-accent-soft/20"
+                            : "border-line hover:border-accent/35"
+                        }`}
+                      >
+                        <div className="flex flex-col md:flex-row md:items-start gap-4">
+                          {/* Left Author Column */}
+                          <div className="md:w-52 shrink-0 flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-accent-soft border border-line text-accent text-xs font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+                              {!isGivenTab && rev.user?.profileImage ? (
+                                <img
+                                  src={rev.user.profileImage}
+                                  alt={reviewerName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                initials
+                              )}
+                            </div>
+
+                            <div className="min-w-0 space-y-1">
+                              <p className="text-xs font-semibold text-ink truncate">
+                                {reviewerName}
+                              </p>
+                              <p className="text-[11px] text-muted truncate">
+                                {reviewerHandle}
+                              </p>
+                              {rev.project?.title && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[11px] font-medium max-w-full truncate">
+                                  <span className="truncate">{rev.project.title}</span>
+                                  <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Right Review Body */}
+                          <div className="flex-1 min-w-0 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-0.5">
+                                  {[...Array(5)].map((_, sIdx) => (
+                                    <Star
+                                      key={sIdx}
+                                      className={`w-3.5 h-3.5 ${
+                                        sIdx < (rev.rating || 0)
+                                          ? "text-star fill-star"
+                                          : "text-line"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-xs font-semibold text-ink tabular-nums">
+                                  {(rev.rating ?? 0).toFixed(1)}
+                                </span>
+                                {rev.createdAt && (
+                                  <span className="text-[11px] text-muted">
+                                    · {formatRelativeDate(rev.createdAt)}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                {isUnread && (
+                                  <span className="w-2 h-2 rounded-full bg-accent" />
+                                )}
+                                <span
+                                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                                    isPositive
+                                      ? "bg-accent-soft text-accent"
+                                      : "bg-info/15 text-info"
+                                  }`}
+                                >
+                                  {isPositive ? "Positive" : "Constructive"}
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="text-[13px] text-ink/90 leading-relaxed">
+                              {rev.review}
+                            </p>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Right Rail */}
+            <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-6">
+              {/* Review Stats */}
+              <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-ink">Review Stats</h2>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/projects/my")}
+                    className="text-xs font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    Projects
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {statCards.map((st) => {
+                    const Icon = st.icon;
+                    return (
+                      <div
+                        key={st.label}
+                        className="p-3 rounded-xl bg-page border border-line flex items-center gap-2.5"
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${st.iconStyle}`}
+                        >
+                          <Icon className="w-4 h-4" strokeWidth={1.75} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink tabular-nums leading-tight">
+                            {st.value}
+                          </p>
+                          <p className="text-[10px] text-muted truncate">{st.label}</p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted mt-2 italic flex">
-                    <MessageSquare className="w-4 h-4 mr-2 text-muted shrink-0 mt-0.5"/> 
-                    "{rev.review}"
-                  </p>
+                    );
+                  })}
                 </div>
-              )) : (
-                <p className="text-muted text-sm text-center py-6">No reviews received yet.</p>
-              )}
-            </div>
-          </motion.div>
+              </section>
 
-          {/* Given Reviews Column */}
-          <motion.div variants={itemVariants} className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
-            <h3 className="font-bold text-lg mb-6 flex items-center text-star">
-              <ArrowUpRight className="w-5 h-5 mr-2"/> Feedback Given
-            </h3>
-            <div className="space-y-4">
-              {data.givenReviews.length > 0 ? data.givenReviews.map((rev, i) => (
-                <div
-                  key={rev._id || i}
-                  role={rev.project?._id ? "link" : undefined}
-                  tabIndex={rev.project?._id ? 0 : undefined}
-                  onClick={() => rev.project?._id && router.push(`/projects/${rev.project._id}`)}
-                  onKeyDown={(event) => {
-                    if (rev.project?._id && (event.key === "Enter" || event.key === " ")) {
-                      event.preventDefault();
-                      router.push(`/projects/${rev.project._id}`);
-                    }
-                  }}
-                  className={`p-4 rounded-xl border border-surface-2 bg-surface-2 hover:bg-surface hover:border-star/40 hover:shadow-md transition-all duration-300 ${rev.project?._id ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-star" : ""}`}
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h4 className="font-bold text-sm text-ink">Project: {rev.project?.title || "Unknown"}</h4>
-                      <p className="text-xs text-muted">You Reviewed</p>
-                    </div>
-                    <div className="flex items-center text-star bg-star/10 px-2 py-0.5 rounded text-xs font-bold border border-star/30">
-                      <Star className="w-3.5 h-3.5 fill-current mr-1" /> {rev.rating}/5
-                    </div>
+              {/* Top Engaged Projects */}
+              <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-accent" strokeWidth={1.75} />
+                    <h2 className="text-sm font-semibold text-ink">Top Projects</h2>
                   </div>
-                  <p className="text-sm text-muted mt-2 italic flex">
-                    <MessageSquare className="w-4 h-4 mr-2 text-muted shrink-0 mt-0.5"/> 
-                    "{rev.review}"
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/projects/my")}
+                    className="text-xs font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    View All
+                  </button>
                 </div>
-              )) : (
-                <p className="text-muted text-sm text-center py-6">You haven't given any reviews yet.</p>
-              )}
-            </div>
-          </motion.div>
 
-        </div>
-      </motion.div>
+                {topProjects.length === 0 ? (
+                  <p className="text-xs text-muted">No project engagement data yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {topProjects.map((proj, idx) => (
+                      <div
+                        key={proj._id || idx}
+                        onClick={() => proj._id && router.push(`/projects/${proj._id}`)}
+                        role={proj._id ? "button" : undefined}
+                        tabIndex={proj._id ? 0 : undefined}
+                        className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-surface-2 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-5 h-5 rounded-md bg-surface-2 text-[11px] font-medium text-muted flex items-center justify-center shrink-0 tabular-nums">
+                            {idx + 1}
+                          </span>
+                          <span className="text-xs font-medium text-ink truncate">
+                            {proj.title || "Untitled"}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs text-like font-medium tabular-nums shrink-0">
+                          <Heart className="w-3 h-3 fill-current" />
+                          {proj.likesCount ?? 0}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Quote Card */}
+              <section className="bg-accent-soft border border-accent/20 rounded-2xl p-4 space-y-1.5">
+                <p className="text-xs font-semibold text-ink">
+                  Great code gets great feedback
+                </p>
+                <p className="text-xs text-muted leading-relaxed">
+                  Keep building, keep reviewing, and level up together.
+                </p>
+              </section>
+
+              {/* Quick Actions */}
+              <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <h2 className="text-sm font-semibold text-ink">Quick Actions</h2>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => router.push("/projects/my")}
+                    className="p-2.5 rounded-xl bg-page border border-line text-center hover:border-accent/40 transition-colors cursor-pointer space-y-1"
+                  >
+                    <FolderGit2 className="w-4 h-4 text-accent mx-auto" strokeWidth={1.75} />
+                    <p className="text-[10px] font-medium text-ink">Projects</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/projects/explore")}
+                    className="p-2.5 rounded-xl bg-page border border-line text-center hover:border-accent/40 transition-colors cursor-pointer space-y-1"
+                  >
+                    <Compass className="w-4 h-4 text-accent mx-auto" strokeWidth={1.75} />
+                    <p className="text-[10px] font-medium text-ink">Explore</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/settings")}
+                    className="p-2.5 rounded-xl bg-page border border-line text-center hover:border-accent/40 transition-colors cursor-pointer space-y-1"
+                  >
+                    <Settings className="w-4 h-4 text-accent mx-auto" strokeWidth={1.75} />
+                    <p className="text-[10px] font-medium text-ink">Settings</p>
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </motion.div>
+        )}
+      </div>
     </div>
   );
 }
