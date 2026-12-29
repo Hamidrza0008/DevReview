@@ -34,6 +34,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { updateProfile } from "@/services/authApis";
 import { getMyProjects } from "@/services/getMyProjectsApi";
+import { getMyReviews } from "@/services/reviewApis";
 import { getSavedProjects, toggleSaveProject } from "@/services/savedProjectsApi";
 import { toggleLikes } from "@/services/toggleLikesApi";
 import { getMyRanking } from "@/services/leaderboardApi";
@@ -77,12 +78,13 @@ export default function MyProfile() {
   const [savedProjectsLoading, setSavedProjectsLoading] = useState(true);
   const [savedProjectsError, setSavedProjectsError] = useState(null);
   const [ranking, setRanking] = useState(null);
+  const [reviewStats, setReviewStats] = useState(null);
   const [recentNotifications, setRecentNotifications] = useState([]);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
-  const originalFormDataRef = useRef(null);
+  const [originalFormData, setOriginalFormData] = useState(null);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -132,6 +134,12 @@ export default function MyProfile() {
       })
       .catch(() => {});
 
+    getMyReviews()
+      .then((res) => {
+        if (res?.success && res.stats) setReviewStats(res.stats);
+      })
+      .catch(() => {});
+
     getNotifications({ limit: 5 })
       .then((res) => {
         if (res?.success && Array.isArray(res.notifications)) {
@@ -154,7 +162,7 @@ export default function MyProfile() {
         portfolioUrl: user.portfolioUrl || "",
       };
       setFormData(initialData);
-      originalFormDataRef.current = initialData;
+      setOriginalFormData(initialData);
       setSelectedImage(null);
       setImagePreview(null);
       setLoading(false);
@@ -163,14 +171,14 @@ export default function MyProfile() {
 
   const hasUnsavedChanges =
     isEditing &&
-    originalFormDataRef.current &&
-    (formData.name !== originalFormDataRef.current.name ||
-      formData.username !== originalFormDataRef.current.username ||
-      formData.role !== originalFormDataRef.current.role ||
-      formData.bio !== originalFormDataRef.current.bio ||
-      formData.skillsString !== originalFormDataRef.current.skillsString ||
-      formData.githubUrl !== originalFormDataRef.current.githubUrl ||
-      formData.portfolioUrl !== originalFormDataRef.current.portfolioUrl ||
+    originalFormData &&
+    (formData.name !== originalFormData.name ||
+      formData.username !== originalFormData.username ||
+      formData.role !== originalFormData.role ||
+      formData.bio !== originalFormData.bio ||
+      formData.skillsString !== originalFormData.skillsString ||
+      formData.githubUrl !== originalFormData.githubUrl ||
+      formData.portfolioUrl !== originalFormData.portfolioUrl ||
       selectedImage !== null);
 
   useEffect(() => {
@@ -281,13 +289,14 @@ export default function MyProfile() {
 
       const res = await updateProfile(finalFormData);
       if (res?.success) {
+        setOriginalFormData({ ...formData, profileImage: finalImageUrl });
         setIsEditing(false);
         setSelectedImage(null);
         setImagePreview(null);
         fetchUser();
         showToast("success", "Profile updated successfully.");
       } else {
-        showToast("error", "Failed to update profile. Please try again.");
+        showToast("error", res?.message || "Failed to update profile. Please try again.");
       }
     } catch (err) {
       showToast("error", err.message || "An unexpected error occurred.");
@@ -334,9 +343,9 @@ export default function MyProfile() {
   }
 
   const stats = {
-    projectsCount: myProjects?.length || user?.projects?.length || 0,
-    reviews: myProjects.reduce((acc, curr) => acc + getProjectReviewsCount(curr), 0),
-    likes: myProjects.reduce((acc, curr) => acc + getProjectLikesCount(curr), 0),
+    projectsCount: reviewStats?.totalProjects ?? (myProjects?.length || user?.projects?.length || 0),
+    reviews: reviewStats?.totalReceivedReviews ?? myProjects.reduce((acc, curr) => acc + getProjectReviewsCount(curr), 0),
+    likes: reviewStats?.totalLikes ?? myProjects.reduce((acc, curr) => acc + getProjectLikesCount(curr), 0),
     points: ranking?.score ?? 0,
   };
 

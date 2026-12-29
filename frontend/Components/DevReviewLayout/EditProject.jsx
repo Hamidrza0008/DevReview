@@ -46,7 +46,7 @@ export default function EditProject() {
   const [hasError, setHasError] = useState(false);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState(null);
-  const originalDataRef = useRef(null);
+  const [originalData, setOriginalData] = useState(null);
 
   useEffect(() => {
     const fetchProjectData = async () => {
@@ -68,10 +68,10 @@ export default function EditProject() {
           const initialTech = res.project.techStack || [];
           setFormData(initialData);
           setTechStack(initialTech);
-          originalDataRef.current = {
+          setOriginalData({
             formData: initialData,
             techStack: initialTech,
-          };
+          });
         } else if (res?.status === 403) {
           setIsAuthorized(false);
         } else {
@@ -95,14 +95,14 @@ export default function EditProject() {
   }, [submitStatus]);
 
   const hasUnsavedChanges =
-    originalDataRef.current &&
-    (formData.title !== originalDataRef.current.formData.title ||
-      formData.description !== originalDataRef.current.formData.description ||
-      formData.thumbnail !== originalDataRef.current.formData.thumbnail ||
-      formData.githubUrl !== originalDataRef.current.formData.githubUrl ||
-      formData.liveUrl !== originalDataRef.current.formData.liveUrl ||
+    originalData &&
+    (formData.title !== originalData.formData.title ||
+      formData.description !== originalData.formData.description ||
+      formData.thumbnail !== originalData.formData.thumbnail ||
+      formData.githubUrl !== originalData.formData.githubUrl ||
+      formData.liveUrl !== originalData.formData.liveUrl ||
       JSON.stringify(techStack) !==
-        JSON.stringify(originalDataRef.current.techStack));
+        JSON.stringify(originalData.techStack));
 
   useEffect(() => {
     if (!hasUnsavedChanges) return;
@@ -183,10 +183,10 @@ export default function EditProject() {
         setSubmitStatus("error");
         return;
       }
-      originalDataRef.current = {
+      setOriginalData({
         formData: { ...formData },
         techStack: [...techStack],
-      };
+      });
       setSubmitStatus("success");
     } catch {
       setSubmitStatus("error");
