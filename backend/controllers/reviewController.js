@@ -3,7 +3,7 @@ const Projects = require("../models/Projects");
 const mongoose = require("mongoose");
 const Notification = require("../models/Notification");
 const Users = require("../models/Users");
-const { addRankingPoints } = require("../services/rankingService");
+const { addRankingPoints, removeRankingPoints } = require("../services/rankingService");
 
 const addReviews = async (req, res) => {
     try {
@@ -33,18 +33,18 @@ const addReviews = async (req, res) => {
                 "message": "You cannot review your own project."
             })
         }
-        if (rating < 1 || rating > 5) {
-            return res.status(403).json({
+        if (typeof rating !== "number" || !Number.isFinite(rating) || rating < 1 || rating > 5) {
+            return res.status(400).json({
                 success: false,
-                message: "Invalid Rating",
-            })
+                message: "Rating must be a number between 1 and 5",
+            });
         }
 
-        if (!review || !review.trim()) {
-            return res.status(403).json({
+        if (typeof review !== "string" || !review.trim()) {
+            return res.status(400).json({
                 success: false,
-                message: "Invalid Reivew",
-            })
+                message: "Review text is required",
+            });
         }
 
         const isExists = await Reviews.findOne({
@@ -189,6 +189,8 @@ const deleteReview = async (req, res) => {
         }
 
         await review.deleteOne();
+        await removeRankingPoints(userId, "GIVE_REVIEW");
+        await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
         return res.status(200).json(
             {
                 "success": true,
@@ -210,11 +212,18 @@ const editReview = async (req, res) => {
         const userId = req.user.id;
         const { reviewRating, reviewComment} = req.body;
 
-        if (!reviewComment || !reviewRating || reviewRating < 1 || reviewRating > 5 || reviewComment.trim() === "") {
+        if (
+            typeof reviewRating !== "number" ||
+            !Number.isFinite(reviewRating) ||
+            reviewRating < 1 ||
+            reviewRating > 5 ||
+            typeof reviewComment !== "string" ||
+            reviewComment.trim() === ""
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid Input Found"
-            })
+                message: "Invalid rating or review text",
+            });
         }
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
