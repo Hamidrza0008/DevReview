@@ -123,7 +123,7 @@ export default function Community() {
           <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-xl">
             <div className="flex items-center justify-between border-b border-line bg-surface-2/60 px-5 py-4 sm:px-7">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink font-mono text-xs font-bold text-accent-2">&lt;/&gt;</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent border border-accent/20 font-mono text-xs font-bold">&lt;/&gt;</div>
                 <div>
                   <p className="text-sm font-bold text-ink">Community Stats</p>
                   <p className="text-xs text-muted">Real-time platform metrics</p>
