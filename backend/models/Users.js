@@ -37,6 +37,10 @@ const userSchema = new mongoose.Schema({
         trim: true,
         default: "",
     },
+    isAdmin: {
+        type: Boolean,
+        default: false,
+    },
     profileImage: {
         type: String,
         default: ""

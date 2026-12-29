@@ -13,7 +13,7 @@ router.get("/", leaderboardLimiter, getLeaderboard);
 router.get("/me", leaderboardLimiter, authMiddleware, getMyRanking);
 router.get("/user/:userId", leaderboardLimiter, getUserRanking);
 router.post("/initialize", authMiddleware, (req, res, next) => {
-    if (req.user.role !== "admin") {
+    if (!req.user?.isAdmin) {
         return res.status(403).json({ success: false, message: "Admin access required" });
     }
     next();

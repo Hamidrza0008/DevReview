@@ -177,7 +177,7 @@ const login = async (req, res) => {
             });
         }
 
-        const token = generateToken(user._id, user.role);
+        const token = generateToken(user._id, Boolean(user.isAdmin));
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -266,7 +266,7 @@ const googleAuth = async (req, res) => {
             await user.save();
         }
 
-        const token = generateToken(user._id, user.role);
+        const token = generateToken(user._id, Boolean(user.isAdmin));
 
         res.cookie("token", token, {
             httpOnly: true,
