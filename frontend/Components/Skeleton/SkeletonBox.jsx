@@ -6,27 +6,8 @@ export default function SkeletonBox({
 }) {
   return (
     <div
-      className={`
-        relative
-        overflow-hidden
-        bg-line
-        ${rounded}
-        ${className}
-      `}
-    >
-
-      <div
-        className="
-          absolute
-          inset-0
-          -translate-x-full
-          animate-[shimmer_1.6s_infinite]
-          bg-linear-to-r
-          from-transparent
-          via-surface/70
-          to-transparent
-        "
-      />
-    </div>
+      aria-hidden="true"
+      className={`shimmer ${rounded} ${className}`}
+    />
   );
 }
