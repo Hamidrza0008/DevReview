@@ -36,13 +36,17 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         try {
-            await logOutMe();
+            const res = await logOutMe();
+            if (!res?.success) {
+                showToast("error", res?.message || "Something went wrong while logging out.");
+                return;
+            }
 
             setUser(null);
             router.push("/")
             showToast("success", "Logged out successfully. See you soon!");
 
-        } catch (error) {
+        } catch {
             showToast("error", "Something went wrong while logging out.");
         }
     }
