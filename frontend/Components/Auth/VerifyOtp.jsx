@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { verifyOTP } from "@/services/authApis";
-import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Loader2, AlertCircle, ShieldCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import AuthShell from "./AuthShell";
 
@@ -14,15 +14,20 @@ export default function VerifyOtp() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const email = searchParams.get("email");
+  const initialEmail = searchParams.get("email") || "";
+  const [email, setEmail] = useState(initialEmail);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
     setIsLoading(true);
     setError("");
 
     try {
-      const res = await verifyOTP({ email, otp });
+      const res = await verifyOTP({ email: email.trim(), otp });
       if (res.success) {
         router.push("/auth/login");
       } else {
@@ -47,9 +52,9 @@ export default function VerifyOtp() {
             Enter verification code
           </h2>
           <p className="text-xs text-muted mt-1">
-            {email
-              ? `We sent a 6-digit code to ${email}.`
-              : "Enter the 6-digit verification code sent to your email."}
+            {initialEmail
+              ? `We sent a 6-digit code to ${initialEmail}.`
+              : "Enter your email and the 6-digit verification code sent to you."}
           </p>
         </div>
 
@@ -64,6 +69,31 @@ export default function VerifyOtp() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!initialEmail && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="otp-email"
+                className="block text-xs font-medium text-ink"
+              >
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail
+                  className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="otp-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                />
+              </div>
+            </div>
+          )}
           <div className="space-y-1.5">
             <label
               htmlFor="otp-input"

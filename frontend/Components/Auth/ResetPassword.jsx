@@ -8,6 +8,7 @@ import {
   AlertCircle,
   CheckCircle2,
   KeyRound,
+  Mail,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { resetPassword } from "@/services/authApis";
@@ -17,7 +18,8 @@ import AuthShell from "./AuthShell";
 export default function ResetPassword() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const email = searchParams.get("email");
+  const initialEmail = searchParams.get("email") || "";
+  const [email, setEmail] = useState(initialEmail);
 
   const [otp, setOtp] = useState("");
   const [newpassword, setNewpassword] = useState("");
@@ -32,6 +34,11 @@ export default function ResetPassword() {
     e.preventDefault();
     setError("");
 
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+
     if (newpassword !== confirmPassword) {
       setError("Passwords do not match. Please verify your new password.");
       return;
@@ -39,7 +46,7 @@ export default function ResetPassword() {
 
     setIsLoading(true);
     try {
-      const res = await resetPassword({ email, otp, newpassword });
+      const res = await resetPassword({ email: email.trim(), otp, newpassword });
       if (res.success) {
         setIsSuccess(true);
         setTimeout(() => {
@@ -70,9 +77,9 @@ export default function ResetPassword() {
             Reset password
           </h2>
           <p className="text-xs text-muted mt-1">
-            {email
-              ? `Resetting password for ${email}`
-              : "Enter your OTP and new password below."}
+            {initialEmail
+              ? `Resetting password for ${initialEmail}`
+              : "Enter your email, OTP, and new password below."}
           </p>
         </div>
 
@@ -88,6 +95,31 @@ export default function ResetPassword() {
 
         {!isSuccess ? (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {!initialEmail && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="reset-email"
+                  className="block text-xs font-medium text-ink"
+                >
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail
+                    className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    id="reset-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  />
+                </div>
+              </div>
+            )}
             <div className="space-y-1.5">
               <label
                 htmlFor="reset-otp"
