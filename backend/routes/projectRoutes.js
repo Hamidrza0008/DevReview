@@ -18,20 +18,20 @@ router.get("/saved/me", authMiddleware, getSavedProjects);
 
 router.get("/:id/edit", authMiddleware, getProjectForEdit);
 
-router.put("/:id/edit", authMiddleware, updateProject);
+router.put("/:id/edit", projectCreateLimiter, authMiddleware, updateProject);
 
 router.get("/:id", authMiddleware, getProjectById);
 
-router.post("/:projectId/save", authMiddleware, toggleSaveProject);
+router.post("/:projectId/save", likeLimiter, authMiddleware, toggleSaveProject);
 
 router.post("/:id/review", reviewCreateLimiter, authMiddleware, addReviews);
 router.put("/:id/review", reviewCreateLimiter, authMiddleware, editReview);
 router.get("/:id/review", authMiddleware, getReviews);
-router.delete("/:id/review", authMiddleware, deleteReview);
+router.delete("/:id/review", reviewCreateLimiter, authMiddleware, deleteReview);
 
 router.post("/:id/like", likeLimiter, authMiddleware, toggleLikes);
 
-router.delete("/:id", authMiddleware, deleteProject);
+router.delete("/:id", projectCreateLimiter, authMiddleware, deleteProject);
 
 
 
