@@ -17,9 +17,11 @@ import SavedProjectCard, {
 import { getSavedProjects, toggleSaveProject } from "@/services/savedProjectsApi";
 import { ConfirmDialog, ErrorAlert } from "@/Components/shared";
 import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
+import { useToast } from "@/context/ToastContext";
 
 export default function SavedProjects() {
   const router = useRouter();
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [savedProjects, setSavedProjects] = useState([]);
@@ -72,6 +74,7 @@ export default function SavedProjects() {
     const res = await toggleSaveProject(projectToRemove);
     if (!res?.success || res.saved !== false) {
       setSavedProjects(previousProjects);
+      showToast("error", res?.message || "Failed to remove project from saved.");
     }
     setProjectToRemove(null);
   };
