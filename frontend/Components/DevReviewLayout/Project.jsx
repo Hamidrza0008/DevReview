@@ -255,7 +255,11 @@ export default function SingleProject() {
   const confirmReviewDelete = async () => {
     if (!reviewToDelete) return;
     try {
-      await deleteReview(reviewToDelete);
+      const res = await deleteReview(id);
+      if (!res?.success) {
+        showToast("error", res?.message || "Failed to delete review.");
+        return;
+      }
       showToast("success", "Review removed.");
       await refreshReviews();
     } catch {
