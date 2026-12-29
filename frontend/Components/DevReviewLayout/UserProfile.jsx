@@ -60,6 +60,9 @@ export default function UserProfile() {
   const [connectionsModal, setConnectionsModal] = useState(null);
   const [connections, setConnections] = useState([]);
   const [connectionsLoading, setConnectionsLoading] = useState(false);
+  const [connectionsLoadingMore, setConnectionsLoadingMore] = useState(false);
+  const [connectionsHasMore, setConnectionsHasMore] = useState(false);
+  const [connectionsNextCursor, setConnectionsNextCursor] = useState(null);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -111,9 +114,15 @@ export default function UserProfile() {
   }, [username]);
 
   useEffect(() => {
-    document.body.style.overflow = connectionsModal ? "hidden" : "";
+    if (!connectionsModal) return;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setConnectionsModal(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [connectionsModal]);
 
@@ -157,14 +166,44 @@ export default function UserProfile() {
     setConnectionsModal(type);
     setConnectionsLoading(true);
     setConnections([]);
+    setConnectionsHasMore(false);
+    setConnectionsNextCursor(null);
     try {
       const res =
         type === "followers"
           ? await getFollowers(username)
           : await getFollowing(username);
-      setConnections(res?.success ? res[type] || [] : []);
+      if (res?.success) {
+        const list = res[type] || [];
+        setConnections(list);
+        setConnectionsHasMore(Boolean(res.hasMore));
+        setConnectionsNextCursor(res.nextCursor || list[list.length - 1]?._id || null);
+      }
     } finally {
       setConnectionsLoading(false);
+    }
+  };
+
+  const loadMoreConnections = async () => {
+    if (!connectionsModal || !connectionsHasMore || connectionsLoadingMore) return;
+    setConnectionsLoadingMore(true);
+    try {
+      const params = connectionsNextCursor ? { before: connectionsNextCursor } : {};
+      const res =
+        connectionsModal === "followers"
+          ? await getFollowers(username, params)
+          : await getFollowing(username, params);
+      if (res?.success) {
+        const list = res[connectionsModal] || [];
+        setConnections((prev) => {
+          const seen = new Set(prev.map((u) => u._id));
+          return [...prev, ...list.filter((u) => !seen.has(u._id))];
+        });
+        setConnectionsHasMore(Boolean(res.hasMore));
+        setConnectionsNextCursor(res.nextCursor || list[list.length - 1]?._id || null);
+      }
+    } finally {
+      setConnectionsLoadingMore(false);
     }
   };
 
@@ -677,6 +716,18 @@ export default function UserProfile() {
                       </div>
                     </button>
                   ))
+                )}
+                {!connectionsLoading && connectionsHasMore && (
+                  <div className="pt-2 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={loadMoreConnections}
+                      disabled={connectionsLoadingMore}
+                      className="px-3.5 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink hover:border-accent/40 disabled:opacity-50 cursor-pointer"
+                    >
+                      {connectionsLoadingMore ? "Loading..." : "Load more"}
+                    </button>
+                  </div>
                 )}
               </div>
             </motion.div>
