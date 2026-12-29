@@ -1,22 +1,41 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "devreview-theme";
 
+const safeGetTheme = () => {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const safeSetTheme = (value) => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+};
+
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState("light");
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored = safeGetTheme();
     const initial = stored || (document.documentElement.classList.contains("dark") ? "dark" : "light");
+    hydratedRef.current = true;
     setTheme(initial);
   }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     document.documentElement.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem(STORAGE_KEY, theme);
+    safeSetTheme(theme);
   }, [theme]);
 
 
@@ -26,7 +45,7 @@ export const ThemeProvider = ({ children }) => {
 
     const applyTheme = () => {
       document.documentElement.classList.toggle("dark", next === "dark");
-      window.localStorage.setItem(STORAGE_KEY, next);
+      safeSetTheme(next);
       setTheme(next);
     };
 

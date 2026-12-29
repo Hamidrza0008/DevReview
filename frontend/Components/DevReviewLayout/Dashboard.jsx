@@ -62,7 +62,10 @@ export default function Dashboard() {
       ]);
 
       const allFailed = [projectsRes, reviewsRes].every(
-        (r) => r.status === "rejected" || r.value === null
+        (r) =>
+          r.status === "rejected" ||
+          !r.value ||
+          r.value.success === false
       );
 
       if (allFailed) {

@@ -60,8 +60,10 @@ export default function ConversationList({
     };
   }, []);
 
+  const loaded = conversations !== null;
+
   useEffect(() => {
-    if (conversations === null) return;
+    if (!loaded) return;
     let cancelled = false;
     const refetch = async () => {
       try {
@@ -77,12 +79,15 @@ export default function ConversationList({
     return () => {
       cancelled = true;
     };
-  }, [pathname]);
+  }, [pathname, loaded]);
 
-  const getOtherParticipant = (conversation) => {
-    if (!authUser) return null;
-    return conversation.participants?.find((p) => p._id !== authUser._id);
-  };
+  const getOtherParticipant = useCallback(
+    (conversation) => {
+      if (!authUser) return null;
+      return conversation.participants?.find((p) => p._id !== authUser._id);
+    },
+    [authUser]
+  );
 
   const getInitials = (name) => {
     if (!name) return "?";
@@ -110,8 +115,7 @@ export default function ConversationList({
     return date.toLocaleDateString([], { month: "short", day: "numeric" });
   };
 
-  const loaded = conversations !== null;
-  const list = conversations || [];
+  const list = useMemo(() => conversations || [], [conversations]);
 
   const unreadTotal = useMemo(
     () => list.filter((c) => (c.unreadCount || 0) > 0).length,
@@ -130,7 +134,7 @@ export default function ConversationList({
       const username = other?.username?.toLowerCase() || "";
       return name.includes(query) || username.includes(query);
     });
-  }, [list, searchQuery, filterTab, authUser]);
+  }, [list, searchQuery, filterTab, getOtherParticipant]);
 
   return (
     <div className="flex flex-col h-full w-full border-r border-line bg-surface">

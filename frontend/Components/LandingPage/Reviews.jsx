@@ -6,6 +6,7 @@ import { GitPullRequest, Star, ShieldCheck } from 'lucide-react';
 import { getLandingReviews } from '@/services/landingApi';
 import SkeletonBox from '@/Components/Skeleton/SkeletonBox';
 import Avatar from '@/Components/shared/Avatar';
+import { ErrorAlert } from '@/Components/shared';
 
 function StarRating({ rating }) {
   const stars = [];
@@ -50,6 +51,8 @@ function ReviewCard({ review, className = '' }) {
 export default function Reviews() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const points = [
     {
@@ -72,16 +75,25 @@ export default function Reviews() {
   useEffect(() => {
     let cancelled = false;
     async function fetchReviews() {
-      const data = await getLandingReviews();
-      if (cancelled) return;
-      if (data.success && data.reviews) {
-        setReviews(data.reviews);
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getLandingReviews();
+        if (cancelled) return;
+        if (data?.success && data.reviews) {
+          setReviews(data.reviews);
+        } else {
+          setError(data?.message || 'Failed to load reviews.');
+        }
+      } catch {
+        if (!cancelled) setError('Failed to load reviews.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     }
     fetchReviews();
     return () => { cancelled = true; };
-  }, []);
+  }, [retryCount]);
 
   return (
     <section id="reviews" className="relative w-full px-6 md:px-12 py-24 bg-surface border-b border-line overflow-hidden">
@@ -147,7 +159,16 @@ export default function Reviews() {
             </div>
           )}
 
-          {!loading && reviews.length > 0 && (
+          {!loading && error && (
+            <div className="w-full max-w-sm">
+              <ErrorAlert
+                message={error}
+                onRetry={() => setRetryCount((c) => c + 1)}
+              />
+            </div>
+          )}
+
+          {!loading && !error && reviews.length > 0 && (
             <div className="relative w-full max-w-sm">
               {reviews.length >= 3 && (
                 <div className="absolute top-4 left-4 right-4 bottom-0 bg-surface border border-line rounded-2xl shadow-sm opacity-40" />
@@ -159,7 +180,7 @@ export default function Reviews() {
             </div>
           )}
 
-          {!loading && reviews.length === 0 && (
+          {!loading && !error && reviews.length === 0 && (
             <div className="w-full max-w-sm bg-page border border-dashed border-line rounded-2xl p-8 text-center">
               <div className="w-12 h-12 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-4">
                 <Star className="w-5 h-5" />

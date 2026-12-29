@@ -10,6 +10,7 @@ export const getProjectDetails = async (id) => {
         if (!response.ok) {
             return {
                 success: false,
+                status: response.status,
                 message: data?.message || "Failed to fetch project details",
                 ...data,
             };

@@ -35,6 +35,8 @@ export default function Chat({ receiverId, conversationId }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [sendError, setSendError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [receiver, setReceiver] = useState(null);
   const [hasMore, setHasMore] = useState(true);
   const [isNearBottom, setIsNearBottom] = useState(true);
@@ -59,14 +61,19 @@ export default function Chat({ receiverId, conversationId }) {
   }, [text, adjustTextareaHeight]);
 
   useEffect(() => {
+    let focusTimer = null;
     const handleResize = () => {
       if (textareaRef.current) {
         textareaRef.current.blur();
-        setTimeout(() => textareaRef.current?.focus(), 100);
+        if (focusTimer) clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => textareaRef.current?.focus(), 100);
       }
     };
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (focusTimer) clearTimeout(focusTimer);
+    };
   }, []);
 
   const scrollToBottom = useCallback((behavior = "instant") => {
@@ -75,10 +82,12 @@ export default function Chat({ receiverId, conversationId }) {
 
   useEffect(() => {
     if (!conversationId && !receiverId) return;
+    let cancelled = false;
 
     const init = async () => {
       setLoading(true);
       setError(null);
+      setSendError(null);
       setHasMore(true);
       setMessages([]);
       isLoadingMoreRef.current = false;
@@ -86,6 +95,7 @@ export default function Chat({ receiverId, conversationId }) {
       try {
         if (conversationId) {
           const convRes = await getConversationsApi();
+          if (cancelled) return;
           if (convRes?.success && convRes.data) {
             const conv = convRes.data.find((c) => c._id === conversationId);
             if (conv) {
@@ -97,27 +107,36 @@ export default function Chat({ receiverId, conversationId }) {
           }
 
           const msgRes = await getMessagesApi(conversationId, { limit: PAGE_SIZE });
+          if (cancelled) return;
           if (msgRes?.success && msgRes.data) {
             setMessages(msgRes.data.messages);
             setHasMore(msgRes.data.hasMore);
+          } else {
+            setError(msgRes?.message || "Failed to load chat.");
           }
 
           await markConversationAsReadApi(conversationId);
         } else if (receiverId) {
           const userRes = await getUserByIdApi(receiverId);
+          if (cancelled) return;
           if (userRes?.success && userRes.data) {
             setReceiver(userRes.data);
+          } else {
+            setError(userRes?.message || "Failed to load user.");
           }
         }
       } catch {
-        setError("Failed to load chat.");
+        if (!cancelled) setError("Failed to load chat.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     init();
-  }, [conversationId, receiverId, authUser?._id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [conversationId, receiverId, authUser?._id, retryCount]);
 
   useEffect(() => {
     if (loading) return;
@@ -227,6 +246,7 @@ export default function Chat({ receiverId, conversationId }) {
     if (!trimmed || sending) return;
 
     setSending(true);
+    setSendError(null);
     try {
       const targetReceiverId = receiverId || receiver?._id;
       const res = await sendMessageApi(targetReceiverId, trimmed);
@@ -257,10 +277,10 @@ export default function Chat({ receiverId, conversationId }) {
           router.replace(`/messages/${res.data.conversationId}`);
         }
       } else {
-        setError(res?.message || "Failed to send message.");
+        setSendError(res?.message || "Failed to send message.");
       }
     } catch {
-      setError("Failed to send message.");
+      setSendError("Failed to send message.");
     } finally {
       setSending(false);
     }
@@ -334,8 +354,26 @@ export default function Chat({ receiverId, conversationId }) {
   if (error && messages.length === 0) {
     return (
       <div className="flex flex-col h-full flex-1 min-w-0" role="alert" aria-label="Error loading chat">
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-xs text-danger">{error}</p>
+        <div className="md:hidden flex items-center gap-3 px-4 py-3 border-b border-line bg-surface">
+          <button
+            type="button"
+            onClick={() => router.push("/messages")}
+            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-2 transition-colors cursor-pointer"
+            aria-label="Back to conversations"
+          >
+            <ArrowLeft className="w-4 h-4 text-ink" strokeWidth={1.75} />
+          </button>
+          <span className="text-sm font-medium text-ink">Messages</span>
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="text-xs text-danger font-medium">{error}</p>
+          <button
+            type="button"
+            onClick={() => setRetryCount((c) => c + 1)}
+            className="px-3.5 py-1.5 rounded-lg bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       </div>
     );
@@ -481,12 +519,20 @@ export default function Chat({ receiverId, conversationId }) {
         )}
 
         {/* Composer */}
+        {sendError && (
+          <p role="alert" className="px-4 py-1.5 text-xs text-danger bg-danger/10 border-t border-danger/20">
+            {sendError}
+          </p>
+        )}
         <div className="flex items-end gap-2 p-3 border-t border-line bg-surface safe-area-bottom">
           <textarea
             ref={textareaRef}
             placeholder="Type a message"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (sendError) setSendError(null);
+            }}
             onKeyDown={handleKeyDown}
             rows={1}
             aria-label="Type a message"

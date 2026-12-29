@@ -99,7 +99,7 @@ export default function AuthShell({
       </aside>
 
       {/* Right Form Panel */}
-      <main className="flex-1 flex flex-col justify-between p-4 sm:p-8 lg:p-10 overflow-y-auto">
+      <main id="main-content" className="flex-1 flex flex-col justify-between p-4 sm:p-8 lg:p-10 overflow-y-auto">
         <div className="flex items-center justify-between max-w-md w-full mx-auto">
           <button
             type="button"

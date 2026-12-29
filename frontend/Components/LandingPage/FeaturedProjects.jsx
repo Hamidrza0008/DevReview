@@ -39,7 +39,7 @@ export default function FeaturedProjects() {
   }, []);
 
   return (
-    <section className="w-full px-6 md:px-12 py-20 bg-surface border-b border-line">
+    <section id="explore" className="w-full px-6 md:px-12 py-20 bg-surface border-b border-line">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -111,7 +111,7 @@ export default function FeaturedProjects() {
                 transition={{ duration: 0.5, delay: idx * 0.1, type: 'spring', stiffness: 80, damping: 15 }}
               >
                 <Link href={`/projects/${project._id}`} className="block bg-surface border border-line rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-accent/30 transition-all duration-300 transform hover:-translate-y-1.5 group cursor-pointer flex flex-col h-full">
-                  <div className="h-48 bg-ink border-b border-line relative overflow-hidden flex items-center justify-center">
+                  <div className="h-48 bg-surface-2 dark:bg-[#0D1F18] border-b border-line relative overflow-hidden flex items-center justify-center">
                     {project.thumbnail ? (
                       <Image
                         src={project.thumbnail}
@@ -125,8 +125,8 @@ export default function FeaturedProjects() {
                         {project.title?.charAt(0) || '/'}
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute top-3 right-3 w-7 h-7 border border-white/10 rounded-lg bg-ink/60 md:backdrop-blur-md flex items-center justify-center font-mono text-[9px] text-accent-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                    <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute top-3 right-3 w-7 h-7 border border-white/10 rounded-lg bg-black/65 md:backdrop-blur-md flex items-center justify-center font-mono text-[9px] text-[#6FC79A] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                       &lt;/&gt;
                     </div>
                   </div>
@@ -175,9 +175,9 @@ export default function FeaturedProjects() {
               onClick={() => router.push(user ? '/projects/create' : '/auth/login')}
               className="border-2 border-dashed border-line rounded-2xl flex flex-col items-center justify-center gap-3 py-16 text-muted hover:text-accent hover:border-accent/40 transition-all duration-300"
             >
-              <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center">
+              <span className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center">
                 <Plus className="w-5 h-5" />
-              </div>
+              </span>
               <span className="text-sm font-semibold">Your project could go here</span>
             </motion.button>
           </div>

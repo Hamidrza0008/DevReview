@@ -92,7 +92,7 @@ export default function ExploreProjects() {
     fetchProjects();
     getStats()
       .then((res) => {
-        if (isMountedRef.current && res) setStats(res);
+        if (isMountedRef.current && res?.success) setStats(res);
       })
       .catch(() => {});
 
@@ -140,8 +140,10 @@ export default function ExploreProjects() {
     );
 
     try {
-      await toggleLikes(projectId);
-      fetchProjects(false);
+      const res = await toggleLikes(projectId);
+      if (!res?.success) {
+        setProjects(previousProjects);
+      }
     } catch {
       setProjects(previousProjects);
     }
@@ -156,7 +158,10 @@ export default function ExploreProjects() {
     );
 
     try {
-      await toggleSaveProject(projectId);
+      const res = await toggleSaveProject(projectId);
+      if (!res?.success) {
+        setProjects(previousProjects);
+      }
     } catch {
       setProjects(previousProjects);
     }

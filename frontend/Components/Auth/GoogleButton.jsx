@@ -19,6 +19,7 @@ export default function GoogleButton({ onError }) {
     () => typeof window !== "undefined" && !!window.google?.accounts?.id
   );
   const [buttonReady, setButtonReady] = useState(false);
+  const [scriptFailed, setScriptFailed] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
   const handleCredentialResponse = async (response) => {
@@ -43,7 +44,7 @@ export default function GoogleButton({ onError }) {
 
 
   useEffect(() => {
-    if (scriptReady) return;
+    if (scriptReady || scriptFailed) return;
 
     const interval = setInterval(() => {
       if (window.google?.accounts?.id) {
@@ -52,8 +53,19 @@ export default function GoogleButton({ onError }) {
       }
     }, 150);
 
-    return () => clearInterval(interval);
-  }, [scriptReady]);
+    const timeout = setTimeout(() => {
+      if (!window.google?.accounts?.id) {
+        clearInterval(interval);
+        setScriptFailed(true);
+        onError?.("Google Sign-In failed to load.");
+      }
+    }, 8000);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [scriptReady, scriptFailed, onError]);
 
   useEffect(() => {
     if (!scriptReady) return;
@@ -94,22 +106,28 @@ export default function GoogleButton({ onError }) {
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
         onLoad={() => setScriptReady(true)}
+        onError={() => {
+          setScriptFailed(true);
+          onError?.("Google Sign-In failed to load.");
+        }}
       />
-      <div ref={containerRef} className="w-full relative">
-        {!buttonReady && <div className="w-full h-11 rounded-full bg-line animate-pulse" />}
-        <div
-          ref={buttonRef}
-          className={`w-full flex justify-center transition-opacity ${buttonReady ? "" : "hidden"} ${
-            isVerifying ? "opacity-40" : ""
-          }`}
-        />
-        {isVerifying && (
-          <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full bg-page/80 backdrop-blur-sm text-sm font-semibold text-ink">
-            <span className="w-4 h-4 border-2 border-ink/20 border-t-accent rounded-full animate-spin" />
-            <span>Signing you in...</span>
-          </div>
-        )}
-      </div>
+      {!scriptFailed && (
+        <div ref={containerRef} className="w-full relative">
+          {!buttonReady && <div className="w-full h-11 rounded-full bg-line animate-pulse" />}
+          <div
+            ref={buttonRef}
+            className={`w-full flex justify-center transition-opacity ${buttonReady ? "" : "hidden"} ${
+              isVerifying ? "opacity-40" : ""
+            }`}
+          />
+          {isVerifying && (
+            <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full bg-page/80 backdrop-blur-sm text-sm font-semibold text-ink">
+              <span className="w-4 h-4 border-2 border-ink/20 border-t-accent rounded-full animate-spin" />
+              <span>Signing you in...</span>
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

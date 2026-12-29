@@ -3,17 +3,21 @@ const mongoose = require("mongoose");
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true,
     },
     username: {
         type: String,
         required: true,
         unique: true,
+        trim: true,
     },
     email: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        lowercase: true,
+        trim: true,
     },
     password: {
         type: String,
@@ -36,6 +40,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true,
         default: "",
+    },
+    isAdmin: {
+        type: Boolean,
+        default: false,
     },
     profileImage: {
         type: String,
@@ -84,6 +92,10 @@ const userSchema = new mongoose.Schema({
         likeAlerts: { type: Boolean, default: true },
         followAlerts: { type: Boolean, default: true },
         weeklyDigest: { type: Boolean, default: true },
+    },
+    awardedMilestones: {
+        type: [String],
+        default: [],
     },
     },
     {

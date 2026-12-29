@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -74,12 +74,15 @@ export default function Leaderboard() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState(null);
   const [sortTab, setSortTab] = useState("overall");
+  const latestRequestRef = useRef(0);
 
   const fetchLeaderboard = useCallback(async (pageNum = 1) => {
+    const reqId = ++latestRequestRef.current;
     try {
       setLoading(true);
       setError(null);
       const res = await getLeaderboard(pageNum, LIMIT);
+      if (reqId !== latestRequestRef.current) return;
       if (res?.success && res.data) {
         setLeaderboardData(res.data);
         setPagination(res.pagination || null);
@@ -87,9 +90,13 @@ export default function Leaderboard() {
         setError(res?.message || "Failed to load leaderboard");
       }
     } catch {
-      setError("Failed to load leaderboard");
+      if (reqId === latestRequestRef.current) {
+        setError("Failed to load leaderboard");
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestRequestRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 

@@ -12,6 +12,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { getProjectLikesCount, getProjectReviewsCount } from "@/utils/projectCounts";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 
 export default function MyProjectCard({ project, onLike }) {
   const router = useRouter();
@@ -119,9 +120,9 @@ export default function MyProjectCard({ project, onLike }) {
               <span>{reviewsCount}</span>
             </span>
 
-            {hasRepo && (
+            {getSafeExternalUrl(project.githubUrl) && (
               <a
-                href={project.githubUrl}
+                href={getSafeExternalUrl(project.githubUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
@@ -132,9 +133,9 @@ export default function MyProjectCard({ project, onLike }) {
                 <GitBranch className="w-3.5 h-3.5" strokeWidth={1.75} />
               </a>
             )}
-            {hasLive && (
+            {getSafeExternalUrl(project.liveUrl) && (
               <a
-                href={project.liveUrl}
+                href={getSafeExternalUrl(project.liveUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}

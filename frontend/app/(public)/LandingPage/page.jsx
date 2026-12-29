@@ -32,7 +32,7 @@ export default function DevReviewLandingPage() {
         
         <Navbar />
         
-        <main>
+        <main id="main-content">
           <Hero />
           
           <Features />

@@ -6,7 +6,7 @@ const sendEmail = require("../utils/sendEmail");
 const generateToken = require("../utils/generateToken");
 const { OAuth2Client } = require("google-auth-library");
 const { ensureLeaderboard, addRankingPoints } = require("../services/rankingService");
-const { validateEmail, validatePassword } = require("../utils/validate");
+const { validateEmail, validatePassword, validateProjectUrl } = require("../utils/validate");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -21,23 +21,46 @@ const signUp = async (req, res) => {
             password,
         } = req.body;
 
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ message: "Name is required" });
+        }
+
+        if (typeof username !== "string" || !username.trim()) {
+            return res.status(400).json({ message: "Username is required" });
+        }
+
         const emailError = validateEmail(email);
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
         const passwordError = validatePassword(password);
         if (passwordError) {
             return res.status(400).json({ message: passwordError });
         }
 
+        const trimmedName = name.trim();
+        const trimmedUsername = username.trim();
+
         const existingUser = await Users.findOne({
             $or: [
-                { email }, { username }
+                { email: normalizedEmail }, { username: trimmedUsername }
             ]
         })
 
         if (existingUser) {
+            if (!existingUser.isVerified && existingUser.authProvider === "local" && existingUser.email === normalizedEmail) {
+                const otp = crypto.randomInt(100000, 999999).toString();
+                const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+                await OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" });
+                await OTP.create({ email: normalizedEmail, otp, expiresAt, type: "VERIFY_EMAIL" });
+                await sendEmail(normalizedEmail, otp);
+                return res.status(200).json({
+                    message: "OTP resent successfully",
+                    success: true,
+                });
+            }
             return res.status(400).json({
                 message: "User already exists"
             })
@@ -46,9 +69,9 @@ const signUp = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await Users.create({
-            name,
-            username,
-            email,
+            name: trimmedName,
+            username: trimmedUsername,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
@@ -65,13 +88,13 @@ const signUp = async (req, res) => {
         const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
 
         await OTP.create({
-            email,
+            email: normalizedEmail,
             otp,
             expiresAt,
             type: "VERIFY_EMAIL"
         })
 
-        await sendEmail(email, otp);
+        await sendEmail(normalizedEmail, otp);
 
         return res.status(200).json({
             message: "OTP sent successfully",
@@ -97,7 +120,13 @@ const verifyOTP = async (req, res) => {
     try {
         const { email, otp } = req.body;
 
-        const otpRecord = await OTP.findOne({ email });
+        const emailError = validateEmail(email);
+        if (emailError) {
+            return res.status(400).json({ message: emailError });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const otpRecord = await OTP.findOne({ email: normalizedEmail, type: "VERIFY_EMAIL" });
 
         if (!otpRecord) {
             return res.status(400).json({
@@ -119,11 +148,11 @@ const verifyOTP = async (req, res) => {
         }
 
         await Users.findOneAndUpdate(
-            { email },
+            { email: normalizedEmail },
             { isVerified: true }
         )
 
-        await OTP.deleteOne({ email });
+        await OTP.deleteOne({ email: normalizedEmail, type: "VERIFY_EMAIL" });
 
         return res.status(200).json({
             message: "Email verified successfully",
@@ -149,7 +178,12 @@ const login = async (req, res) => {
             return res.status(400).json({ message: emailError });
         }
 
-        const user = await Users.findOne({ email }).select("+password");
+        if (typeof password !== "string" || !password.length) {
+            return res.status(400).json({ message: "Password is required" });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await Users.findOne({ email: normalizedEmail }).select("+password");
 
         if (!user) {
             return res.status(400).json({
@@ -177,7 +211,7 @@ const login = async (req, res) => {
             });
         }
 
-        const token = generateToken(user._id, user.role);
+        const token = generateToken(user._id, Boolean(user.isAdmin));
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -224,13 +258,14 @@ const googleAuth = async (req, res) => {
         });
 
         const payload = ticket.getPayload();
-        const { sub: googleId, email, name, picture, email_verified } = payload;
+        const { sub: googleId, email: rawGoogleEmail, name, picture, email_verified } = payload;
 
-        if (!email_verified) {
+        if (!email_verified || !rawGoogleEmail) {
             return res.status(400).json({
                 message: "Google email is not verified"
             });
         }
+        const email = rawGoogleEmail.trim().toLowerCase();
 
         let user = await Users.findOne({ $or: [{ googleId }, { email }] });
 
@@ -256,13 +291,17 @@ const googleAuth = async (req, res) => {
 
             await ensureLeaderboard(user._id);
         } else if (!user.googleId) {
+            if (!user.isVerified) {
+                user.password = undefined;
+                user.authProvider = "google";
+            }
             user.googleId = googleId;
             if (!user.profileImage && picture) user.profileImage = picture;
             user.isVerified = true;
             await user.save();
         }
 
-        const token = generateToken(user._id, user.role);
+        const token = generateToken(user._id, Boolean(user.isAdmin));
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -300,26 +339,27 @@ const forgotPassword = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
-        const user = await Users.findOne({ email });
+        const user = await Users.findOne({ email: normalizedEmail });
 
         if (user) {
             const otp = crypto.randomInt(100000, 999999).toString();
             const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
             await OTP.deleteMany({
-                email,
+                email: normalizedEmail,
                 type: "RESET_PASSWORD",
             });
 
             await OTP.create({
-                email,
+                email: normalizedEmail,
                 otp,
                 expiresAt,
                 type: "RESET_PASSWORD"
             })
 
-            await sendEmail(email, otp);
+            await sendEmail(normalizedEmail, otp);
         }
 
         return res.status(200).json({
@@ -349,15 +389,21 @@ const resetPassword = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
         const passwordError = validatePassword(newpassword);
         if (passwordError) {
             return res.status(400).json({ message: passwordError });
         }
 
+        if (typeof otp !== "string") {
+            return res.status(400).json({
+                message: "Invalid OTP"
+            });
+        }
+
         const otpRecord = await OTP.findOne({
-            email,
-            otp,
+            email: normalizedEmail,
             type: "RESET_PASSWORD"
         })
 
@@ -365,6 +411,15 @@ const resetPassword = async (req, res) => {
             return res.status(400).json({
                 message: "OTP Not Found Or Invalid OTP"
             })
+        }
+
+        if (
+            otp.length !== otpRecord.otp.length ||
+            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))
+        ) {
+            return res.status(400).json({
+                message: "OTP Not Found Or Invalid OTP"
+            });
         }
 
         if (otpRecord.expiresAt < new Date()) {
@@ -376,12 +431,12 @@ const resetPassword = async (req, res) => {
         const hashedPassword = await bcrypt.hash(newpassword, 10);
 
         await Users.findOneAndUpdate(
-            { email },
+            { email: normalizedEmail },
             { password: hashedPassword }
         )
 
         await OTP.findOneAndDelete({
-            email,
+            email: normalizedEmail,
             type: "RESET_PASSWORD"
         })
 
@@ -451,6 +506,7 @@ const updateMe = async (req, res) => {
         const allowedFields = [
             "name",
             "username",
+            "role",
             "bio",
             "skills",
             "profileImage",
@@ -467,11 +523,35 @@ const updateMe = async (req, res) => {
             }
         })
 
+        if (updates.role !== undefined) {
+            if (typeof updates.role !== "string") {
+                return res.status(400).json({ success: false, message: "Role must be a string" });
+            }
+            updates.role = updates.role.trim().slice(0, 80);
+        }
+
         if (updates.skills && !Array.isArray(updates.skills)) {
             updates.skills = [];
         }
 
-        const currentUser = await Users.findById(userId).select("bio skills githubUrl portfolioUrl");
+        if (updates.githubUrl) {
+            const githubErr = validateProjectUrl(updates.githubUrl, "GitHub URL");
+            if (githubErr) {
+                return res.status(400).json({ success: false, message: githubErr });
+            }
+        }
+
+        if (updates.portfolioUrl) {
+            const portfolioErr = validateProjectUrl(updates.portfolioUrl, "Portfolio URL");
+            if (portfolioErr) {
+                return res.status(400).json({ success: false, message: portfolioErr });
+            }
+        }
+
+        const currentUser = await Users.findById(userId).select("bio skills githubUrl portfolioUrl awardedMilestones");
+        if (!currentUser) {
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
 
         const updateUser = await Users.findByIdAndUpdate(
             userId,
@@ -479,16 +559,28 @@ const updateMe = async (req, res) => {
             { new: true, runValidators: true }
         ).select("-password");
 
-        if (!currentUser.bio && updates.bio) {
-            await addRankingPoints(userId, "PROFILE_COMPLETED");
+        if (updates.bio && typeof updates.bio === "string" && updates.bio.trim() && !currentUser.awardedMilestones?.includes("PROFILE_COMPLETED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "PROFILE_COMPLETED" } },
+                { $addToSet: { awardedMilestones: "PROFILE_COMPLETED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "PROFILE_COMPLETED");
         }
 
-        if (!currentUser.githubUrl && updates.githubUrl) {
-            await addRankingPoints(userId, "GITHUB_ADDED");
+        if (updates.githubUrl && typeof updates.githubUrl === "string" && updates.githubUrl.trim() && !currentUser.awardedMilestones?.includes("GITHUB_ADDED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "GITHUB_ADDED" } },
+                { $addToSet: { awardedMilestones: "GITHUB_ADDED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "GITHUB_ADDED");
         }
 
-        if (!currentUser.portfolioUrl && updates.portfolioUrl) {
-            await addRankingPoints(userId, "LIVE_DEMO_ADDED");
+        if (updates.portfolioUrl && typeof updates.portfolioUrl === "string" && updates.portfolioUrl.trim() && !currentUser.awardedMilestones?.includes("LIVE_DEMO_ADDED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "LIVE_DEMO_ADDED" } },
+                { $addToSet: { awardedMilestones: "LIVE_DEMO_ADDED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "LIVE_DEMO_ADDED");
         }
 
         return res.status(200).json({
@@ -498,9 +590,15 @@ const updateMe = async (req, res) => {
         })
     } catch (error) {
         console.error("UpdateMe error:", error);
-        if (error.name === "ValidationError") {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Username is already taken"
+            });
+        }
+        if (error.name === "ValidationError" || error.name === "CastError") {
             return res.status(400).json({
-                message: "Validation failed"
+                message: error.name === "CastError" ? "Invalid data format" : "Validation failed"
             });
         }
         return res.status(500).json({
@@ -512,7 +610,7 @@ const updateMe = async (req, res) => {
 const changePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;
-        if (!currentPassword) {
+        if (!currentPassword || typeof currentPassword !== "string") {
             return res.status(400).json({ success: false, message: "Current password is required" });
         }
 
@@ -539,4 +637,35 @@ const changePassword = async (req, res) => {
 };
 
 
-module.exports = { signUp, login, googleAuth, verifyOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword }
+const resendOTP = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const emailError = validateEmail(email);
+        if (emailError) {
+            return res.status(400).json({ success: false, message: emailError });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await Users.findOne({ email: normalizedEmail });
+        if (user && !user.isVerified && user.authProvider === "local") {
+            const otp = crypto.randomInt(100000, 999999).toString();
+            const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+            await OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" });
+            await OTP.create({ email: normalizedEmail, otp, expiresAt, type: "VERIFY_EMAIL" });
+            await sendEmail(normalizedEmail, otp);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "If an unverified account exists for this email, a new OTP has been sent.",
+        });
+    } catch (error) {
+        console.error("Resend OTP error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to resend OTP. Please try again later.",
+        });
+    }
+};
+
+module.exports = { signUp, login, googleAuth, verifyOTP, resendOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword }

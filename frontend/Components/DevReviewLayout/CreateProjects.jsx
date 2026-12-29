@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -44,6 +44,19 @@ export default function CreateProjects() {
   const [submitStatus, setSubmitStatus] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   useEffect(() => {
     if (submitStatus) {
@@ -89,6 +102,16 @@ export default function CreateProjects() {
   const handleThumbnailChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedTypes.has(file.type)) {
+      setErrors((prev) => ({ ...prev, thumbnail: "Only JPG, PNG, and WEBP images are allowed" }));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, thumbnail: "Thumbnail must be 5MB or smaller" }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, thumbnail: "" }));
     if (preview) URL.revokeObjectURL(preview);
     setThumbnail(file);
     setPreview(URL.createObjectURL(file));
@@ -96,7 +119,16 @@ export default function CreateProjects() {
 
   const addTechTag = () => {
     const trimmedValue = techInput.trim().replace(/,$/, "");
-    if (trimmedValue && !techStack.includes(trimmedValue)) {
+    if (!trimmedValue) return;
+    if (trimmedValue.length > 50) {
+      setErrors((prev) => ({ ...prev, techStack: "Each tech tag must be 50 characters or fewer" }));
+      return;
+    }
+    if (techStack.length >= 25) {
+      setErrors((prev) => ({ ...prev, techStack: "Maximum 25 tech tags allowed" }));
+      return;
+    }
+    if (!techStack.includes(trimmedValue)) {
       setTechStack([...techStack, trimmedValue]);
       setTechInput("");
       setErrors((prev) => ({ ...prev, techStack: "" }));
@@ -116,11 +148,16 @@ export default function CreateProjects() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.title.trim()) newErrors.title = "Project title is required";
-    if (!formData.description.trim())
-      newErrors.description = "Project description is required";
-    if (techStack.length === 0)
-      newErrors.techStack = "Add at least one technology";
+    const title = formData.title.trim();
+    const description = formData.description.trim();
+    if (!title) newErrors.title = "Project title is required";
+    else if (title.length > 100) newErrors.title = "Project title must be 100 characters or fewer";
+
+    if (!description) newErrors.description = "Project description is required";
+    else if (description.length > 5000) newErrors.description = "Project description must be 5000 characters or fewer";
+
+    if (techStack.length === 0) newErrors.techStack = "Add at least one technology";
+    else if (techStack.length > 25) newErrors.techStack = "Maximum 25 tech tags allowed";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -195,7 +232,7 @@ export default function CreateProjects() {
       setTechStack([]);
       setThumbnail(null);
       setPreview("");
-      setTimeout(() => router.push("/projects/explore"), 1000);
+      redirectTimerRef.current = setTimeout(() => router.push("/projects/explore"), 1000);
     } catch (error) {
       setErrorMessage(error.message || "Failed to publish project.");
       setSubmitStatus("error");
@@ -273,11 +310,12 @@ export default function CreateProjects() {
           >
             {/* Title */}
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-title" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Project Title</span>
               </label>
               <input
+                id="create-project-title"
                 type="text"
                 name="title"
                 value={formData.title}
@@ -294,11 +332,12 @@ export default function CreateProjects() {
 
             {/* Description */}
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-description" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Description</span>
               </label>
               <textarea
+                id="create-project-description"
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
@@ -315,12 +354,13 @@ export default function CreateProjects() {
 
             {/* Tech Stack */}
             <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-tech" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Code2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Tech Stack</span>
               </label>
               <div className="flex gap-2">
                 <input
+                  id="create-project-tech"
                   type="text"
                   value={techInput}
                   onChange={(e) => setTechInput(e.target.value)}
@@ -367,11 +407,12 @@ export default function CreateProjects() {
             {/* Links */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="create-project-github" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <GitBranch className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>GitHub Repository URL</span>
                 </label>
                 <input
+                  id="create-project-github"
                   type="url"
                   name="GitBranchUrl"
                   value={formData.GitBranchUrl}
@@ -382,11 +423,12 @@ export default function CreateProjects() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="create-project-live" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <Globe className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>Live Demo URL</span>
                 </label>
                 <input
+                  id="create-project-live"
                   type="url"
                   name="liveUrl"
                   value={formData.liveUrl}

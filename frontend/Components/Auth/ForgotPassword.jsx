@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Mail, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { forgotPassword } from "@/services/authApis";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,13 @@ export default function ForgotPassword() {
   const [isSent, setIsSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,7 +30,7 @@ export default function ForgotPassword() {
       const res = await forgotPassword({ email });
       if (res.success) {
         setIsSent(true);
-        setTimeout(() => {
+        redirectTimerRef.current = setTimeout(() => {
           router.push(`/auth/reset-password?email=${encodeURIComponent(email)}`);
         }, 1400);
       } else {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -33,6 +34,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { updateProfile } from "@/services/authApis";
 import { getMyProjects } from "@/services/getMyProjectsApi";
+import { getMyReviews } from "@/services/reviewApis";
 import { getSavedProjects, toggleSaveProject } from "@/services/savedProjectsApi";
 import { toggleLikes } from "@/services/toggleLikesApi";
 import { getMyRanking } from "@/services/leaderboardApi";
@@ -76,12 +78,13 @@ export default function MyProfile() {
   const [savedProjectsLoading, setSavedProjectsLoading] = useState(true);
   const [savedProjectsError, setSavedProjectsError] = useState(null);
   const [ranking, setRanking] = useState(null);
+  const [reviewStats, setReviewStats] = useState(null);
   const [recentNotifications, setRecentNotifications] = useState([]);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
-  const originalFormDataRef = useRef(null);
+  const [originalFormData, setOriginalFormData] = useState(null);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -131,6 +134,12 @@ export default function MyProfile() {
       })
       .catch(() => {});
 
+    getMyReviews()
+      .then((res) => {
+        if (res?.success && res.stats) setReviewStats(res.stats);
+      })
+      .catch(() => {});
+
     getNotifications({ limit: 5 })
       .then((res) => {
         if (res?.success && Array.isArray(res.notifications)) {
@@ -153,7 +162,7 @@ export default function MyProfile() {
         portfolioUrl: user.portfolioUrl || "",
       };
       setFormData(initialData);
-      originalFormDataRef.current = initialData;
+      setOriginalFormData(initialData);
       setSelectedImage(null);
       setImagePreview(null);
       setLoading(false);
@@ -162,14 +171,14 @@ export default function MyProfile() {
 
   const hasUnsavedChanges =
     isEditing &&
-    originalFormDataRef.current &&
-    (formData.name !== originalFormDataRef.current.name ||
-      formData.username !== originalFormDataRef.current.username ||
-      formData.role !== originalFormDataRef.current.role ||
-      formData.bio !== originalFormDataRef.current.bio ||
-      formData.skillsString !== originalFormDataRef.current.skillsString ||
-      formData.githubUrl !== originalFormDataRef.current.githubUrl ||
-      formData.portfolioUrl !== originalFormDataRef.current.portfolioUrl ||
+    originalFormData &&
+    (formData.name !== originalFormData.name ||
+      formData.username !== originalFormData.username ||
+      formData.role !== originalFormData.role ||
+      formData.bio !== originalFormData.bio ||
+      formData.skillsString !== originalFormData.skillsString ||
+      formData.githubUrl !== originalFormData.githubUrl ||
+      formData.portfolioUrl !== originalFormData.portfolioUrl ||
       selectedImage !== null);
 
   useEffect(() => {
@@ -229,6 +238,12 @@ export default function MyProfile() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -280,13 +295,14 @@ export default function MyProfile() {
 
       const res = await updateProfile(finalFormData);
       if (res?.success) {
+        setOriginalFormData({ ...formData, profileImage: finalImageUrl });
         setIsEditing(false);
         setSelectedImage(null);
         setImagePreview(null);
         fetchUser();
         showToast("success", "Profile updated successfully.");
       } else {
-        showToast("error", "Failed to update profile. Please try again.");
+        showToast("error", res?.message || "Failed to update profile. Please try again.");
       }
     } catch (err) {
       showToast("error", err.message || "An unexpected error occurred.");
@@ -333,9 +349,9 @@ export default function MyProfile() {
   }
 
   const stats = {
-    projectsCount: myProjects?.length || user?.projects?.length || 0,
-    reviews: myProjects.reduce((acc, curr) => acc + getProjectReviewsCount(curr), 0),
-    likes: myProjects.reduce((acc, curr) => acc + getProjectLikesCount(curr), 0),
+    projectsCount: reviewStats?.totalProjects ?? (myProjects?.length || user?.projects?.length || 0),
+    reviews: reviewStats?.totalReceivedReviews ?? myProjects.reduce((acc, curr) => acc + getProjectReviewsCount(curr), 0),
+    likes: reviewStats?.totalLikes ?? myProjects.reduce((acc, curr) => acc + getProjectLikesCount(curr), 0),
     points: ranking?.score ?? 0,
   };
 
@@ -513,8 +529,9 @@ export default function MyProfile() {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Full Name</label>
+                  <label htmlFor="profile-name" className="text-xs font-medium text-muted">Full Name</label>
                   <input
+                    id="profile-name"
                     type="text"
                     name="name"
                     value={formData.name}
@@ -524,8 +541,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Username</label>
+                  <label htmlFor="profile-username" className="text-xs font-medium text-muted">Username</label>
                   <input
+                    id="profile-username"
                     type="text"
                     name="username"
                     value={formData.username}
@@ -535,8 +553,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Role</label>
+                  <label htmlFor="profile-role" className="text-xs font-medium text-muted">Role</label>
                   <input
+                    id="profile-role"
                     type="text"
                     name="role"
                     value={formData.role}
@@ -546,10 +565,11 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">
+                  <label htmlFor="profile-skills" className="text-xs font-medium text-muted">
                     Skills (comma separated)
                   </label>
                   <input
+                    id="profile-skills"
                     type="text"
                     name="skillsString"
                     value={formData.skillsString}
@@ -559,8 +579,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">GitHub URL</label>
+                  <label htmlFor="profile-github" className="text-xs font-medium text-muted">GitHub URL</label>
                   <input
+                    id="profile-github"
                     type="url"
                     name="githubUrl"
                     value={formData.githubUrl}
@@ -570,8 +591,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Portfolio URL</label>
+                  <label htmlFor="profile-portfolio" className="text-xs font-medium text-muted">Portfolio URL</label>
                   <input
+                    id="profile-portfolio"
                     type="url"
                     name="portfolioUrl"
                     value={formData.portfolioUrl}
@@ -583,8 +605,9 @@ export default function MyProfile() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted">Bio</label>
+                <label htmlFor="profile-bio" className="text-xs font-medium text-muted">Bio</label>
                 <textarea
+                  id="profile-bio"
                   name="bio"
                   value={formData.bio}
                   onChange={handleInputChange}
@@ -677,13 +700,13 @@ export default function MyProfile() {
                       <span className="font-medium text-ink">{user.role}</span>
                     </div>
                   )}
-                  {user.githubUrl && (
+                  {getSafeExternalUrl(user.githubUrl) && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted flex items-center gap-1.5">
                         <GitBranch className="w-3.5 h-3.5 text-accent" /> GitHub
                       </span>
                       <a
-                        href={user.githubUrl}
+                        href={getSafeExternalUrl(user.githubUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-accent hover:underline truncate max-w-[160px]"
@@ -692,13 +715,13 @@ export default function MyProfile() {
                       </a>
                     </div>
                   )}
-                  {user.portfolioUrl && (
+                  {getSafeExternalUrl(user.portfolioUrl) && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5 text-accent" /> Portfolio
                       </span>
                       <a
-                        href={user.portfolioUrl}
+                        href={getSafeExternalUrl(user.portfolioUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-accent hover:underline truncate max-w-[160px]"

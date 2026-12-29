@@ -21,16 +21,28 @@ router.post("/", uploadLimiter, authMiddleware, (req, res) => {
           message: err.message,
         });
       }
+      if (err.http_code === 400 || err.name === "MulterError") {
+        return res.status(400).json({
+          success: false,
+          message: err.message || "Invalid image file",
+        });
+      }
       return res.status(500).json({
         success: false,
         message: "Failed to upload image. Please try again later.",
       });
     }
 
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "No image file provided",
+      });
+    }
 
     res.json({
       success: true,
-      imageUrl: req.file?.path,
+      imageUrl: req.file.path,
     });
   });
 });

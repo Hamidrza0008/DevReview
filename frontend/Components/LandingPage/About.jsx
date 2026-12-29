@@ -38,7 +38,7 @@ export default function About() {
             About DevReview
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold text-ink mt-5 tracking-tight">
-            Why we're building this
+            Why we&apos;re building this
           </h2>
           <p className="text-base md:text-lg text-muted mt-4 font-medium leading-relaxed">
             Most side projects never get seen, let alone reviewed. DevReview is a place to put your work in front of other developers and get feedback that actually helps you improve.

@@ -3,7 +3,7 @@ const Projects = require("../models/Projects");
 const Reviews = require("../models/Review");
 const Users = require("../models/Users")
 const mongoose = require("mongoose");
-const { addRankingPoints } = require("../services/rankingService");
+const { addRankingPoints, removeRankingPoints } = require("../services/rankingService");
 const { validateProjectPayload } = require("../utils/validate");
 
 
@@ -146,7 +146,7 @@ const getProjectById = async (req, res) => {
             });
         }
 
-        const project = await Projects.findById(id).populate("owner", "username fullname profileImage");
+        const project = await Projects.findById(id).populate("owner", "username name profileImage");
 
         if (!project) {
             return res.status(404).json({
@@ -223,7 +223,7 @@ const getExploreProjects = async (req, res) => {
 
         const [projects, currentUser] = await Promise.all([
             Projects.find(query)
-                .populate("owner", "username fullName profileImage")
+                .populate("owner", "username name profileImage")
                 .sort({ createdAt: -1 })
                 .limit(limit + 1),
             Users.findById(userId).select("savedProjects"),
@@ -416,6 +416,13 @@ const deleteProject = async (req, res) => {
     try {
         const { id } = req.params;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         const project = await Projects.findById(id);
 
         if (!project) {
@@ -433,6 +440,7 @@ const deleteProject = async (req, res) => {
         }
 
         await project.deleteOne();
+        await removeRankingPoints(project.owner, "CREATE_PROJECT");
 
         await Reviews.deleteMany({ project: id });
 
@@ -464,6 +472,13 @@ const toggleLikes = async (req, res) => {
 
         const userId = req.user.id;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         const project = await Projects.findById(id);
         if (!project) {
             return res.status(404).json({
@@ -472,11 +487,19 @@ const toggleLikes = async (req, res) => {
             })
         }
 
+        if (project.owner.toString() === userId) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot like your own project"
+            });
+        }
+
         const alreadyLiked = project.likes.some(
             (id) => id.toString() === userId
         );
         if (alreadyLiked) {
             project.likes = project.likes.filter((id) => id.toString() !== userId);
+            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
         }
         else {
             project.likes.push(userId);
@@ -606,6 +629,13 @@ const toggleSaveProject = async (req, res) => {
         const { projectId } = req.params;
         const userId = req.user.id;
 
+        if (!mongoose.Types.ObjectId.isValid(projectId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         // Check project exists
         const project = await Projects.findById(projectId);
 
@@ -617,6 +647,12 @@ const toggleSaveProject = async (req, res) => {
         }
 
         const user = await Users.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         const alreadySaved = (user.savedProjects || []).some(
             (id) => id.toString() === projectId.toString()
@@ -661,16 +697,21 @@ const getSavedProjects = async (req, res) => {
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const user = await Users.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         let savedIds = user.savedProjects || [];
         if (before) {
             if (!mongoose.Types.ObjectId.isValid(before)) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            savedIds = savedIds.filter((id) => id.toString() !== before);
             const beforeIndex = savedIds.findIndex((id) => id.toString() === before);
             if (beforeIndex !== -1) {
-                savedIds = savedIds.slice(0, beforeIndex);
+                savedIds = savedIds.slice(beforeIndex + 1);
             }
         }
 

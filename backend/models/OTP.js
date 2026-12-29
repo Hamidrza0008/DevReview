@@ -3,12 +3,13 @@ const mongoose = require("mongoose");
 const otpSchema = new mongoose.Schema({
     email: {
         type: String,
-        required: true
+        required: true,
+        lowercase: true,
+        trim: true,
     },
     otp: {
         type: String,
         required: true,
-        unique: true,
     },
     expiresAt: {
         type: Date,

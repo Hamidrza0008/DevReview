@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -88,6 +89,15 @@ export default function SingleProject() {
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewToDelete, setReviewToDelete] = useState(null);
+  const redirectTimerRef = useRef(null);
+  const scrollTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
 
   const currentLoggedInUserId = user?._id;
   const ownerId = project?.owner?._id?.toString();
@@ -177,7 +187,7 @@ export default function SingleProject() {
       const response = await deleteProject(id);
       if (response?.success) {
         showToast("success", "Project deleted successfully.");
-        setTimeout(() => router.push("/projects/my"), 800);
+        redirectTimerRef.current = setTimeout(() => router.push("/projects/my"), 800);
       } else {
         throw new Error("Deletion failed");
       }
@@ -235,7 +245,7 @@ export default function SingleProject() {
     setReviewComment(review.review);
     setReviewRating(review.rating);
     setEditingReview(review);
-    setTimeout(() => {
+    scrollTimerRef.current = setTimeout(() => {
       document
         .getElementById("review-form")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -245,7 +255,11 @@ export default function SingleProject() {
   const confirmReviewDelete = async () => {
     if (!reviewToDelete) return;
     try {
-      await deleteReview(reviewToDelete);
+      const res = await deleteReview(id);
+      if (!res?.success) {
+        showToast("error", res?.message || "Failed to delete review.");
+        return;
+      }
       showToast("success", "Review removed.");
       await refreshReviews();
     } catch {
@@ -259,12 +273,14 @@ export default function SingleProject() {
   const hasLive = Boolean(project?.liveUrl && project.liveUrl.trim());
   const hasRepo = Boolean(project?.githubUrl && project.githubUrl.trim());
   const avgRating =
-    reviews.length > 0
-      ? (
-          reviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
-          reviews.length
-        ).toFixed(1)
-      : "0.0";
+    project?.averageRating !== undefined && project?.averageRating !== null
+      ? Number(project.averageRating).toFixed(1)
+      : reviews.length > 0
+        ? (
+            reviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
+            reviews.length
+          ).toFixed(1)
+        : "0.0";
 
   const formattedDate = project?.createdAt
     ? new Date(project.createdAt).toLocaleDateString("en-US", {
@@ -362,9 +378,9 @@ export default function SingleProject() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  {hasLive && (
+                  {getSafeExternalUrl(project.liveUrl) && (
                     <a
-                      href={project.liveUrl}
+                      href={getSafeExternalUrl(project.liveUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity"
@@ -373,9 +389,9 @@ export default function SingleProject() {
                       <span>Live Demo</span>
                     </a>
                   )}
-                  {hasRepo && (
+                  {getSafeExternalUrl(project.githubUrl) && (
                     <a
-                      href={project.githubUrl}
+                      href={getSafeExternalUrl(project.githubUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-ink hover:border-accent/40 transition-colors"
@@ -758,9 +774,9 @@ export default function SingleProject() {
               )}
 
               <div className="space-y-2 pt-1">
-                {hasLive && (
+                {getSafeExternalUrl(project.liveUrl) && (
                   <a
-                    href={project.liveUrl}
+                    href={getSafeExternalUrl(project.liveUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 rounded-xl bg-accent text-accent-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
@@ -769,9 +785,9 @@ export default function SingleProject() {
                     <span>Visit Live Site</span>
                   </a>
                 )}
-                {hasRepo && (
+                {getSafeExternalUrl(project.githubUrl) && (
                   <a
-                    href={project.githubUrl}
+                    href={getSafeExternalUrl(project.githubUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 inline-flex items-center justify-center gap-1.5 transition-colors"

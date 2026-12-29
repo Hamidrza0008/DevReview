@@ -22,7 +22,7 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        if (!text || !text.trim()) {
+        if (typeof text !== "string" || !text.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Message text is required",
@@ -36,7 +36,7 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        if (receiverId === senderId) {
+        if (String(receiverId).toLowerCase() === String(senderId).toLowerCase()) {
             return res.status(400).json({
                 success: false,
                 message: "Cannot send a message to yourself",
@@ -101,10 +101,11 @@ const getConversations = async (req, res) => {
 
         const matchStage = { participants: new mongoose.Types.ObjectId(userId) };
         if (before) {
-            if (!mongoose.Types.ObjectId.isValid(before)) {
+            const beforeDate = new Date(before);
+            if (Number.isNaN(beforeDate.getTime())) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            matchStage.lastMessageAt = { $lt: new Date(before) };
+            matchStage.lastMessageAt = { $lt: beforeDate };
         }
 
         const conversations = await Conversation.aggregate([
