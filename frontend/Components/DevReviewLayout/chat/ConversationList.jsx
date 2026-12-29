@@ -3,6 +3,7 @@
 import { getConversationsApi } from "@/services/conversationsApis";
 import { useEffect, useState, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
 import { useAuth } from "@/context/AuthContext";
 import {
   MessageSquare,
@@ -241,10 +242,10 @@ export default function ConversationList({
           <div className="p-4 space-y-3" role="status" aria-label="Loading conversations">
             {[...Array(6)].map((_, idx) => (
               <div key={idx} className="flex items-center gap-3 p-2">
-                <div className="w-10 h-10 rounded-full bg-surface-2 animate-pulse shrink-0" />
+                <SkeletonBox className="w-10 h-10 shrink-0" rounded="rounded-full" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3.5 w-28 bg-surface-2 rounded animate-pulse" />
-                  <div className="h-3 w-40 bg-surface-2 rounded animate-pulse" />
+                  <SkeletonBox className="h-3.5 w-28" />
+                  <SkeletonBox className="h-3 w-40" />
                 </div>
               </div>
             ))}
