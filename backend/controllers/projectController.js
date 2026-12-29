@@ -667,10 +667,9 @@ const getSavedProjects = async (req, res) => {
             if (!mongoose.Types.ObjectId.isValid(before)) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            savedIds = savedIds.filter((id) => id.toString() !== before);
             const beforeIndex = savedIds.findIndex((id) => id.toString() === before);
             if (beforeIndex !== -1) {
-                savedIds = savedIds.slice(0, beforeIndex);
+                savedIds = savedIds.slice(beforeIndex + 1);
             }
         }
 
