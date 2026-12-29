@@ -89,6 +89,10 @@ const userSchema = new mongoose.Schema({
         followAlerts: { type: Boolean, default: true },
         weeklyDigest: { type: Boolean, default: true },
     },
+    awardedMilestones: {
+        type: [String],
+        default: [],
+    },
     },
     {
         timestamps: true

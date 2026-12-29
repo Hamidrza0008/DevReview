@@ -6,7 +6,7 @@ const sendEmail = require("../utils/sendEmail");
 const generateToken = require("../utils/generateToken");
 const { OAuth2Client } = require("google-auth-library");
 const { ensureLeaderboard, addRankingPoints } = require("../services/rankingService");
-const { validateEmail, validatePassword } = require("../utils/validate");
+const { validateEmail, validatePassword, validateProjectUrl } = require("../utils/validate");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -489,7 +489,21 @@ const updateMe = async (req, res) => {
             updates.skills = [];
         }
 
-        const currentUser = await Users.findById(userId).select("bio skills githubUrl portfolioUrl");
+        if (updates.githubUrl) {
+            const githubErr = validateProjectUrl(updates.githubUrl, "GitHub URL");
+            if (githubErr) {
+                return res.status(400).json({ success: false, message: githubErr });
+            }
+        }
+
+        if (updates.portfolioUrl) {
+            const portfolioErr = validateProjectUrl(updates.portfolioUrl, "Portfolio URL");
+            if (portfolioErr) {
+                return res.status(400).json({ success: false, message: portfolioErr });
+            }
+        }
+
+        const currentUser = await Users.findById(userId).select("bio skills githubUrl portfolioUrl awardedMilestones");
 
         const updateUser = await Users.findByIdAndUpdate(
             userId,
@@ -497,16 +511,28 @@ const updateMe = async (req, res) => {
             { new: true, runValidators: true }
         ).select("-password");
 
-        if (!currentUser.bio && updates.bio) {
-            await addRankingPoints(userId, "PROFILE_COMPLETED");
+        if (updates.bio && typeof updates.bio === "string" && updates.bio.trim() && !currentUser.awardedMilestones?.includes("PROFILE_COMPLETED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "PROFILE_COMPLETED" } },
+                { $addToSet: { awardedMilestones: "PROFILE_COMPLETED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "PROFILE_COMPLETED");
         }
 
-        if (!currentUser.githubUrl && updates.githubUrl) {
-            await addRankingPoints(userId, "GITHUB_ADDED");
+        if (updates.githubUrl && typeof updates.githubUrl === "string" && updates.githubUrl.trim() && !currentUser.awardedMilestones?.includes("GITHUB_ADDED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "GITHUB_ADDED" } },
+                { $addToSet: { awardedMilestones: "GITHUB_ADDED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "GITHUB_ADDED");
         }
 
-        if (!currentUser.portfolioUrl && updates.portfolioUrl) {
-            await addRankingPoints(userId, "LIVE_DEMO_ADDED");
+        if (updates.portfolioUrl && typeof updates.portfolioUrl === "string" && updates.portfolioUrl.trim() && !currentUser.awardedMilestones?.includes("LIVE_DEMO_ADDED")) {
+            const claimed = await Users.findOneAndUpdate(
+                { _id: userId, awardedMilestones: { $ne: "LIVE_DEMO_ADDED" } },
+                { $addToSet: { awardedMilestones: "LIVE_DEMO_ADDED" } }
+            );
+            if (claimed) await addRankingPoints(userId, "LIVE_DEMO_ADDED");
         }
 
         return res.status(200).json({
@@ -516,6 +542,12 @@ const updateMe = async (req, res) => {
         })
     } catch (error) {
         console.error("UpdateMe error:", error);
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Username is already taken"
+            });
+        }
         if (error.name === "ValidationError") {
             return res.status(400).json({
                 message: "Validation failed"
