@@ -21,6 +21,7 @@ const landingRoutes = require("./routes/landing.routes");
 
 const helmet = require("helmet");
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
 
 app.use(helmet());
