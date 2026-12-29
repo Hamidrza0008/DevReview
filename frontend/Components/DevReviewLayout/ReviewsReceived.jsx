@@ -97,7 +97,7 @@ export default function ReviewsDashboard() {
         r._id === reviewId ? { ...r, isRead: true } : r
       ),
     }));
-    markReviewAsReadApi(reviewId);
+    await markReviewAsReadApi(reviewId);
   };
 
   const visibleReviews = useMemo(() => {
@@ -277,14 +277,14 @@ export default function ReviewsDashboard() {
                         key={rev._id || idx}
                         role={rev.project?._id ? "link" : undefined}
                         tabIndex={rev.project?._id ? 0 : undefined}
-                        onClick={() => {
-                          if (isUnread) handleReviewRead(rev._id);
+                        onClick={async () => {
+                          if (isUnread) await handleReviewRead(rev._id);
                           if (rev.project?._id) router.push(`/projects/${rev.project._id}`);
                         }}
-                        onKeyDown={(e) => {
+                        onKeyDown={async (e) => {
                           if (rev.project?._id && (e.key === "Enter" || e.key === " ")) {
                             e.preventDefault();
-                            if (isUnread) handleReviewRead(rev._id);
+                            if (isUnread) await handleReviewRead(rev._id);
                             router.push(`/projects/${rev.project._id}`);
                           }
                         }}
