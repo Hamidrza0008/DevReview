@@ -39,7 +39,7 @@ export default function FeaturedProjects() {
   }, []);
 
   return (
-    <section className="w-full px-6 md:px-12 py-20 bg-surface border-b border-line">
+    <section id="explore" className="w-full px-6 md:px-12 py-20 bg-surface border-b border-line">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -61,7 +61,7 @@ export default function Features() {
   };
 
   return (
-    <section id="explore" className="relative w-full px-6 md:px-12 py-24 bg-page border-b border-line overflow-hidden">
+    <section className="relative w-full px-6 md:px-12 py-24 bg-page border-b border-line overflow-hidden">
 
 
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-linear-to-b from-accent/15 to-transparent rounded-full blur-[100px] pointer-events-none" />
