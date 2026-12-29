@@ -88,41 +88,62 @@ const toggleFollow = async (req, res) => {
         }
 
         const currentUser = await Users.findById(currentUserId);
+        if (!currentUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         const alreadyFollowing = targetUser.followers.some(
             (id) => id.toString() === currentUserId
         );
 
+        let isFollowing = !alreadyFollowing;
         if (alreadyFollowing) {
-            targetUser.followers = targetUser.followers.filter(
-                (id) => id.toString() !== currentUserId
-            );
-            currentUser.following = currentUser.following.filter(
-                (id) => id.toString() !== targetUser._id.toString()
-            );
-            await removeRankingPoints(targetUser._id, "RECEIVE_FOLLOWER");
+            const [targetUpdate] = await Promise.all([
+                Users.updateOne(
+                    { _id: targetUser._id, followers: currentUserId },
+                    { $pull: { followers: currentUserId } }
+                ),
+                Users.updateOne(
+                    { _id: currentUserId, following: targetUser._id },
+                    { $pull: { following: targetUser._id } }
+                ),
+            ]);
+            if (targetUpdate.modifiedCount === 1) {
+                await removeRankingPoints(targetUser._id, "RECEIVE_FOLLOWER");
+            }
         } else {
-            targetUser.followers.push(currentUserId);
-            currentUser.following.push(targetUser._id);
+            const [targetUpdate] = await Promise.all([
+                Users.updateOne(
+                    { _id: targetUser._id, followers: { $ne: currentUserId } },
+                    { $addToSet: { followers: currentUserId } }
+                ),
+                Users.updateOne(
+                    { _id: currentUserId, following: { $ne: targetUser._id } },
+                    { $addToSet: { following: targetUser._id } }
+                ),
+            ]);
+            if (targetUpdate.modifiedCount === 1) {
+                await addRankingPoints(targetUser._id, "RECEIVE_FOLLOWER");
 
-            await addRankingPoints(targetUser._id, "RECEIVE_FOLLOWER");
-
-            if (targetUser.notificationPreferences?.followAlerts !== false) {
-                await Notification.create({
-                    recipient:targetUser._id,
-                    sender:currentUserId,
-                    type:"follow",
-                })
+                if (targetUser.notificationPreferences?.followAlerts !== false) {
+                    await Notification.create({
+                        recipient: targetUser._id,
+                        sender: currentUserId,
+                        type: "follow",
+                    });
+                }
             }
         }
 
-        await targetUser.save();
-        await currentUser.save();
+        const updatedTarget = await Users.findById(targetUser._id).select("followers");
 
         return res.status(200).json({
             success: true,
-            isFollowing: !alreadyFollowing,
-            followersCount: targetUser.followers.length,
+            isFollowing,
+            followersCount: updatedTarget?.followers?.length ?? targetUser.followers.length,
         });
     } catch (error) {
         console.error("Toggle follow error:", error);
