@@ -61,14 +61,19 @@ export default function Chat({ receiverId, conversationId }) {
   }, [text, adjustTextareaHeight]);
 
   useEffect(() => {
+    let focusTimer = null;
     const handleResize = () => {
       if (textareaRef.current) {
         textareaRef.current.blur();
-        setTimeout(() => textareaRef.current?.focus(), 100);
+        if (focusTimer) clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => textareaRef.current?.focus(), 100);
       }
     };
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (focusTimer) clearTimeout(focusTimer);
+    };
   }, []);
 
   const scrollToBottom = useCallback((behavior = "instant") => {

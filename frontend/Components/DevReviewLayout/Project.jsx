@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -89,6 +89,15 @@ export default function SingleProject() {
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewToDelete, setReviewToDelete] = useState(null);
+  const redirectTimerRef = useRef(null);
+  const scrollTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
 
   const currentLoggedInUserId = user?._id;
   const ownerId = project?.owner?._id?.toString();
@@ -178,7 +187,7 @@ export default function SingleProject() {
       const response = await deleteProject(id);
       if (response?.success) {
         showToast("success", "Project deleted successfully.");
-        setTimeout(() => router.push("/projects/my"), 800);
+        redirectTimerRef.current = setTimeout(() => router.push("/projects/my"), 800);
       } else {
         throw new Error("Deletion failed");
       }
@@ -236,7 +245,7 @@ export default function SingleProject() {
     setReviewComment(review.review);
     setReviewRating(review.rating);
     setEditingReview(review);
-    setTimeout(() => {
+    scrollTimerRef.current = setTimeout(() => {
       document
         .getElementById("review-form")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });

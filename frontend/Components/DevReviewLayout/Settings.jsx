@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Bell,
@@ -48,9 +48,18 @@ export default function Settings() {
     });
   }, [user]);
 
+  const messageTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+    };
+  }, []);
+
   const showMessage = (type, text) => {
+    if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
     setMessage({ type, text });
-    setTimeout(() => setMessage(null), 3500);
+    messageTimerRef.current = setTimeout(() => setMessage(null), 3500);
   };
 
   const saveProfile = async () => {

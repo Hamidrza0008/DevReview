@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -44,6 +44,19 @@ export default function CreateProjects() {
   const [submitStatus, setSubmitStatus] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   useEffect(() => {
     if (submitStatus) {
@@ -195,7 +208,7 @@ export default function CreateProjects() {
       setTechStack([]);
       setThumbnail(null);
       setPreview("");
-      setTimeout(() => router.push("/projects/explore"), 1000);
+      redirectTimerRef.current = setTimeout(() => router.push("/projects/explore"), 1000);
     } catch (error) {
       setErrorMessage(error.message || "Failed to publish project.");
       setSubmitStatus("error");

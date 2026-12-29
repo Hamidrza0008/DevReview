@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Eye,
   EyeOff,
@@ -29,6 +29,13 @@ export default function ResetPassword() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -54,7 +61,7 @@ export default function ResetPassword() {
       const res = await resetPassword({ email: email.trim(), otp, newpassword });
       if (res.success) {
         setIsSuccess(true);
-        setTimeout(() => {
+        redirectTimerRef.current = setTimeout(() => {
           router.push("/auth/login");
         }, 1400);
       } else {
