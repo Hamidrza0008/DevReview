@@ -146,7 +146,7 @@ const getProjectById = async (req, res) => {
             });
         }
 
-        const project = await Projects.findById(id).populate("owner", "username fullname profileImage");
+        const project = await Projects.findById(id).populate("owner", "username name profileImage");
 
         if (!project) {
             return res.status(404).json({
@@ -223,7 +223,7 @@ const getExploreProjects = async (req, res) => {
 
         const [projects, currentUser] = await Promise.all([
             Projects.find(query)
-                .populate("owner", "username fullName profileImage")
+                .populate("owner", "username name profileImage")
                 .sort({ createdAt: -1 })
                 .limit(limit + 1),
             Users.findById(userId).select("savedProjects"),
@@ -416,6 +416,13 @@ const deleteProject = async (req, res) => {
     try {
         const { id } = req.params;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         const project = await Projects.findById(id);
 
         if (!project) {
@@ -465,12 +472,26 @@ const toggleLikes = async (req, res) => {
 
         const userId = req.user.id;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         const project = await Projects.findById(id);
         if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found"
             })
+        }
+
+        if (project.owner.toString() === userId) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot like your own project"
+            });
         }
 
         const alreadyLiked = project.likes.some(
@@ -608,6 +629,13 @@ const toggleSaveProject = async (req, res) => {
         const { projectId } = req.params;
         const userId = req.user.id;
 
+        if (!mongoose.Types.ObjectId.isValid(projectId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Project ID",
+            });
+        }
+
         // Check project exists
         const project = await Projects.findById(projectId);
 
@@ -619,6 +647,12 @@ const toggleSaveProject = async (req, res) => {
         }
 
         const user = await Users.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         const alreadySaved = (user.savedProjects || []).some(
             (id) => id.toString() === projectId.toString()
@@ -663,6 +697,12 @@ const getSavedProjects = async (req, res) => {
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const user = await Users.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         let savedIds = user.savedProjects || [];
         if (before) {
