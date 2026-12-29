@@ -506,6 +506,7 @@ const updateMe = async (req, res) => {
         const allowedFields = [
             "name",
             "username",
+            "role",
             "bio",
             "skills",
             "profileImage",
@@ -521,6 +522,13 @@ const updateMe = async (req, res) => {
                 updates[field] = req.body[field];
             }
         })
+
+        if (updates.role !== undefined) {
+            if (typeof updates.role !== "string") {
+                return res.status(400).json({ success: false, message: "Role must be a string" });
+            }
+            updates.role = updates.role.trim().slice(0, 80);
+        }
 
         if (updates.skills && !Array.isArray(updates.skills)) {
             updates.skills = [];
