@@ -22,7 +22,7 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        if (!text || !text.trim()) {
+        if (typeof text !== "string" || !text.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Message text is required",
@@ -36,7 +36,7 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        if (receiverId === senderId) {
+        if (String(receiverId).toLowerCase() === String(senderId).toLowerCase()) {
             return res.status(400).json({
                 success: false,
                 message: "Cannot send a message to yourself",
