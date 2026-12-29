@@ -61,7 +61,7 @@ export default function ConfirmDialog({
 
   const confirmStyles = {
     danger: "bg-danger text-accent-ink hover:brightness-110",
-    warning: "bg-star text-ink hover:brightness-110",
+    warning: "bg-star text-[#1C2321] hover:brightness-110",
     default: "bg-accent text-accent-ink hover:brightness-110",
   };
 
