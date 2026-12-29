@@ -111,7 +111,7 @@ export default function FeaturedProjects() {
                 transition={{ duration: 0.5, delay: idx * 0.1, type: 'spring', stiffness: 80, damping: 15 }}
               >
                 <Link href={`/projects/${project._id}`} className="block bg-surface border border-line rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-accent/30 transition-all duration-300 transform hover:-translate-y-1.5 group cursor-pointer flex flex-col h-full">
-                  <div className="h-48 bg-ink border-b border-line relative overflow-hidden flex items-center justify-center">
+                  <div className="h-48 bg-surface-2 dark:bg-[#0D1F18] border-b border-line relative overflow-hidden flex items-center justify-center">
                     {project.thumbnail ? (
                       <Image
                         src={project.thumbnail}
@@ -125,8 +125,8 @@ export default function FeaturedProjects() {
                         {project.title?.charAt(0) || '/'}
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute top-3 right-3 w-7 h-7 border border-white/10 rounded-lg bg-ink/60 md:backdrop-blur-md flex items-center justify-center font-mono text-[9px] text-accent-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                    <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute top-3 right-3 w-7 h-7 border border-white/10 rounded-lg bg-black/65 md:backdrop-blur-md flex items-center justify-center font-mono text-[9px] text-[#6FC79A] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                       &lt;/&gt;
                     </div>
                   </div>
