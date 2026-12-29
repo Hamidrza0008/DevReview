@@ -279,7 +279,7 @@ const getAllUsers = async (req, res) => {
         }
 
         const users = await Users.find(query)
-            .select("name username bio profileImage skills githubUrl portfolioUrl followers")
+            .select("name username role bio profileImage skills githubUrl portfolioUrl followers createdAt")
             .sort({ _id: -1 })
             .limit(limit + 1);
 
