@@ -33,6 +33,7 @@ const signUp = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
         const passwordError = validatePassword(password);
         if (passwordError) {
@@ -44,17 +45,17 @@ const signUp = async (req, res) => {
 
         const existingUser = await Users.findOne({
             $or: [
-                { email }, { username: trimmedUsername }
+                { email: normalizedEmail }, { username: trimmedUsername }
             ]
         })
 
         if (existingUser) {
-            if (!existingUser.isVerified && existingUser.authProvider === "local" && existingUser.email === email) {
+            if (!existingUser.isVerified && existingUser.authProvider === "local" && existingUser.email === normalizedEmail) {
                 const otp = crypto.randomInt(100000, 999999).toString();
                 const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-                await OTP.deleteMany({ email, type: "VERIFY_EMAIL" });
-                await OTP.create({ email, otp, expiresAt, type: "VERIFY_EMAIL" });
-                await sendEmail(email, otp);
+                await OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" });
+                await OTP.create({ email: normalizedEmail, otp, expiresAt, type: "VERIFY_EMAIL" });
+                await sendEmail(normalizedEmail, otp);
                 return res.status(200).json({
                     message: "OTP resent successfully",
                     success: true,
@@ -70,7 +71,7 @@ const signUp = async (req, res) => {
         const user = await Users.create({
             name: trimmedName,
             username: trimmedUsername,
-            email,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
@@ -87,13 +88,13 @@ const signUp = async (req, res) => {
         const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
 
         await OTP.create({
-            email,
+            email: normalizedEmail,
             otp,
             expiresAt,
             type: "VERIFY_EMAIL"
         })
 
-        await sendEmail(email, otp);
+        await sendEmail(normalizedEmail, otp);
 
         return res.status(200).json({
             message: "OTP sent successfully",
@@ -123,8 +124,9 @@ const verifyOTP = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
-        const otpRecord = await OTP.findOne({ email, type: "VERIFY_EMAIL" });
+        const otpRecord = await OTP.findOne({ email: normalizedEmail, type: "VERIFY_EMAIL" });
 
         if (!otpRecord) {
             return res.status(400).json({
@@ -146,11 +148,11 @@ const verifyOTP = async (req, res) => {
         }
 
         await Users.findOneAndUpdate(
-            { email },
+            { email: normalizedEmail },
             { isVerified: true }
         )
 
-        await OTP.deleteOne({ email, type: "VERIFY_EMAIL" });
+        await OTP.deleteOne({ email: normalizedEmail, type: "VERIFY_EMAIL" });
 
         return res.status(200).json({
             message: "Email verified successfully",
@@ -180,7 +182,8 @@ const login = async (req, res) => {
             return res.status(400).json({ message: "Password is required" });
         }
 
-        const user = await Users.findOne({ email }).select("+password");
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await Users.findOne({ email: normalizedEmail }).select("+password");
 
         if (!user) {
             return res.status(400).json({
@@ -255,13 +258,14 @@ const googleAuth = async (req, res) => {
         });
 
         const payload = ticket.getPayload();
-        const { sub: googleId, email, name, picture, email_verified } = payload;
+        const { sub: googleId, email: rawGoogleEmail, name, picture, email_verified } = payload;
 
-        if (!email_verified) {
+        if (!email_verified || !rawGoogleEmail) {
             return res.status(400).json({
                 message: "Google email is not verified"
             });
         }
+        const email = rawGoogleEmail.trim().toLowerCase();
 
         let user = await Users.findOne({ $or: [{ googleId }, { email }] });
 
@@ -335,26 +339,27 @@ const forgotPassword = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
-        const user = await Users.findOne({ email });
+        const user = await Users.findOne({ email: normalizedEmail });
 
         if (user) {
             const otp = crypto.randomInt(100000, 999999).toString();
             const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
             await OTP.deleteMany({
-                email,
+                email: normalizedEmail,
                 type: "RESET_PASSWORD",
             });
 
             await OTP.create({
-                email,
+                email: normalizedEmail,
                 otp,
                 expiresAt,
                 type: "RESET_PASSWORD"
             })
 
-            await sendEmail(email, otp);
+            await sendEmail(normalizedEmail, otp);
         }
 
         return res.status(200).json({
@@ -384,6 +389,7 @@ const resetPassword = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
         const passwordError = validatePassword(newpassword);
         if (passwordError) {
@@ -397,7 +403,7 @@ const resetPassword = async (req, res) => {
         }
 
         const otpRecord = await OTP.findOne({
-            email,
+            email: normalizedEmail,
             type: "RESET_PASSWORD"
         })
 
@@ -425,12 +431,12 @@ const resetPassword = async (req, res) => {
         const hashedPassword = await bcrypt.hash(newpassword, 10);
 
         await Users.findOneAndUpdate(
-            { email },
+            { email: normalizedEmail },
             { password: hashedPassword }
         )
 
         await OTP.findOneAndDelete({
-            email,
+            email: normalizedEmail,
             type: "RESET_PASSWORD"
         })
 
@@ -535,6 +541,9 @@ const updateMe = async (req, res) => {
         }
 
         const currentUser = await Users.findById(userId).select("bio skills githubUrl portfolioUrl awardedMilestones");
+        if (!currentUser) {
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
 
         const updateUser = await Users.findByIdAndUpdate(
             userId,
@@ -579,9 +588,9 @@ const updateMe = async (req, res) => {
                 message: "Username is already taken"
             });
         }
-        if (error.name === "ValidationError") {
+        if (error.name === "ValidationError" || error.name === "CastError") {
             return res.status(400).json({
-                message: "Validation failed"
+                message: error.name === "CastError" ? "Invalid data format" : "Validation failed"
             });
         }
         return res.status(500).json({
@@ -593,7 +602,7 @@ const updateMe = async (req, res) => {
 const changePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;
-        if (!currentPassword) {
+        if (!currentPassword || typeof currentPassword !== "string") {
             return res.status(400).json({ success: false, message: "Current password is required" });
         }
 
@@ -627,14 +636,15 @@ const resendOTP = async (req, res) => {
         if (emailError) {
             return res.status(400).json({ success: false, message: emailError });
         }
+        const normalizedEmail = email.trim().toLowerCase();
 
-        const user = await Users.findOne({ email });
+        const user = await Users.findOne({ email: normalizedEmail });
         if (user && !user.isVerified && user.authProvider === "local") {
             const otp = crypto.randomInt(100000, 999999).toString();
             const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-            await OTP.deleteMany({ email, type: "VERIFY_EMAIL" });
-            await OTP.create({ email, otp, expiresAt, type: "VERIFY_EMAIL" });
-            await sendEmail(email, otp);
+            await OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" });
+            await OTP.create({ email: normalizedEmail, otp, expiresAt, type: "VERIFY_EMAIL" });
+            await sendEmail(normalizedEmail, otp);
         }
 
         return res.status(200).json({
