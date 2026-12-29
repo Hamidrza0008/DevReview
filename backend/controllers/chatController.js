@@ -101,10 +101,11 @@ const getConversations = async (req, res) => {
 
         const matchStage = { participants: new mongoose.Types.ObjectId(userId) };
         if (before) {
-            if (!mongoose.Types.ObjectId.isValid(before)) {
+            const beforeDate = new Date(before);
+            if (Number.isNaN(beforeDate.getTime())) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            matchStage.lastMessageAt = { $lt: new Date(before) };
+            matchStage.lastMessageAt = { $lt: beforeDate };
         }
 
         const conversations = await Conversation.aggregate([
