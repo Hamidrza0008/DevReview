@@ -360,6 +360,9 @@ const getCurrentUserReview = async (req, res) => {
             receivedReviews,
 
             projectLikes,
+
+            hasMore: hasMoreGiven || hasMoreReceived,
+            nextCursor,
         });
 
     } catch (error) {
