@@ -39,6 +39,11 @@ export default function ResetPassword() {
       return;
     }
 
+    if (newpassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
     if (newpassword !== confirmPassword) {
       setError("Passwords do not match. Please verify your new password.");
       return;
