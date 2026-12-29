@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -362,9 +363,9 @@ export default function SingleProject() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  {hasLive && (
+                  {getSafeExternalUrl(project.liveUrl) && (
                     <a
-                      href={project.liveUrl}
+                      href={getSafeExternalUrl(project.liveUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 transition-opacity"
@@ -373,9 +374,9 @@ export default function SingleProject() {
                       <span>Live Demo</span>
                     </a>
                   )}
-                  {hasRepo && (
+                  {getSafeExternalUrl(project.githubUrl) && (
                     <a
-                      href={project.githubUrl}
+                      href={getSafeExternalUrl(project.githubUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-ink hover:border-accent/40 transition-colors"
@@ -758,9 +759,9 @@ export default function SingleProject() {
               )}
 
               <div className="space-y-2 pt-1">
-                {hasLive && (
+                {getSafeExternalUrl(project.liveUrl) && (
                   <a
-                    href={project.liveUrl}
+                    href={getSafeExternalUrl(project.liveUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 rounded-xl bg-accent text-accent-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
@@ -769,9 +770,9 @@ export default function SingleProject() {
                     <span>Visit Live Site</span>
                   </a>
                 )}
-                {hasRepo && (
+                {getSafeExternalUrl(project.githubUrl) && (
                   <a
-                    href={project.githubUrl}
+                    href={getSafeExternalUrl(project.githubUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 inline-flex items-center justify-center gap-1.5 transition-colors"

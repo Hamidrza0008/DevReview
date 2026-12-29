@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -572,12 +573,12 @@ export default function UserProfile() {
             </section>
 
             {/* Social Links */}
-            {(user.githubUrl || user.portfolioUrl) && (
+            {(getSafeExternalUrl(user.githubUrl) || getSafeExternalUrl(user.portfolioUrl)) && (
               <section className="bg-surface border border-line rounded-2xl p-4 space-y-2.5">
                 <h2 className="text-sm font-semibold text-ink">Links</h2>
-                {user.githubUrl && (
+                {getSafeExternalUrl(user.githubUrl) && (
                   <a
-                    href={user.githubUrl}
+                    href={getSafeExternalUrl(user.githubUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 px-3 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 hover:text-accent flex items-center gap-2 transition-colors"
@@ -586,9 +587,9 @@ export default function UserProfile() {
                     <span className="truncate">GitHub Profile</span>
                   </a>
                 )}
-                {user.portfolioUrl && (
+                {getSafeExternalUrl(user.portfolioUrl) && (
                   <a
-                    href={user.portfolioUrl}
+                    href={getSafeExternalUrl(user.portfolioUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full h-9 px-3 rounded-xl bg-page border border-line text-xs font-medium text-ink hover:border-accent/40 hover:text-accent flex items-center gap-2 transition-colors"

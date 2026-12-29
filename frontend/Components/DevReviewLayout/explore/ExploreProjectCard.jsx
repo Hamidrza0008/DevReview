@@ -12,6 +12,7 @@ import {
   GitBranch,
 } from "lucide-react";
 import { getProjectLikesCount, getProjectReviewsCount } from "@/utils/projectCounts";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 
 export default function ExploreProjectCard({
   project,
@@ -106,9 +107,9 @@ export default function ExploreProjectCard({
             </button>
 
             <div className="flex items-center gap-1 shrink-0">
-              {project.githubUrl && (
+              {getSafeExternalUrl(project.githubUrl) && (
                 <a
-                  href={project.githubUrl}
+                  href={getSafeExternalUrl(project.githubUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
@@ -119,9 +120,9 @@ export default function ExploreProjectCard({
                   <GitBranch className="w-3.5 h-3.5" strokeWidth={1.75} />
                 </a>
               )}
-              {project.liveUrl && (
+              {getSafeExternalUrl(project.liveUrl) && (
                 <a
-                  href={project.liveUrl}
+                  href={getSafeExternalUrl(project.liveUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}

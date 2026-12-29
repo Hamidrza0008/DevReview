@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -684,13 +685,13 @@ export default function MyProfile() {
                       <span className="font-medium text-ink">{user.role}</span>
                     </div>
                   )}
-                  {user.githubUrl && (
+                  {getSafeExternalUrl(user.githubUrl) && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted flex items-center gap-1.5">
                         <GitBranch className="w-3.5 h-3.5 text-accent" /> GitHub
                       </span>
                       <a
-                        href={user.githubUrl}
+                        href={getSafeExternalUrl(user.githubUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-accent hover:underline truncate max-w-[160px]"
@@ -699,13 +700,13 @@ export default function MyProfile() {
                       </a>
                     </div>
                   )}
-                  {user.portfolioUrl && (
+                  {getSafeExternalUrl(user.portfolioUrl) && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5 text-accent" /> Portfolio
                       </span>
                       <a
-                        href={user.portfolioUrl}
+                        href={getSafeExternalUrl(user.portfolioUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-accent hover:underline truncate max-w-[160px]"
