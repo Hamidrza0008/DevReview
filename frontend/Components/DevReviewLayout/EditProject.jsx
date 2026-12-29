@@ -176,7 +176,11 @@ export default function EditProject() {
     };
 
     try {
-      await updateProject(id, updatedProjectPayload);
+      const res = await updateProject(id, updatedProjectPayload);
+      if (!res?.success) {
+        setSubmitStatus("error");
+        return;
+      }
       originalDataRef.current = {
         formData: { ...formData },
         techStack: [...techStack],
