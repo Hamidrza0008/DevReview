@@ -350,16 +350,56 @@ export default function Notifications() {
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-9 space-y-4">
-              <SkeletonBox className="h-24 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <SkeletonBox className="w-11 h-11 shrink-0" rounded="rounded-xl" />
+                    <div className="space-y-1.5">
+                      <SkeletonBox className="h-5 w-32" />
+                      <SkeletonBox className="h-3 w-56" />
+                    </div>
+                  </div>
+                  <SkeletonBox className="h-8 w-28" rounded="rounded-xl" />
+                </div>
+                <div className="flex gap-2 overflow-hidden">
+                  {[...Array(5)].map((_, i) => (
+                    <SkeletonBox key={i} className="h-8 w-20 shrink-0" rounded="rounded-lg" />
+                  ))}
+                </div>
+              </div>
               <div className="space-y-2.5">
                 {[...Array(6)].map((_, i) => (
-                  <SkeletonBox key={i} className="h-18 w-full rounded-xl" />
+                  <div key={i} className="bg-surface border border-line rounded-xl p-3.5 flex items-center gap-3">
+                    <SkeletonBox className="w-9 h-9 shrink-0" rounded="rounded-full" />
+                    <div className="space-y-1.5 flex-1">
+                      <SkeletonBox className="h-3.5 w-3/4" />
+                      <SkeletonBox className="h-3 w-1/3" />
+                    </div>
+                    <SkeletonBox className="w-5 h-5 shrink-0" rounded="rounded-full" />
+                  </div>
                 ))}
               </div>
             </div>
             <div className="lg:col-span-3 space-y-4">
-              <SkeletonBox className="h-56 w-full rounded-2xl" />
-              <SkeletonBox className="h-36 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="h-4 w-28" />
+                <div className="flex items-center gap-4 py-2">
+                  <SkeletonBox className="w-16 h-16 shrink-0" rounded="rounded-full" />
+                  <div className="space-y-1.5 flex-1">
+                    <SkeletonBox className="h-4 w-20" />
+                    <SkeletonBox className="h-3 w-24" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <SkeletonBox className="h-14" rounded="rounded-xl" />
+                  <SkeletonBox className="h-14" rounded="rounded-xl" />
+                </div>
+              </div>
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-2.5">
+                <SkeletonBox className="h-4 w-28" />
+                <SkeletonBox className="h-3 w-full" />
+                <SkeletonBox className="h-9 w-full" rounded="rounded-xl" />
+              </div>
             </div>
           </div>
         ) : error && notifications.length === 0 ? (

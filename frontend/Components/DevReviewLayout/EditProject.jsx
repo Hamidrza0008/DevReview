@@ -212,10 +212,29 @@ export default function EditProject() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-page p-4 sm:p-6 max-w-[1440px] mx-auto space-y-5">
-        <SkeletonBox className="h-20 w-full rounded-2xl" />
+        <div className="bg-surface border border-line rounded-2xl p-5 flex items-center justify-between">
+          <div className="space-y-2">
+            <SkeletonBox className="h-6 w-40" />
+            <SkeletonBox className="h-3.5 w-64 max-w-full" />
+          </div>
+          <SkeletonBox className="h-9 w-24" rounded="rounded-xl" />
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <SkeletonBox className="lg:col-span-8 h-[460px] rounded-2xl" />
-          <SkeletonBox className="lg:col-span-4 h-72 rounded-2xl" />
+          <div className="lg:col-span-8 bg-surface border border-line rounded-2xl p-5 space-y-4">
+            <SkeletonBox className="h-10 w-full" rounded="rounded-xl" />
+            <SkeletonBox className="h-28 w-full" rounded="rounded-xl" />
+            <SkeletonBox className="h-10 w-full" rounded="rounded-xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <SkeletonBox className="h-10 w-full" rounded="rounded-xl" />
+              <SkeletonBox className="h-10 w-full" rounded="rounded-xl" />
+            </div>
+          </div>
+          <div className="lg:col-span-4 bg-surface border border-line rounded-2xl p-5 space-y-3">
+            <SkeletonBox className="h-4 w-28" />
+            <SkeletonBox className="aspect-video w-full" rounded="rounded-xl" />
+            <SkeletonBox className="h-4 w-3/4" />
+            <SkeletonBox className="h-3 w-full" />
+          </div>
         </div>
       </div>
     );

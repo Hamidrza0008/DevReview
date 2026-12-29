@@ -338,11 +338,42 @@ export default function MyProfile() {
   if (loading || !user) {
     return (
       <div className="min-h-screen bg-page p-4 sm:p-6 max-w-[1440px] mx-auto space-y-5">
-        <SkeletonBox className="h-56 w-full rounded-2xl" />
-        <SkeletonBox className="h-12 w-full rounded-xl" />
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
+          <SkeletonBox className="h-32 w-full" rounded="rounded-none" />
+          <div className="p-5 sm:p-6 -mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <SkeletonBox className="w-20 h-20 ring-4 ring-surface shrink-0" rounded="rounded-2xl" />
+              <div className="space-y-2 pb-1">
+                <SkeletonBox className="h-5 w-40" />
+                <SkeletonBox className="h-3.5 w-28" />
+              </div>
+            </div>
+            <SkeletonBox className="h-9 w-28" rounded="rounded-xl" />
+          </div>
+        </div>
+        <div className="bg-surface border border-line rounded-xl p-2 flex gap-2">
+          {[...Array(4)].map((_, i) => (
+            <SkeletonBox key={i} className="h-8 w-24" rounded="rounded-lg" />
+          ))}
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <SkeletonBox className="lg:col-span-9 h-72 rounded-2xl" />
-          <SkeletonBox className="lg:col-span-3 h-72 rounded-2xl" />
+          <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="aspect-video w-full" rounded="rounded-xl" />
+                <SkeletonBox className="h-4 w-3/4" />
+                <SkeletonBox className="h-3 w-full" />
+              </div>
+            ))}
+          </div>
+          <div className="lg:col-span-3 bg-surface border border-line rounded-2xl p-4 space-y-3">
+            <SkeletonBox className="h-4 w-28" />
+            <div className="grid grid-cols-2 gap-2.5">
+              {[...Array(4)].map((_, i) => (
+                <SkeletonBox key={i} className="h-14" rounded="rounded-xl" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );

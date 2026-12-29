@@ -157,16 +157,53 @@ export default function ReviewsDashboard() {
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-9 space-y-4">
-              <SkeletonBox className="h-24 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <SkeletonBox className="h-5 w-36" />
+                    <SkeletonBox className="h-3 w-56" />
+                  </div>
+                  <div className="flex gap-2">
+                    {[...Array(4)].map((_, i) => (
+                      <SkeletonBox key={i} className="h-8 w-20" rounded="rounded-lg" />
+                    ))}
+                  </div>
+                </div>
+              </div>
               <div className="space-y-3">
                 {[...Array(4)].map((_, i) => (
-                  <SkeletonBox key={i} className="h-32 w-full rounded-2xl" />
+                  <div key={i} className="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row gap-4">
+                    <div className="md:w-52 shrink-0 flex items-start gap-3">
+                      <SkeletonBox className="w-10 h-10 shrink-0" rounded="rounded-full" />
+                      <div className="space-y-1.5 flex-1">
+                        <SkeletonBox className="h-3.5 w-24" />
+                        <SkeletonBox className="h-3 w-16" />
+                      </div>
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <SkeletonBox className="h-4 w-40" />
+                        <SkeletonBox className="h-4 w-20" />
+                      </div>
+                      <SkeletonBox className="h-3.5 w-full" />
+                      <SkeletonBox className="h-3.5 w-4/5" />
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
             <div className="lg:col-span-3 space-y-4">
-              <SkeletonBox className="h-44 w-full rounded-2xl" />
-              <SkeletonBox className="h-52 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 grid grid-cols-2 gap-2.5">
+                {[...Array(4)].map((_, i) => (
+                  <SkeletonBox key={i} className="h-16" rounded="rounded-xl" />
+                ))}
+              </div>
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="h-4 w-28" />
+                {[...Array(4)].map((_, i) => (
+                  <SkeletonBox key={i} className="h-9 w-full" rounded="rounded-xl" />
+                ))}
+              </div>
             </div>
           </div>
         ) : error ? (

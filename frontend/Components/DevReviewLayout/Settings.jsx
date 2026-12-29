@@ -125,10 +125,24 @@ export default function Settings() {
   if (loading || !user) {
     return (
       <div className="min-h-screen bg-page p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
-        <SkeletonBox className="h-20 w-full rounded-2xl" />
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          <SkeletonBox className="md:col-span-4 h-44 rounded-2xl" />
-          <SkeletonBox className="md:col-span-8 h-64 rounded-2xl" />
+        <div className="bg-surface border border-line rounded-2xl p-5 space-y-2">
+          <SkeletonBox className="h-6 w-32" />
+          <SkeletonBox className="h-3.5 w-72 max-w-full" />
+        </div>
+        <div className="bg-surface border border-line rounded-2xl grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+          <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-line p-4 space-y-2">
+            {[...Array(3)].map((_, i) => (
+              <SkeletonBox key={i} className="h-10 w-full" rounded="rounded-xl" />
+            ))}
+          </div>
+          <div className="md:col-span-8 p-6 space-y-4">
+            <SkeletonBox className="h-5 w-36" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <SkeletonBox className="h-11 w-full" rounded="rounded-xl" />
+              <SkeletonBox className="h-11 w-full" rounded="rounded-xl" />
+            </div>
+            <SkeletonBox className="h-10 w-28 ml-auto" rounded="rounded-xl" />
+          </div>
         </div>
       </div>
     );
