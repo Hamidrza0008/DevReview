@@ -97,7 +97,7 @@ const verifyOTP = async (req, res) => {
     try {
         const { email, otp } = req.body;
 
-        const otpRecord = await OTP.findOne({ email });
+        const otpRecord = await OTP.findOne({ email, type: "VERIFY_EMAIL" });
 
         if (!otpRecord) {
             return res.status(400).json({
@@ -123,7 +123,7 @@ const verifyOTP = async (req, res) => {
             { isVerified: true }
         )
 
-        await OTP.deleteOne({ email });
+        await OTP.deleteOne({ email, type: "VERIFY_EMAIL" });
 
         return res.status(200).json({
             message: "Email verified successfully",
