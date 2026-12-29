@@ -21,6 +21,14 @@ const signUp = async (req, res) => {
             password,
         } = req.body;
 
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ message: "Name is required" });
+        }
+
+        if (typeof username !== "string" || !username.trim()) {
+            return res.status(400).json({ message: "Username is required" });
+        }
+
         const emailError = validateEmail(email);
         if (emailError) {
             return res.status(400).json({ message: emailError });
@@ -31,13 +39,27 @@ const signUp = async (req, res) => {
             return res.status(400).json({ message: passwordError });
         }
 
+        const trimmedName = name.trim();
+        const trimmedUsername = username.trim();
+
         const existingUser = await Users.findOne({
             $or: [
-                { email }, { username }
+                { email }, { username: trimmedUsername }
             ]
         })
 
         if (existingUser) {
+            if (!existingUser.isVerified && existingUser.authProvider === "local" && existingUser.email === email) {
+                const otp = crypto.randomInt(100000, 999999).toString();
+                const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+                await OTP.deleteMany({ email, type: "VERIFY_EMAIL" });
+                await OTP.create({ email, otp, expiresAt, type: "VERIFY_EMAIL" });
+                await sendEmail(email, otp);
+                return res.status(200).json({
+                    message: "OTP resent successfully",
+                    success: true,
+                });
+            }
             return res.status(400).json({
                 message: "User already exists"
             })
@@ -46,8 +68,8 @@ const signUp = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await Users.create({
-            name,
-            username,
+            name: trimmedName,
+            username: trimmedUsername,
             email,
             password: hashedPassword
         });
@@ -96,6 +118,11 @@ const verifyOTP = async (req, res) => {
 
     try {
         const { email, otp } = req.body;
+
+        const emailError = validateEmail(email);
+        if (emailError) {
+            return res.status(400).json({ message: emailError });
+        }
 
         const otpRecord = await OTP.findOne({ email, type: "VERIFY_EMAIL" });
 
@@ -147,6 +174,10 @@ const login = async (req, res) => {
         const emailError = validateEmail(email);
         if (emailError) {
             return res.status(400).json({ message: emailError });
+        }
+
+        if (typeof password !== "string" || !password.length) {
+            return res.status(400).json({ message: "Password is required" });
         }
 
         const user = await Users.findOne({ email }).select("+password");
@@ -589,4 +620,34 @@ const changePassword = async (req, res) => {
 };
 
 
-module.exports = { signUp, login, googleAuth, verifyOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword }
+const resendOTP = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const emailError = validateEmail(email);
+        if (emailError) {
+            return res.status(400).json({ success: false, message: emailError });
+        }
+
+        const user = await Users.findOne({ email });
+        if (user && !user.isVerified && user.authProvider === "local") {
+            const otp = crypto.randomInt(100000, 999999).toString();
+            const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+            await OTP.deleteMany({ email, type: "VERIFY_EMAIL" });
+            await OTP.create({ email, otp, expiresAt, type: "VERIFY_EMAIL" });
+            await sendEmail(email, otp);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "If an unverified account exists for this email, a new OTP has been sent.",
+        });
+    } catch (error) {
+        console.error("Resend OTP error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to resend OTP. Please try again later.",
+        });
+    }
+};
+
+module.exports = { signUp, login, googleAuth, verifyOTP, resendOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword }
