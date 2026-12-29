@@ -35,6 +35,7 @@ export default function Chat({ receiverId, conversationId }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [sendError, setSendError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [receiver, setReceiver] = useState(null);
   const [hasMore, setHasMore] = useState(true);
@@ -76,10 +77,12 @@ export default function Chat({ receiverId, conversationId }) {
 
   useEffect(() => {
     if (!conversationId && !receiverId) return;
+    let cancelled = false;
 
     const init = async () => {
       setLoading(true);
       setError(null);
+      setSendError(null);
       setHasMore(true);
       setMessages([]);
       isLoadingMoreRef.current = false;
@@ -87,6 +90,7 @@ export default function Chat({ receiverId, conversationId }) {
       try {
         if (conversationId) {
           const convRes = await getConversationsApi();
+          if (cancelled) return;
           if (convRes?.success && convRes.data) {
             const conv = convRes.data.find((c) => c._id === conversationId);
             if (conv) {
@@ -98,26 +102,35 @@ export default function Chat({ receiverId, conversationId }) {
           }
 
           const msgRes = await getMessagesApi(conversationId, { limit: PAGE_SIZE });
+          if (cancelled) return;
           if (msgRes?.success && msgRes.data) {
             setMessages(msgRes.data.messages);
             setHasMore(msgRes.data.hasMore);
+          } else {
+            setError(msgRes?.message || "Failed to load chat.");
           }
 
           await markConversationAsReadApi(conversationId);
         } else if (receiverId) {
           const userRes = await getUserByIdApi(receiverId);
+          if (cancelled) return;
           if (userRes?.success && userRes.data) {
             setReceiver(userRes.data);
+          } else {
+            setError(userRes?.message || "Failed to load user.");
           }
         }
       } catch {
-        setError("Failed to load chat.");
+        if (!cancelled) setError("Failed to load chat.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     init();
+    return () => {
+      cancelled = true;
+    };
   }, [conversationId, receiverId, authUser?._id, retryCount]);
 
   useEffect(() => {
@@ -228,6 +241,7 @@ export default function Chat({ receiverId, conversationId }) {
     if (!trimmed || sending) return;
 
     setSending(true);
+    setSendError(null);
     try {
       const targetReceiverId = receiverId || receiver?._id;
       const res = await sendMessageApi(targetReceiverId, trimmed);
@@ -258,10 +272,10 @@ export default function Chat({ receiverId, conversationId }) {
           router.replace(`/messages/${res.data.conversationId}`);
         }
       } else {
-        setError(res?.message || "Failed to send message.");
+        setSendError(res?.message || "Failed to send message.");
       }
     } catch {
-      setError("Failed to send message.");
+      setSendError("Failed to send message.");
     } finally {
       setSending(false);
     }
@@ -500,12 +514,20 @@ export default function Chat({ receiverId, conversationId }) {
         )}
 
         {/* Composer */}
+        {sendError && (
+          <p role="alert" className="px-4 py-1.5 text-xs text-danger bg-danger/10 border-t border-danger/20">
+            {sendError}
+          </p>
+        )}
         <div className="flex items-end gap-2 p-3 border-t border-line bg-surface safe-area-bottom">
           <textarea
             ref={textareaRef}
             placeholder="Type a message"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (sendError) setSendError(null);
+            }}
             onKeyDown={handleKeyDown}
             rows={1}
             aria-label="Type a message"
