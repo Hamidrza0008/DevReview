@@ -256,6 +256,10 @@ const googleAuth = async (req, res) => {
 
             await ensureLeaderboard(user._id);
         } else if (!user.googleId) {
+            if (!user.isVerified) {
+                user.password = undefined;
+                user.authProvider = "google";
+            }
             user.googleId = googleId;
             if (!user.profileImage && picture) user.profileImage = picture;
             user.isVerified = true;
