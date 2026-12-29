@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { changePassword, updateProfile } from "@/services/authApis";
 import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
+import { getSafeExternalUrl } from "@/utils/safeUrl";
 
 const tabs = [
   { id: "profile", label: "Profile Settings", icon: Sliders },
@@ -63,10 +64,14 @@ export default function Settings() {
   };
 
   const saveProfile = async () => {
+    const trimmedPortfolio = profile.portfolioUrl.trim();
+    if (trimmedPortfolio && !getSafeExternalUrl(trimmedPortfolio)) {
+      return showMessage("error", "Please enter a valid http(s) Portfolio URL.");
+    }
     setSaving(true);
     const res = await updateProfile({
       username: profile.username.trim(),
-      portfolioUrl: profile.portfolioUrl.trim(),
+      portfolioUrl: trimmedPortfolio,
     });
     if (res?.success) {
       await fetchUser();
@@ -93,8 +98,8 @@ export default function Settings() {
   };
 
   const savePassword = async () => {
-    if (passwords.newPassword.length < 6) {
-      return showMessage("error", "New password must be at least 6 characters.");
+    if (passwords.newPassword.length < 8) {
+      return showMessage("error", "New password must be at least 8 characters.");
     }
     if (passwords.newPassword !== passwords.confirmPassword) {
       return showMessage("error", "New passwords do not match.");
