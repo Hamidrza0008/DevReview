@@ -273,11 +273,12 @@ export default function CreateProjects() {
           >
             {/* Title */}
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-title" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Project Title</span>
               </label>
               <input
+                id="create-project-title"
                 type="text"
                 name="title"
                 value={formData.title}
@@ -294,11 +295,12 @@ export default function CreateProjects() {
 
             {/* Description */}
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-description" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Description</span>
               </label>
               <textarea
+                id="create-project-description"
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
@@ -315,12 +317,13 @@ export default function CreateProjects() {
 
             {/* Tech Stack */}
             <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="create-project-tech" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Code2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Tech Stack</span>
               </label>
               <div className="flex gap-2">
                 <input
+                  id="create-project-tech"
                   type="text"
                   value={techInput}
                   onChange={(e) => setTechInput(e.target.value)}
@@ -367,11 +370,12 @@ export default function CreateProjects() {
             {/* Links */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="create-project-github" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <GitBranch className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>GitHub Repository URL</span>
                 </label>
                 <input
+                  id="create-project-github"
                   type="url"
                   name="GitBranchUrl"
                   value={formData.GitBranchUrl}
@@ -382,11 +386,12 @@ export default function CreateProjects() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="create-project-live" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <Globe className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>Live Demo URL</span>
                 </label>
                 <input
+                  id="create-project-live"
                   type="url"
                   name="liveUrl"
                   value={formData.liveUrl}

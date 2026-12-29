@@ -513,8 +513,9 @@ export default function MyProfile() {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Full Name</label>
+                  <label htmlFor="profile-name" className="text-xs font-medium text-muted">Full Name</label>
                   <input
+                    id="profile-name"
                     type="text"
                     name="name"
                     value={formData.name}
@@ -524,8 +525,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Username</label>
+                  <label htmlFor="profile-username" className="text-xs font-medium text-muted">Username</label>
                   <input
+                    id="profile-username"
                     type="text"
                     name="username"
                     value={formData.username}
@@ -535,8 +537,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Role</label>
+                  <label htmlFor="profile-role" className="text-xs font-medium text-muted">Role</label>
                   <input
+                    id="profile-role"
                     type="text"
                     name="role"
                     value={formData.role}
@@ -546,10 +549,11 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">
+                  <label htmlFor="profile-skills" className="text-xs font-medium text-muted">
                     Skills (comma separated)
                   </label>
                   <input
+                    id="profile-skills"
                     type="text"
                     name="skillsString"
                     value={formData.skillsString}
@@ -559,8 +563,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">GitHub URL</label>
+                  <label htmlFor="profile-github" className="text-xs font-medium text-muted">GitHub URL</label>
                   <input
+                    id="profile-github"
                     type="url"
                     name="githubUrl"
                     value={formData.githubUrl}
@@ -570,8 +575,9 @@ export default function MyProfile() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">Portfolio URL</label>
+                  <label htmlFor="profile-portfolio" className="text-xs font-medium text-muted">Portfolio URL</label>
                   <input
+                    id="profile-portfolio"
                     type="url"
                     name="portfolioUrl"
                     value={formData.portfolioUrl}
@@ -583,8 +589,9 @@ export default function MyProfile() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted">Bio</label>
+                <label htmlFor="profile-bio" className="text-xs font-medium text-muted">Bio</label>
                 <textarea
+                  id="profile-bio"
                   name="bio"
                   value={formData.bio}
                   onChange={handleInputChange}
