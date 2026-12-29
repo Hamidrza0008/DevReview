@@ -72,8 +72,10 @@ export default function EditProject() {
             formData: initialData,
             techStack: initialTech,
           };
-        } else {
+        } else if (res?.status === 403) {
           setIsAuthorized(false);
+        } else {
+          setHasError(true);
         }
       } catch {
         setHasError(true);
