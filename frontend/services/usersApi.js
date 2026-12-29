@@ -1,8 +1,9 @@
-export const getUserProfile = async (username) => {
+export const getUserProfile = async (username, { signal } = {}) => {
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/${username}`, {
             method: "GET",
             credentials: "include",
+            signal,
         });
 
         const data = await response.json().catch(() => ({}));

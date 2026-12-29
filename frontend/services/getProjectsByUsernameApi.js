@@ -9,6 +9,7 @@ export const getProjectByUsername = async (username, params = {}) => {
         const res = await fetch(url, {
             method: "GET",
             credentials: "include",
+            signal: params.signal,
         });
 
         const data = await res.json().catch(() => ({}));

@@ -73,8 +73,8 @@ export default function UserProfile() {
 
       try {
         const [userRes, projectsRes] = await Promise.all([
-          getUserProfile(username),
-          getProjectByUsername(username),
+          getUserProfile(username, { signal: abortController.signal }),
+          getProjectByUsername(username, { signal: abortController.signal }),
         ]);
 
         if (!abortController.signal.aborted) {
