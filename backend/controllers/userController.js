@@ -9,7 +9,9 @@ const getUserProfile = async (req, res) => {
     try {
         const { username } = req.params
 
-        const user = await Users.findOne({ username }).select("-password");
+        const user = await Users.findOne({ username }).select(
+            "name username bio profileImage skills githubUrl portfolioUrl role followers following createdAt"
+        );
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -37,24 +39,22 @@ const getUserProfile = async (req, res) => {
             ...authoredReviews.map((review) => ({ type: "review", createdAt: review.createdAt, rating: review.rating, project: review.project })),
         ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 15);
 
-        if (!user) {
-            return res.status(400).json({
-                message: "User not found"
-            })
-        }
-
         const isFollowing = req.user
             ? user.followers.some((id) => id.toString() === req.user.id)
             : false;
 
+        const followersCount = user.followers.length;
+        const followingCount = user.following.length;
+        const { followers, following, ...publicUser } = user.toObject();
+
         return res.status(200).json({
             success: true,
-            user,
+            user: publicUser,
             totalProjects: projects.length,
             totalLikes,
             totalReviews,
-            followersCount: user.followers.length,
-            followingCount: user.following.length,
+            followersCount,
+            followingCount,
             isFollowing,
             activity,
         })
