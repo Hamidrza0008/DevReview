@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { googleAuth } from "@/services/authApis";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
 
 export default function GoogleButton({ onError }) {
   const containerRef = useRef(null);
@@ -113,7 +114,7 @@ export default function GoogleButton({ onError }) {
       />
       {!scriptFailed && (
         <div ref={containerRef} className="w-full relative">
-          {!buttonReady && <div className="w-full h-11 rounded-full bg-line animate-pulse" />}
+          {!buttonReady && <SkeletonBox className="w-full h-11" rounded="rounded-full" />}
           <div
             ref={buttonRef}
             className={`w-full flex justify-center transition-opacity ${buttonReady ? "" : "hidden"} ${
