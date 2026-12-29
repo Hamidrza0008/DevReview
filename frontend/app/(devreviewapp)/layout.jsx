@@ -26,7 +26,7 @@ function DashboardLayoutInner({ children }) {
     <div className="min-h-screen bg-page">
       <Sidebar />
       <div
-        className={`min-h-screen flex flex-col pt-14 md:pt-0 transition-all duration-300 ${
+        className={`min-h-screen flex flex-col pt-14 pb-20 md:pt-0 md:pb-0 transition-all duration-300 ${
           collapsed ? "md:pl-16" : "md:pl-64"
         }`}
       >

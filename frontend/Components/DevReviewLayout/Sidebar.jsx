@@ -1,87 +1,22 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  LayoutGrid,
-  FolderGit2,
-  MessageSquare,
-  Compass,
-  Bookmark,
-  Users,
-  User,
-  Terminal,
   LogOut,
-  Menu,
-  X,
   Home,
-  Bell,
   PanelLeftClose,
   PanelLeftOpen,
-  Trophy,
-  Star,
   ArrowRight,
   Settings,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
 import { DevReviewMark, DevReviewWordmark } from "@/Components/shared/DevReviewLogo";
 import { ThemeToggle } from "@/Components/LandingPage/atoms";
-import { getUnreadCountApi } from "@/services/conversationsApis";
-import { getUnreadNotificationCountApi } from "@/services/getNotificationsApi";
-import { getUnreadReviewCountApi } from "@/services/reviewApis";
-
-const menuItems = [
-  { name: "Dashboard", icon: LayoutGrid, path: "/dashboard" },
-  { name: "Explore Projects", icon: Compass, path: "/projects/explore" },
-  { name: "Users", icon: User, path: "/users/explore" },
-  { name: "My Projects", icon: FolderGit2, path: "/projects/my" },
-  { name: "Leaderboard", icon: Trophy, path: "/leaderboard" },
-  { name: "Messages", icon: MessageSquare, path: "/messages" },
-  { name: "Reviews Received", icon: Star, path: "/review" },
-  { name: "Notifications", icon: Bell, path: "/notifications" },
-  { name: "Saved Projects", icon: Bookmark, path: "/projects/saved" },
-  { name: "Community", icon: Users, path: "/community" },
-  { name: "Profile", icon: User, path: "/profile/my" },
-];
-
-function isMenuActive(item, pathname) {
-  switch (item.name) {
-    case "Dashboard":
-      return pathname === "/dashboard";
-    case "Explore Projects":
-      return (
-        pathname === "/projects" ||
-        pathname === "/projects/explore" ||
-        pathname === "/projects/create" ||
-        (pathname.startsWith("/projects/") &&
-          !pathname.startsWith("/projects/my") &&
-          !pathname.startsWith("/projects/saved"))
-      );
-    case "My Projects":
-      return pathname.startsWith("/projects/my");
-    case "Users":
-      return pathname.startsWith("/users");
-    case "Profile":
-      return pathname.startsWith("/profile");
-    case "Saved Projects":
-      return pathname.startsWith("/projects/saved");
-    case "Reviews Received":
-      return pathname.startsWith("/review");
-    case "Messages":
-      return pathname.startsWith("/messages");
-    case "Community":
-      return pathname.startsWith("/community");
-    case "Notifications":
-      return pathname.startsWith("/notifications");
-    case "Leaderboard":
-      return pathname.startsWith("/leaderboard");
-    default:
-      return pathname === item.path;
-  }
-}
+import { menuItems, isMenuActive, useUnreadCounts } from "./navigation/navConfig";
+import MobileBottomBar from "./navigation/MobileBottomBar";
 
 function BrandLogo({ collapsed, onClick }) {
   return (
@@ -103,40 +38,8 @@ function NavList({ onNavigate, forceExpanded = false }) {
   const pathname = usePathname();
   const { collapsed: sidebarCollapsed } = useSidebar();
   const collapsed = forceExpanded ? false : sidebarCollapsed;
-
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
-  const [reviewUnreadCount, setReviewUnreadCount] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    const fetchAllUnread = async () => {
-      try {
-        const [chatRes, notifRes, reviewRes] = await Promise.allSettled([
-          getUnreadCountApi(),
-          getUnreadNotificationCountApi(),
-          getUnreadReviewCountApi(),
-        ]);
-        if (!cancelled) {
-          if (chatRes.status === "fulfilled" && chatRes.value?.success && chatRes.value?.data) {
-            setUnreadCount(chatRes.value.data.totalUnread);
-          }
-          if (notifRes.status === "fulfilled" && notifRes.value?.success && notifRes.value?.data) {
-            setNotificationUnreadCount(notifRes.value.data.unreadCount);
-          }
-          if (reviewRes.status === "fulfilled" && reviewRes.value?.success && reviewRes.value?.data) {
-            setReviewUnreadCount(reviewRes.value.data.unreadCount);
-          }
-        }
-      } catch {
-        // silent
-      }
-    };
-    fetchAllUnread();
-    return () => {
-      cancelled = true;
-    };
-  }, [pathname]);
+  const { unreadCount, notificationUnreadCount, reviewUnreadCount } =
+    useUnreadCounts(pathname);
 
   return (
     <nav
@@ -395,22 +298,7 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
 
 export default function Sidebar() {
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { collapsed, toggle } = useSidebar();
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") setMobileOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [mobileOpen]);
 
   return (
     <>
@@ -428,83 +316,12 @@ export default function Sidebar() {
           >
             <Home className="w-4 h-4" strokeWidth={1.75} />
           </button>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-sidebar"
-            className="w-9 h-9 flex items-center justify-center rounded-lg border border-line dark:border-white/10 bg-surface-2 dark:bg-white/[0.05] text-ink dark:text-white transition-colors cursor-pointer"
-          >
-            <Menu className="w-4 h-4" strokeWidth={1.75} />
-          </button>
+          <ThemeToggle className="!w-9 !h-9 !rounded-lg !border-line dark:!border-white/10 !bg-surface-2 dark:!bg-white/[0.05] !text-muted dark:!text-[#9AB0B8] hover:!shadow-none hover:!scale-100 hover:!translate-y-0" />
         </div>
       </div>
 
-      {/* ---- MOBILE DRAWER ---- */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="md:hidden fixed inset-0 bg-black/50 z-50"
-            />
-            <motion.aside
-              id="mobile-sidebar"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="md:hidden fixed top-0 bottom-0 left-0 w-72 max-w-[82vw] bg-surface dark:bg-[#071820] border-r border-line dark:border-[#183A47] z-50 flex flex-col justify-between shadow-xl"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile navigation menu"
-            >
-              <div className="h-12 flex items-center justify-between px-4 border-b border-line dark:border-white/[0.08] shrink-0">
-                <BrandLogo
-                  collapsed={false}
-                  onClick={() => {
-                    router.push("/dashboard");
-                    setMobileOpen(false);
-                  }}
-                />
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      router.push("/");
-                      setMobileOpen(false);
-                    }}
-                    aria-label="Back to home"
-                    title="Back to Home"
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    <Home className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMobileOpen(false)}
-                    aria-label="Close menu"
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-muted dark:text-[#9AB0B8] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-y-auto no-scrollbar">
-                <NavList forceExpanded onNavigate={() => setMobileOpen(false)} />
-              </div>
-
-              <PromoCard onNavigate={() => setMobileOpen(false)} />
-              <ProfileFooter forceExpanded onNavigate={() => setMobileOpen(false)} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {/* ---- MOBILE BOTTOM BAR + MORE SHEET ---- */}
+      <MobileBottomBar />
 
       {/* ---- DESKTOP SIDEBAR ---- */}
       <aside
