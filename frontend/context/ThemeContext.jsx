@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
@@ -23,14 +23,17 @@ const safeSetTheme = (value) => {
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState("light");
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
     const stored = safeGetTheme();
     const initial = stored || (document.documentElement.classList.contains("dark") ? "dark" : "light");
+    hydratedRef.current = true;
     setTheme(initial);
   }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     document.documentElement.classList.toggle("dark", theme === "dark");
     safeSetTheme(theme);
   }, [theme]);
