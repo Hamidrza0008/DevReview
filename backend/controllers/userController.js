@@ -3,7 +3,7 @@ const Projects = require("../models/Projects");
 const Review = require("../models/Review");
 const Notification = require("../models/Notification");
 const mongoose = require("mongoose");
-const { addRankingPoints } = require("../services/rankingService");
+const { addRankingPoints, removeRankingPoints } = require("../services/rankingService");
 
 const getUserProfile = async (req, res) => {
     try {
@@ -100,6 +100,7 @@ const toggleFollow = async (req, res) => {
             currentUser.following = currentUser.following.filter(
                 (id) => id.toString() !== targetUser._id.toString()
             );
+            await removeRankingPoints(targetUser._id, "RECEIVE_FOLLOWER");
         } else {
             targetUser.followers.push(currentUserId);
             currentUser.following.push(targetUser._id);

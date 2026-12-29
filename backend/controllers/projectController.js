@@ -3,7 +3,7 @@ const Projects = require("../models/Projects");
 const Reviews = require("../models/Review");
 const Users = require("../models/Users")
 const mongoose = require("mongoose");
-const { addRankingPoints } = require("../services/rankingService");
+const { addRankingPoints, removeRankingPoints } = require("../services/rankingService");
 const { validateProjectPayload } = require("../utils/validate");
 
 
@@ -433,6 +433,7 @@ const deleteProject = async (req, res) => {
         }
 
         await project.deleteOne();
+        await removeRankingPoints(project.owner, "CREATE_PROJECT");
 
         await Reviews.deleteMany({ project: id });
 
@@ -477,6 +478,7 @@ const toggleLikes = async (req, res) => {
         );
         if (alreadyLiked) {
             project.likes = project.likes.filter((id) => id.toString() !== userId);
+            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
         }
         else {
             project.likes.push(userId);
