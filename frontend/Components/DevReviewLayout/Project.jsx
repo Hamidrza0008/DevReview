@@ -260,12 +260,14 @@ export default function SingleProject() {
   const hasLive = Boolean(project?.liveUrl && project.liveUrl.trim());
   const hasRepo = Boolean(project?.githubUrl && project.githubUrl.trim());
   const avgRating =
-    reviews.length > 0
-      ? (
-          reviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
-          reviews.length
-        ).toFixed(1)
-      : "0.0";
+    project?.averageRating !== undefined && project?.averageRating !== null
+      ? Number(project.averageRating).toFixed(1)
+      : reviews.length > 0
+        ? (
+            reviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
+            reviews.length
+          ).toFixed(1)
+        : "0.0";
 
   const formattedDate = project?.createdAt
     ? new Date(project.createdAt).toLocaleDateString("en-US", {
