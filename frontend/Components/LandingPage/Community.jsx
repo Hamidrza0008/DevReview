@@ -6,6 +6,7 @@ import { ArrowRight, Code2, MessageSquare, Sparkles, Users, FolderOpen, Star, He
 import { useRouter } from 'next/navigation';
 import { getStats } from '@/services/statsApi';
 import SkeletonBox from '@/Components/Skeleton/SkeletonBox';
+import { ErrorAlert } from '@/Components/shared';
 
 const highlights = [
   {
@@ -45,25 +46,36 @@ export default function Community() {
   const router = useRouter();
   const [stats, setStats] = useState({ developers: 0, projects: 0, reviews: 0, likes: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     async function fetchStats() {
-      const data = await getStats();
-      if (cancelled) return;
-      if (data.success) {
-        setStats({
-          developers: data.developers || 0,
-          projects: data.projects || 0,
-          reviews: data.reviews || 0,
-          likes: data.likes || 0,
-        });
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getStats();
+        if (cancelled) return;
+        if (data?.success) {
+          setStats({
+            developers: data.developers || 0,
+            projects: data.projects || 0,
+            reviews: data.reviews || 0,
+            likes: data.likes || 0,
+          });
+        } else {
+          setError(data?.message || 'Failed to load community stats.');
+        }
+      } catch {
+        if (!cancelled) setError('Failed to load community stats.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     }
     fetchStats();
     return () => { cancelled = true; };
-  }, []);
+  }, [retryCount]);
 
   return (
     <section id="community" className="relative w-full overflow-hidden border-b border-line bg-page px-6 py-20 md:px-12 md:py-24">
@@ -133,12 +145,19 @@ export default function Community() {
             </div>
 
             <div className="p-5 sm:p-7">
-              <div className="grid grid-cols-2 gap-3">
-                <StatItem icon={Users} label="Developers" value={stats.developers} loading={loading} />
-                <StatItem icon={FolderOpen} label="Projects" value={stats.projects} loading={loading} />
-                <StatItem icon={MessageSquare} label="Reviews" value={stats.reviews} loading={loading} />
-                <StatItem icon={Heart} label="Likes" value={stats.likes} loading={loading} />
-              </div>
+              {!loading && error ? (
+                <ErrorAlert
+                  message={error}
+                  onRetry={() => setRetryCount((c) => c + 1)}
+                />
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <StatItem icon={Users} label="Developers" value={stats.developers} loading={loading} />
+                  <StatItem icon={FolderOpen} label="Projects" value={stats.projects} loading={loading} />
+                  <StatItem icon={MessageSquare} label="Reviews" value={stats.reviews} loading={loading} />
+                  <StatItem icon={Heart} label="Likes" value={stats.likes} loading={loading} />
+                </div>
+              )}
             </div>
           </div>
         </motion.div>
