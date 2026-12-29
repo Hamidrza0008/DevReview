@@ -128,10 +128,11 @@ export default function Navbar() {
 
           {loggedIn ? (
             <button
+              type="button"
               onClick={() => router.push("/dashboard")}
               className="flex items-center justify-center gap-2 py-2 px-5 rounded-xl text-sm font-semibold text-accent-ink bg-accent hover:brightness-110 shadow-sm hover:shadow-md transition-all duration-200 group relative overflow-hidden"
             >
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
+              <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
               <svg className="w-4 h-4 text-accent-ink/70 group-hover:text-accent-ink transition-colors relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
               </svg>
@@ -162,7 +163,10 @@ export default function Navbar() {
         <div className="lg:hidden flex items-center gap-2">
           <ThemeToggle />
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
             className="flex flex-col justify-center items-center w-9 h-9 rounded-xl hover:bg-surface transition-colors gap-[5px] z-50 relative"
           >
             <span className={`bg-ink h-[2px] w-5 rounded transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />

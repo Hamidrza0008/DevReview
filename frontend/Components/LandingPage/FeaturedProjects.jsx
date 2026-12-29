@@ -175,9 +175,9 @@ export default function FeaturedProjects() {
               onClick={() => router.push(user ? '/projects/create' : '/auth/login')}
               className="border-2 border-dashed border-line rounded-2xl flex flex-col items-center justify-center gap-3 py-16 text-muted hover:text-accent hover:border-accent/40 transition-all duration-300"
             >
-              <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center">
+              <span className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center">
                 <Plus className="w-5 h-5" />
-              </div>
+              </span>
               <span className="text-sm font-semibold">Your project could go here</span>
             </motion.button>
           </div>
