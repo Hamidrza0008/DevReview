@@ -83,7 +83,7 @@ export default function SignUp() {
     try {
       const res = await signUp({ name, username, email, password });
       if (res.success) {
-        router.push(`verify-otp?email=${encodeURIComponent(email)}`);
+        router.push(`/auth/verify-otp?email=${encodeURIComponent(email)}`);
       } else {
         setError(res.message || "Failed to create account. Please try again.");
       }
