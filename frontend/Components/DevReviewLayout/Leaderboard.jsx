@@ -193,13 +193,65 @@ export default function Leaderboard() {
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-9 space-y-4">
-              <SkeletonBox className="h-44 w-full rounded-2xl" />
-              <SkeletonBox className="h-14 w-full rounded-2xl" />
-              <SkeletonBox className="h-96 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 min-h-[168px] flex flex-col justify-center space-y-3">
+                <SkeletonBox className="h-5 w-28" rounded="rounded-lg" />
+                <SkeletonBox className="h-7 w-48" />
+                <SkeletonBox className="h-4 w-80 max-w-full" />
+              </div>
+              <div className="bg-surface border border-line rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div className="flex gap-2">
+                  {[...Array(4)].map((_, i) => (
+                    <SkeletonBox key={i} className="h-8 w-20" rounded="rounded-lg" />
+                  ))}
+                </div>
+                <SkeletonBox className="h-4 w-20" />
+              </div>
+              <div className="bg-surface border border-line rounded-2xl overflow-hidden divide-y divide-line">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="grid grid-cols-12 items-center px-4 py-3 gap-3">
+                    <div className="col-span-2 sm:col-span-1 flex justify-center">
+                      <SkeletonBox className="w-7 h-7" rounded="rounded-full" />
+                    </div>
+                    <div className="col-span-6 sm:col-span-5 flex items-center gap-3">
+                      <SkeletonBox className="w-9 h-9 shrink-0" rounded="rounded-full" />
+                      <div className="space-y-1.5 flex-1">
+                        <SkeletonBox className="h-3.5 w-28" />
+                        <SkeletonBox className="h-2.5 w-20" />
+                      </div>
+                    </div>
+                    <div className="hidden sm:flex sm:col-span-2 justify-center">
+                      <SkeletonBox className="h-4 w-14" />
+                    </div>
+                    <div className="hidden md:flex md:col-span-2 justify-center">
+                      <SkeletonBox className="h-3.5 w-16" />
+                    </div>
+                    <div className="col-span-4 sm:col-span-2 flex justify-end">
+                      <SkeletonBox className="h-7 w-16" rounded="rounded-lg" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="lg:col-span-3 space-y-4">
-              <SkeletonBox className="h-48 w-full rounded-2xl" />
-              <SkeletonBox className="h-52 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="h-4 w-28" />
+                <div className="flex items-center gap-3">
+                  <SkeletonBox className="w-11 h-11" rounded="rounded-xl" />
+                  <div className="space-y-1.5 flex-1">
+                    <SkeletonBox className="h-5 w-20" />
+                    <SkeletonBox className="h-3 w-24" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <SkeletonBox className="h-14" rounded="rounded-xl" />
+                  <SkeletonBox className="h-14" rounded="rounded-xl" />
+                </div>
+              </div>
+              <div className="bg-surface border border-line rounded-2xl p-4 grid grid-cols-2 gap-2.5">
+                {[...Array(4)].map((_, i) => (
+                  <SkeletonBox key={i} className="h-16" rounded="rounded-xl" />
+                ))}
+              </div>
             </div>
           </div>
         ) : error ? (
