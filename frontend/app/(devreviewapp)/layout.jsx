@@ -17,7 +17,7 @@ function DashboardLayoutInner({ children }) {
     if (!loading && !user) {
       router.push("/auth/login");
     }
-  }, [user, loading]);
+  }, [user, loading, router]);
 
   if (loading) return <AppShellSkeleton />;
   if (!user) return null;

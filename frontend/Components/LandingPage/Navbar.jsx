@@ -6,6 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const NAV_LINKS = [
+  { name: 'Explore Projects', href: '#explore' },
+  { name: 'How it Works', href: '#how-it-works' },
+  { name: 'Reviews', href: '#reviews' },
+  { name: 'Community', href: '#community' },
+  { name: 'About', href: '#about' },
+];
+
 export default function Navbar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -24,13 +32,7 @@ export default function Navbar() {
   }, []);
 
 
-  const navLinks = [
-    { name: 'Explore Projects', href: '#explore' },
-    { name: 'How it Works', href: '#how-it-works' },
-    { name: 'Reviews', href: '#reviews' },
-    { name: 'Community', href: '#community' },
-    { name: 'About', href: '#about' },
-  ];
+  const navLinks = NAV_LINKS;
 
 
   useEffect(() => {
