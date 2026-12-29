@@ -18,7 +18,8 @@ export default function Avatar({
   className = "",
   ...props
 }) {
-  const [imgError, setImgError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imgError = Boolean(src && failedSrc === src);
 
   const initials = name
     .split(" ")
@@ -37,7 +38,7 @@ export default function Avatar({
         width={64}
         height={64}
         className={`rounded-full object-cover ${sizeClasses} ${className}`}
-        onError={() => setImgError(true)}
+        onError={() => setFailedSrc(src)}
         {...props}
       />
     );
