@@ -355,9 +355,14 @@ const resetPassword = async (req, res) => {
             return res.status(400).json({ message: passwordError });
         }
 
+        if (typeof otp !== "string") {
+            return res.status(400).json({
+                message: "Invalid OTP"
+            });
+        }
+
         const otpRecord = await OTP.findOne({
             email,
-            otp,
             type: "RESET_PASSWORD"
         })
 
@@ -365,6 +370,15 @@ const resetPassword = async (req, res) => {
             return res.status(400).json({
                 message: "OTP Not Found Or Invalid OTP"
             })
+        }
+
+        if (
+            otp.length !== otpRecord.otp.length ||
+            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))
+        ) {
+            return res.status(400).json({
+                message: "OTP Not Found Or Invalid OTP"
+            });
         }
 
         if (otpRecord.expiresAt < new Date()) {
