@@ -153,7 +153,7 @@ const getFollowers = async (req, res) => {
             }
             const beforeIndex = followerIds.findIndex((id) => id.toString() === before);
             if (beforeIndex !== -1) {
-                followerIds = followerIds.slice(0, beforeIndex);
+                followerIds = followerIds.slice(beforeIndex + 1);
             }
         }
 
@@ -208,7 +208,7 @@ const getFollowing = async (req, res) => {
             }
             const beforeIndex = followingIds.findIndex((id) => id.toString() === before);
             if (beforeIndex !== -1) {
-                followingIds = followingIds.slice(0, beforeIndex);
+                followingIds = followingIds.slice(beforeIndex + 1);
             }
         }
 
