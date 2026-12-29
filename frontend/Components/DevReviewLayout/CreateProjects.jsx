@@ -102,6 +102,16 @@ export default function CreateProjects() {
   const handleThumbnailChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedTypes.has(file.type)) {
+      setErrors((prev) => ({ ...prev, thumbnail: "Only JPG, PNG, and WEBP images are allowed" }));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, thumbnail: "Thumbnail must be 5MB or smaller" }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, thumbnail: "" }));
     if (preview) URL.revokeObjectURL(preview);
     setThumbnail(file);
     setPreview(URL.createObjectURL(file));
@@ -109,7 +119,16 @@ export default function CreateProjects() {
 
   const addTechTag = () => {
     const trimmedValue = techInput.trim().replace(/,$/, "");
-    if (trimmedValue && !techStack.includes(trimmedValue)) {
+    if (!trimmedValue) return;
+    if (trimmedValue.length > 50) {
+      setErrors((prev) => ({ ...prev, techStack: "Each tech tag must be 50 characters or fewer" }));
+      return;
+    }
+    if (techStack.length >= 25) {
+      setErrors((prev) => ({ ...prev, techStack: "Maximum 25 tech tags allowed" }));
+      return;
+    }
+    if (!techStack.includes(trimmedValue)) {
       setTechStack([...techStack, trimmedValue]);
       setTechInput("");
       setErrors((prev) => ({ ...prev, techStack: "" }));
@@ -129,11 +148,16 @@ export default function CreateProjects() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.title.trim()) newErrors.title = "Project title is required";
-    if (!formData.description.trim())
-      newErrors.description = "Project description is required";
-    if (techStack.length === 0)
-      newErrors.techStack = "Add at least one technology";
+    const title = formData.title.trim();
+    const description = formData.description.trim();
+    if (!title) newErrors.title = "Project title is required";
+    else if (title.length > 100) newErrors.title = "Project title must be 100 characters or fewer";
+
+    if (!description) newErrors.description = "Project description is required";
+    else if (description.length > 5000) newErrors.description = "Project description must be 5000 characters or fewer";
+
+    if (techStack.length === 0) newErrors.techStack = "Add at least one technology";
+    else if (techStack.length > 25) newErrors.techStack = "Maximum 25 tech tags allowed";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
