@@ -141,7 +141,11 @@ export default function UserProfile() {
     );
 
     try {
-      await toggleLikes(projectId);
+      const res = await toggleLikes(projectId);
+      if (!res?.success) {
+        setProjects(previousProjects);
+        return;
+      }
       const freshProjects = await getProjectByUsername(username);
       if (freshProjects?.projects) setProjects(freshProjects.projects);
     } catch {
