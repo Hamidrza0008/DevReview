@@ -22,6 +22,7 @@ import {
   markConversationAsReadApi,
 } from "@/services/conversationsApis";
 import { formatSkill } from "@/utils/formatSkill";
+import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
 
 const PAGE_SIZE = 30;
 
@@ -337,15 +338,30 @@ export default function Chat({ receiverId, conversationId }) {
   if (loading) {
     return (
       <div className="flex flex-col h-full flex-1 min-w-0" role="status" aria-label="Loading chat">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-          <div className="w-9 h-9 rounded-full bg-surface-2 animate-pulse" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-line bg-surface">
+          <SkeletonBox className="w-9 h-9 shrink-0" rounded="rounded-full" />
           <div className="space-y-1.5">
-            <div className="h-3.5 w-28 bg-surface-2 rounded animate-pulse" />
-            <div className="h-3 w-20 bg-surface-2 rounded animate-pulse" />
+            <SkeletonBox className="h-3.5 w-28" />
+            <SkeletonBox className="h-3 w-20" />
           </div>
         </div>
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-xs text-muted">Loading chat...</p>
+        <div className="flex-1 p-4 space-y-3 overflow-hidden">
+          <div className="flex justify-start">
+            <SkeletonBox className="h-10 w-52" rounded="rounded-2xl" />
+          </div>
+          <div className="flex justify-end">
+            <SkeletonBox className="h-12 w-64" rounded="rounded-2xl" />
+          </div>
+          <div className="flex justify-start">
+            <SkeletonBox className="h-14 w-60" rounded="rounded-2xl" />
+          </div>
+          <div className="flex justify-end">
+            <SkeletonBox className="h-10 w-44" rounded="rounded-2xl" />
+          </div>
+        </div>
+        <div className="p-3 border-t border-line bg-surface flex items-center gap-2">
+          <SkeletonBox className="h-10 flex-1" rounded="rounded-xl" />
+          <SkeletonBox className="w-10 h-10 shrink-0" rounded="rounded-xl" />
         </div>
       </div>
     );
