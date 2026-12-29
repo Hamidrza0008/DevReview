@@ -92,7 +92,7 @@ export default function ExploreProjects() {
     fetchProjects();
     getStats()
       .then((res) => {
-        if (isMountedRef.current && res) setStats(res);
+        if (isMountedRef.current && res?.success) setStats(res);
       })
       .catch(() => {});
 
