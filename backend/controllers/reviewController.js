@@ -249,7 +249,7 @@ const editReview = async (req, res) => {
         if (!existingReview) {
             return res.status(404).json({
                 success: false,
-                message: "Reveiw Not Found"
+                message: "Review Not Found"
             })
         }
 
@@ -417,6 +417,13 @@ const markReviewAsRead = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Review not found",
+            });
+        }
+
+        if (!review.project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found",
             });
         }
 
