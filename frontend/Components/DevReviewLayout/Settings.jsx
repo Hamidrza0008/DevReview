@@ -298,7 +298,7 @@ export default function Settings() {
           </p>
         </header>
 
-        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
           {/* Mobile horizontal tabs */}
           <nav
             className="md:hidden flex border-b border-line bg-page/50 overflow-x-auto no-scrollbar"
@@ -333,66 +333,62 @@ export default function Settings() {
             })}
           </nav>
 
-          {/* Mobile content */}
-          <div className="md:hidden p-5 space-y-5">{renderContent()}</div>
-
-          {/* Desktop sidebar + content */}
-          <div className="hidden md:grid md:grid-cols-12">
-            <nav
-              className="md:col-span-4 border-r border-line p-4 space-y-1 bg-page/40"
-              role="tablist"
-              aria-label="Settings sections"
-              aria-orientation="vertical"
-            >
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-controls={`settings-panel-${tab.id}`}
-                    id={`settings-tab-desktop-${tab.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => {
-                      setActiveTab(tab.id);
+          {/* Desktop sidebar */}
+          <nav
+            className="hidden md:block md:col-span-4 border-r border-line p-4 space-y-1 bg-page/40"
+            role="tablist"
+            aria-label="Settings sections"
+            aria-orientation="vertical"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`settings-panel-${tab.id}`}
+                  id={`settings-tab-desktop-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setMessage(null);
+                  }}
+                  onKeyDown={(e) => {
+                    const currentIndex = tabs.findIndex((t) => t.id === tab.id);
+                    let newIndex = currentIndex;
+                    if (e.key === "ArrowDown")
+                      newIndex = (currentIndex + 1) % tabs.length;
+                    if (e.key === "ArrowUp")
+                      newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                    if (newIndex !== currentIndex) {
+                      e.preventDefault();
+                      document
+                        .getElementById(
+                          `settings-tab-desktop-${tabs[newIndex].id}`
+                        )
+                        ?.focus();
+                      setActiveTab(tabs[newIndex].id);
                       setMessage(null);
-                    }}
-                    onKeyDown={(e) => {
-                      const currentIndex = tabs.findIndex((t) => t.id === tab.id);
-                      let newIndex = currentIndex;
-                      if (e.key === "ArrowDown")
-                        newIndex = (currentIndex + 1) % tabs.length;
-                      if (e.key === "ArrowUp")
-                        newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-                      if (newIndex !== currentIndex) {
-                        e.preventDefault();
-                        document
-                          .getElementById(
-                            `settings-tab-desktop-${tabs[newIndex].id}`
-                          )
-                          ?.focus();
-                        setActiveTab(tabs[newIndex].id);
-                        setMessage(null);
-                      }
-                    }}
-                    className={`w-full text-left text-xs font-medium px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-accent text-accent-ink"
-                        : "text-muted hover:text-ink hover:bg-surface-2"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+                    }
+                  }}
+                  className={`w-full text-left text-xs font-medium px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-accent text-accent-ink"
+                      : "text-muted hover:text-ink hover:bg-surface-2"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-            <div className="p-6 md:col-span-8 space-y-5">{renderContent()}</div>
-          </div>
+          {/* Single responsive content panel */}
+          <div className="p-5 md:p-6 md:col-span-8 space-y-5">{renderContent()}</div>
         </div>
       </motion.div>
     </div>
