@@ -194,10 +194,19 @@ export default function Notifications() {
 
   const bottomSentinelRef = useRef(null);
   const isLoadingMoreRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const fetchNotifications = useCallback(async () => {
     try {
       const response = await getNotifications({ limit: PAGE_SIZE });
+      if (!isMountedRef.current) return;
       if (response?.success && Array.isArray(response.notifications)) {
         setNotifications(response.notifications);
         setHasMore(Boolean(response.hasMore));
@@ -206,7 +215,9 @@ export default function Notifications() {
         setError("Failed to load notifications.");
       }
     } catch {
-      setError("Failed to load notifications. Please try again.");
+      if (isMountedRef.current) {
+        setError("Failed to load notifications. Please try again.");
+      }
     }
   }, []);
 
@@ -214,7 +225,7 @@ export default function Notifications() {
     const load = async () => {
       setLoading(true);
       await fetchNotifications();
-      setLoading(false);
+      if (isMountedRef.current) setLoading(false);
     };
     load();
   }, [fetchNotifications]);
@@ -233,6 +244,7 @@ export default function Notifications() {
     const cursor = notifications[notifications.length - 1]?._id;
     try {
       const response = await getNotifications({ limit: PAGE_SIZE, before: cursor });
+      if (!isMountedRef.current) return;
       if (response?.success && Array.isArray(response.notifications)) {
         setNotifications((prev) => {
           const existingIds = new Set(prev.map((n) => n._id));
@@ -243,9 +255,9 @@ export default function Notifications() {
         setHasMore(Boolean(response.hasMore));
       }
     } catch {
-      setError("Failed to load more notifications.");
+      if (isMountedRef.current) setError("Failed to load more notifications.");
     } finally {
-      setLoadingMore(false);
+      if (isMountedRef.current) setLoadingMore(false);
       isLoadingMoreRef.current = false;
     }
   }, [notifications, hasMore]);
