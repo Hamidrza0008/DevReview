@@ -31,7 +31,7 @@ export default function MessagesLayoutWrapper({ children }) {
       </div>
       <div
         className={`h-full flex-1 min-w-0 bg-surface ${
-          hasConversation ? "flex" : "flex border-t md:border-t-0 border-line shrink-0 md:shrink"
+          hasConversation ? "flex" : "hidden md:flex"
         }`}
       >
         {children}
