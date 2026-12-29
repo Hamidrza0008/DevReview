@@ -165,21 +165,62 @@ export default function Community() {
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-9 space-y-4">
-              <SkeletonBox className="h-44 w-full rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 min-h-[176px] flex items-center justify-between gap-4">
+                <div className="flex items-start gap-4 max-w-lg w-full">
+                  <SkeletonBox className="w-12 h-12 shrink-0" rounded="rounded-2xl" />
+                  <div className="space-y-2 flex-1">
+                    <SkeletonBox className="h-6 w-48" />
+                    <SkeletonBox className="h-4 w-72 max-w-full" />
+                  </div>
+                </div>
+                <SkeletonBox className="h-9 w-28 shrink-0" rounded="rounded-xl" />
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[...Array(4)].map((_, i) => (
-                  <SkeletonBox key={i} className="h-20 rounded-xl" />
+                  <div key={i} className="bg-surface border border-line rounded-xl p-3.5 flex items-center gap-3">
+                    <SkeletonBox className="w-9 h-9 shrink-0" rounded="rounded-xl" />
+                    <div className="space-y-1.5 flex-1">
+                      <SkeletonBox className="h-4 w-12" />
+                      <SkeletonBox className="h-3 w-16" />
+                    </div>
+                  </div>
                 ))}
               </div>
               <div className="space-y-3">
                 {[...Array(4)].map((_, i) => (
-                  <SkeletonBox key={i} className="h-32 rounded-2xl" />
+                  <div key={i} className="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row gap-4">
+                    <SkeletonBox className="w-full sm:w-44 aspect-video shrink-0" rounded="rounded-xl" />
+                    <div className="flex-1 space-y-2.5">
+                      <SkeletonBox className="h-4 w-2/3" />
+                      <SkeletonBox className="h-3 w-full" />
+                      <SkeletonBox className="h-3 w-4/5" />
+                      <div className="flex gap-1.5 pt-1">
+                        <SkeletonBox className="h-5 w-14" rounded="rounded-md" />
+                        <SkeletonBox className="h-5 w-16" rounded="rounded-md" />
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
             <div className="lg:col-span-3 space-y-4">
-              <SkeletonBox className="h-52 rounded-2xl" />
-              <SkeletonBox className="h-48 rounded-2xl" />
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="h-4 w-32" />
+                <div className="flex flex-wrap gap-1.5">
+                  {[...Array(6)].map((_, i) => (
+                    <SkeletonBox key={i} className="h-6 w-16" rounded="rounded-lg" />
+                  ))}
+                </div>
+              </div>
+              <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <SkeletonBox className="h-4 w-28" />
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-2.5">
+                    <SkeletonBox className="w-8 h-8 shrink-0" rounded="rounded-full" />
+                    <SkeletonBox className="h-3.5 flex-1" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ) : error ? (
