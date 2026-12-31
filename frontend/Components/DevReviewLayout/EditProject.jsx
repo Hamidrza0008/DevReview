@@ -40,6 +40,7 @@ export default function EditProject() {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [submitError, setSubmitError] = useState("");
 
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -171,6 +172,30 @@ export default function EditProject() {
     if (techStack.length === 0) newErrors.techStack = "Please add at least one technology";
     else if (techStack.length > 25) newErrors.techStack = "Maximum 25 tech tags allowed";
 
+    const isValidHttpUrl = (val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    };
+
+    const githubUrl = formData.githubUrl.trim();
+    if (githubUrl && !isValidHttpUrl(githubUrl)) {
+      newErrors.githubUrl = "Please enter a valid http(s) URL";
+    }
+
+    const liveUrl = formData.liveUrl.trim();
+    if (liveUrl && !isValidHttpUrl(liveUrl)) {
+      newErrors.liveUrl = "Please enter a valid http(s) URL";
+    }
+
+    const thumbnail = formData.thumbnail.trim();
+    if (thumbnail && !isValidHttpUrl(thumbnail)) {
+      newErrors.thumbnail = "Please enter a valid http(s) image URL";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -181,6 +206,7 @@ export default function EditProject() {
 
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setSubmitError("");
 
     const updatedProjectPayload = {
       title: formData.title.trim(),
@@ -194,6 +220,7 @@ export default function EditProject() {
     try {
       const res = await updateProject(id, updatedProjectPayload);
       if (!res?.success) {
+        setSubmitError(res?.message || "Failed to update project. Please try again.");
         setSubmitStatus("error");
         return;
       }
@@ -202,7 +229,8 @@ export default function EditProject() {
         techStack: [...techStack],
       });
       setSubmitStatus("success");
-    } catch {
+    } catch (err) {
+      setSubmitError(err?.message || "Failed to update project. Please try again.");
       setSubmitStatus("error");
     } finally {
       setIsSubmitting(false);
@@ -322,7 +350,7 @@ export default function EditProject() {
         {submitStatus === "error" && (
           <div className="p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs font-medium flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>Failed to update project. Please try again.</span>
+            <span>{submitError || "Failed to update project. Please try again."}</span>
           </div>
         )}
 
@@ -451,8 +479,13 @@ export default function EditProject() {
                   name="githubUrl"
                   value={formData.githubUrl}
                   onChange={handleInputChange}
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className={`w-full h-10 px-3.5 rounded-xl bg-page border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                    errors.githubUrl ? "border-danger" : "border-line"
+                  }`}
                 />
+                {errors.githubUrl && (
+                  <p className="text-[11px] text-danger">{errors.githubUrl}</p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -465,8 +498,13 @@ export default function EditProject() {
                   name="liveUrl"
                   value={formData.liveUrl}
                   onChange={handleInputChange}
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className={`w-full h-10 px-3.5 rounded-xl bg-page border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                    errors.liveUrl ? "border-danger" : "border-line"
+                  }`}
                 />
+                {errors.liveUrl && (
+                  <p className="text-[11px] text-danger">{errors.liveUrl}</p>
+                )}
               </div>
             </div>
 
