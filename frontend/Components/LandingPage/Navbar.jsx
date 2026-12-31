@@ -92,12 +92,14 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto h-16 px-6 md:px-12 flex items-center justify-between">
 
 
-        <div
+        <button
+          type="button"
           onClick={() => router.push('/')}
-          className="hover:scale-[1.02] transition-transform duration-200 active:scale-[0.98] cursor-pointer"
+          aria-label="Go to DevReview home"
+          className="hover:scale-[1.02] transition-transform duration-200 active:scale-[0.98] cursor-pointer text-left"
         >
           <DevReviewLogo />
-        </div>
+        </button>
 
 
         <div className="hidden lg:flex items-center gap-8">
