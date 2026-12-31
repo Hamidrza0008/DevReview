@@ -539,10 +539,32 @@ const updateMe = async (req, res) => {
         const updates = {};
 
         allowedFields.forEach((field) => {
-            if (req.body[field] !== undefined) {
+            if (field !== "notificationPreferences" && req.body[field] !== undefined) {
                 updates[field] = req.body[field];
             }
-        })
+        });
+
+        if (req.body.notificationPreferences !== undefined) {
+            const rawPrefs = req.body.notificationPreferences;
+            if (typeof rawPrefs !== "object" || rawPrefs === null || Array.isArray(rawPrefs)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "notificationPreferences must be an object",
+                });
+            }
+            const allowedPrefKeys = ["reviewAlerts", "likeAlerts", "followAlerts", "weeklyDigest"];
+            for (const key of allowedPrefKeys) {
+                if (rawPrefs[key] !== undefined) {
+                    if (typeof rawPrefs[key] !== "boolean") {
+                        return res.status(400).json({
+                            success: false,
+                            message: `${key} must be a boolean`,
+                        });
+                    }
+                    updates[`notificationPreferences.${key}`] = rawPrefs[key];
+                }
+            }
+        }
 
         if (updates.role !== undefined) {
             if (typeof updates.role !== "string") {
