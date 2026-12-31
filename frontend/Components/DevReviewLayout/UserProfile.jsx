@@ -615,7 +615,11 @@ export default function UserProfile() {
                         className="flex items-center justify-between gap-3 py-2 border-b border-line last:border-b-0 text-xs"
                       >
                         <span className="text-ink">
-                          {item.message || item.title || "Community activity"}
+                          {item.type === "project"
+                            ? `Published project "${item.project?.title || "Untitled"}"`
+                            : item.type === "review"
+                              ? `Reviewed "${item.project?.title || "a project"}"${item.rating ? ` (${item.rating}★)` : ""}`
+                              : item.message || item.title || "Community activity"}
                         </span>
                         {item.createdAt && (
                           <span className="text-muted tabular-nums shrink-0">
