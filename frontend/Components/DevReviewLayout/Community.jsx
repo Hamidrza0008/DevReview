@@ -444,7 +444,7 @@ export default function Community() {
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-4 text-xs text-muted tabular-nums pt-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted tabular-nums pt-1">
                             <span className="inline-flex items-center gap-1.5">
                               <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                               {getProjectReviewsCount(project)}
