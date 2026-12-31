@@ -1,7 +1,7 @@
 "use client";
 
 import { getConversationsApi } from "@/services/conversationsApis";
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import SkeletonBox from "@/Components/Skeleton/SkeletonBox";
 import { useAuth } from "@/context/AuthContext";
@@ -23,22 +23,48 @@ export default function ConversationList({
   const { user: authUser } = useAuth();
 
   const [conversations, setConversations] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState("all");
+  const lastPathnameRef = useRef(pathname);
 
   const fetchConversations = async () => {
     try {
-      const res = await getConversationsApi();
+      const res = await getConversationsApi({ limit: 20 });
       if (res?.success && res.data) {
         setConversations(res.data);
+        setHasMore(Boolean(res.hasMore));
         setError(false);
       } else {
         setError(true);
       }
     } catch {
       setError(true);
+    }
+  };
+
+  const loadMoreConversations = async () => {
+    if (loadingMore || !hasMore || !conversations?.length) return;
+    const before = conversations[conversations.length - 1]?.lastMessageAt;
+    if (!before) return;
+    setLoadingMore(true);
+    try {
+      const res = await getConversationsApi({ limit: 20, before });
+      if (res?.success && Array.isArray(res.data)) {
+        setConversations((prev) => {
+          const existingIds = new Set((prev || []).map((c) => c._id));
+          const next = res.data.filter((c) => !existingIds.has(c._id));
+          return [...(prev || []), ...next];
+        });
+        setHasMore(Boolean(res.hasMore));
+      }
+    } catch {
+      // silent
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -65,12 +91,15 @@ export default function ConversationList({
 
   useEffect(() => {
     if (!loaded) return;
+    if (lastPathnameRef.current === pathname) return;
+    lastPathnameRef.current = pathname;
     let cancelled = false;
     const refetch = async () => {
       try {
-        const res = await getConversationsApi();
+        const res = await getConversationsApi({ limit: 20 });
         if (!cancelled && res?.success && res.data) {
           setConversations(res.data);
+          setHasMore(Boolean(res.hasMore));
         }
       } catch {
         // silent
@@ -390,6 +419,19 @@ export default function ConversationList({
             </div>
           );
         })}
+
+        {hasMore && !collapsed && (
+          <div className="p-3 flex justify-center border-b border-line/60">
+            <button
+              type="button"
+              onClick={loadMoreConversations}
+              disabled={loadingMore}
+              className="px-3 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink hover:border-accent/40 disabled:opacity-50 cursor-pointer"
+            >
+              {loadingMore ? "Loading..." : "Load more"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
