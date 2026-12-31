@@ -176,19 +176,18 @@ const deleteReview = async (req, res) => {
             })
         }
 
-        const review = await Reviews.findOne({
+        const review = await Reviews.findOneAndDelete({
             project: id,
             user: userId,
-        })
+        });
 
         if (!review) {
             return res.status(404).json({
                 "success": false,
                 "message": "Review not found."
-            })
+            });
         }
 
-        await review.deleteOne();
         await removeRankingPoints(userId, "GIVE_REVIEW");
         await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
         return res.status(200).json(
