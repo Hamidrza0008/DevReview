@@ -20,6 +20,10 @@ const getLeaderboard = async (req, res) => {
             rank: skip + index + 1,
             user: entry.user,
             score: entry.score,
+            projectPoints: entry.projectPoints ?? 0,
+            reviewPoints: entry.reviewPoints ?? 0,
+            likePoints: entry.likePoints ?? 0,
+            followerPoints: entry.followerPoints ?? 0,
         }));
 
         return res.status(200).json({
