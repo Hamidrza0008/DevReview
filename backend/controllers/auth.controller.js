@@ -481,7 +481,8 @@ const getMe = async (req, res) => {
         const user = await Users.findById(userId).select("-password");
 
         if (!user) {
-            return res.status(400).json({
+            return res.status(404).json({
+                success: false,
                 message: "User not found"
             })
         }
