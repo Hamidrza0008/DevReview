@@ -24,6 +24,31 @@ const createSupportRequest = async (req, res) => {
       });
     }
 
+    const trimmedName = name.trim();
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Name cannot exceed 100 characters",
+      });
+    }
+
+    if (trimmedSubject.length > 200) {
+      return res.status(400).json({
+        success: false,
+        message: "Subject cannot exceed 200 characters",
+      });
+    }
+
+    if (trimmedMessage.length > 5000) {
+      return res.status(400).json({
+        success: false,
+        message: "Message cannot exceed 5000 characters",
+      });
+    }
+
     const normalizedCategory = category.trim().toLowerCase();
     if (!ALLOWED_CATEGORIES.has(normalizedCategory)) {
       return res.status(400).json({
