@@ -710,9 +710,7 @@ const getSavedProjects = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = savedIds.findIndex((id) => id.toString() === before);
-            if (beforeIndex !== -1) {
-                savedIds = savedIds.slice(beforeIndex + 1);
-            }
+            savedIds = beforeIndex !== -1 ? savedIds.slice(beforeIndex + 1) : [];
         }
 
         const pageIds = savedIds.slice(0, limit + 1);

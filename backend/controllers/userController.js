@@ -174,9 +174,7 @@ const getFollowers = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = followerIds.findIndex((id) => id.toString() === before);
-            if (beforeIndex !== -1) {
-                followerIds = followerIds.slice(beforeIndex + 1);
-            }
+            followerIds = beforeIndex !== -1 ? followerIds.slice(beforeIndex + 1) : [];
         }
 
         const pageIds = followerIds.slice(0, limit + 1);
@@ -229,9 +227,7 @@ const getFollowing = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = followingIds.findIndex((id) => id.toString() === before);
-            if (beforeIndex !== -1) {
-                followingIds = followingIds.slice(beforeIndex + 1);
-            }
+            followingIds = beforeIndex !== -1 ? followingIds.slice(beforeIndex + 1) : [];
         }
 
         const pageIds = followingIds.slice(0, limit + 1);
