@@ -34,6 +34,7 @@ const getLeaderboard = async (req, res) => {
                 limit,
                 total,
                 pages: Math.ceil(total / limit),
+                totalPages: Math.ceil(total / limit),
             },
         });
     } catch (error) {

@@ -351,7 +351,7 @@ export default function Leaderboard() {
 
                 {pagination && (
                   <span className="text-xs text-muted tabular-nums pr-1">
-                    Page {pagination.page || page} of {pagination.totalPages || 1}
+                    Page {pagination.page || page} of {pagination.totalPages ?? pagination.pages ?? 1}
                   </span>
                 )}
               </div>
@@ -456,7 +456,7 @@ export default function Leaderboard() {
               )}
 
               {/* Pagination */}
-              {pagination && pagination.totalPages > 1 && (
+              {pagination && (pagination.totalPages ?? pagination.pages ?? 0) > 1 && (
                 <div className="flex items-center justify-between bg-surface border border-line rounded-2xl px-4 py-3">
                   <button
                     type="button"
@@ -468,11 +468,11 @@ export default function Leaderboard() {
                     <span>Previous</span>
                   </button>
                   <span className="text-xs text-muted tabular-nums">
-                    Page {page} of {pagination.totalPages}
+                    Page {page} of {pagination.totalPages ?? pagination.pages}
                   </span>
                   <button
                     type="button"
-                    disabled={page >= pagination.totalPages}
+                    disabled={page >= (pagination.totalPages ?? pagination.pages)}
                     onClick={() => setPage((p) => p + 1)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   >
