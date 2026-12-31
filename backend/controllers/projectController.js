@@ -479,54 +479,61 @@ const toggleLikes = async (req, res) => {
             });
         }
 
-        const project = await Projects.findById(id);
+        const unliked = await Projects.findOneAndUpdate(
+            { _id: id, owner: { $ne: userId }, likes: userId },
+            { $pull: { likes: userId } },
+            { new: true }
+        );
+
+        if (unliked) {
+            await removeRankingPoints(unliked.owner, "RECEIVE_PROJECT_LIKE");
+            return res.status(200).json({
+                success: true,
+                message: "Project unliked successfully",
+                isLiked: false,
+                likesCount: unliked.likes.length,
+            });
+        }
+
+        const liked = await Projects.findOneAndUpdate(
+            { _id: id, owner: { $ne: userId }, likes: { $ne: userId } },
+            { $addToSet: { likes: userId } },
+            { new: true }
+        );
+
+        if (liked) {
+            await addRankingPoints(liked.owner, "RECEIVE_PROJECT_LIKE");
+
+            const owner = await Users.findById(liked.owner).select("notificationPreferences");
+            if (owner?.notificationPreferences?.likeAlerts !== false) {
+                await Notification.create({
+                    recipient: liked.owner,
+                    sender: userId,
+                    type: "like",
+                    project: liked._id,
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Project liked successfully",
+                isLiked: true,
+                likesCount: liked.likes.length,
+            });
+        }
+
+        const project = await Projects.findById(id).select("owner");
         if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found"
-            })
-        }
-
-        if (project.owner.toString() === userId) {
-            return res.status(403).json({
-                success: false,
-                message: "You cannot like your own project"
             });
         }
 
-        const alreadyLiked = project.likes.some(
-            (id) => id.toString() === userId
-        );
-        if (alreadyLiked) {
-            project.likes = project.likes.filter((id) => id.toString() !== userId);
-            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
-        }
-        else {
-            project.likes.push(userId);
-
-            await addRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
-
-            const owner = await Users.findById(project.owner).select("notificationPreferences");
-            if (owner?.notificationPreferences?.likeAlerts !== false) {
-                await Notification.create({
-                    recipient:project.owner,
-                    sender:userId,
-                    type:"like",
-                    project:project._id,
-                })
-            }
-        }
-
-        await project.save();
-
-        return res.status(200).json({
-            success: true,
-            message: alreadyLiked
-                ? "Project unliked successfully"
-                : "Project liked successfully",
-            isLiked: !alreadyLiked,
-            likesCount: project.likes.length
-        })
+        return res.status(403).json({
+            success: false,
+            message: "You cannot like your own project"
+        });
     } catch (error) {
         console.error("Toggle likes error:", error);
         return res.status(500).json({
@@ -646,25 +653,13 @@ const toggleSaveProject = async (req, res) => {
             });
         }
 
-        const user = await Users.findById(userId);
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found",
-            });
-        }
-
-        const alreadySaved = (user.savedProjects || []).some(
-            (id) => id.toString() === projectId.toString()
+        const unsaved = await Users.findOneAndUpdate(
+            { _id: userId, savedProjects: projectId },
+            { $pull: { savedProjects: projectId } },
+            { new: true }
         );
 
-        if (alreadySaved) {
-            user.savedProjects = user.savedProjects.filter(
-                (id) => id.toString() !== projectId.toString()
-            );
-
-            await user.save();
-
+        if (unsaved) {
             return res.status(200).json({
                 success: true,
                 saved: false,
@@ -672,9 +667,18 @@ const toggleSaveProject = async (req, res) => {
             });
         }
 
-        user.savedProjects.push(projectId);
+        const saved = await Users.findOneAndUpdate(
+            { _id: userId, savedProjects: { $ne: projectId } },
+            { $addToSet: { savedProjects: projectId } },
+            { new: true }
+        );
 
-        await user.save();
+        if (!saved) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
 
         return res.status(200).json({
             success: true,
