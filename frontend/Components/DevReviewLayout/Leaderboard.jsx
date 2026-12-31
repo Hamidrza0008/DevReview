@@ -163,25 +163,25 @@ export default function Leaderboard() {
   const communityStatCards = [
     {
       label: "Total Users",
-      value: stats?.totalUsers ?? leaderboardData.length,
+      value: stats?.developers ?? stats?.totalUsers ?? leaderboardData.length,
       icon: Users2,
       style: "bg-accent-soft text-accent",
     },
     {
       label: "Projects",
-      value: stats?.totalProjects ?? 0,
+      value: stats?.projects ?? stats?.totalProjects ?? 0,
       icon: FolderGit2,
       style: "bg-info/15 text-info",
     },
     {
       label: "Reviews",
-      value: stats?.totalReviews ?? 0,
+      value: stats?.reviews ?? stats?.totalReviews ?? 0,
       icon: MessageSquare,
       style: "bg-star/15 text-star",
     },
     {
       label: "Likes",
-      value: stats?.totalLikes ?? 0,
+      value: stats?.likes ?? stats?.totalLikes ?? 0,
       icon: Heart,
       style: "bg-like/10 text-like",
     },
