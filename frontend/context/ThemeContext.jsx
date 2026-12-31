@@ -26,10 +26,13 @@ export const ThemeProvider = ({ children }) => {
   const hydratedRef = useRef(false);
 
   useEffect(() => {
-    const stored = safeGetTheme();
-    const initial = stored || (document.documentElement.classList.contains("dark") ? "dark" : "light");
-    hydratedRef.current = true;
-    setTheme(initial);
+    const id = setTimeout(() => {
+      const stored = safeGetTheme();
+      const initial = stored || (document.documentElement.classList.contains("dark") ? "dark" : "light");
+      hydratedRef.current = true;
+      setTheme(initial);
+    }, 0);
+    return () => clearTimeout(id);
   }, []);
 
   useEffect(() => {

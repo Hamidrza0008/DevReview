@@ -81,15 +81,18 @@ export default function ExploreProjects() {
 
   useEffect(() => {
     isMountedRef.current = true;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get("q");
-      if (q) setSearchQuery(q);
-    } catch {
-      // ignore
-    }
+    const id = setTimeout(() => {
+      if (!isMountedRef.current) return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("q");
+        if (q) setSearchQuery(q);
+      } catch {
+        // ignore
+      }
+      fetchProjects();
+    }, 0);
 
-    fetchProjects();
     getStats()
       .then((res) => {
         if (isMountedRef.current && res?.success) setStats(res);
@@ -97,6 +100,7 @@ export default function ExploreProjects() {
       .catch(() => {});
 
     return () => {
+      clearTimeout(id);
       isMountedRef.current = false;
     };
   }, [fetchProjects]);

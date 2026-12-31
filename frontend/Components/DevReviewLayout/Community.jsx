@@ -101,7 +101,10 @@ export default function Community() {
   }, []);
 
   useEffect(() => {
-    loadCommunityData();
+    const id = setTimeout(() => {
+      loadCommunityData();
+    }, 0);
+    return () => clearTimeout(id);
   }, [loadCommunityData]);
 
   const trendingTopics = useMemo(() => {

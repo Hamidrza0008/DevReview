@@ -81,7 +81,9 @@ export default function ExploreUsers() {
 
   useEffect(() => {
     isMountedRef.current = true;
-    fetchUsersList();
+    const id = setTimeout(() => {
+      if (isMountedRef.current) fetchUsersList();
+    }, 0);
     getStats()
       .then((res) => {
         if (isMountedRef.current && res) setStats(res);
@@ -89,6 +91,7 @@ export default function ExploreUsers() {
       .catch(() => {});
 
     return () => {
+      clearTimeout(id);
       isMountedRef.current = false;
     };
   }, [fetchUsersList]);
