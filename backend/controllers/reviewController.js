@@ -47,6 +47,13 @@ const addReviews = async (req, res) => {
             });
         }
 
+        if (review.trim().length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Review cannot exceed 2000 characters",
+            });
+        }
+
         const isExists = await Reviews.findOne({
             project: id,
             user: userId,
@@ -87,6 +94,12 @@ const addReviews = async (req, res) => {
 
 
     } catch (error) {
+        if (error?.code === 11000) {
+            return res.status(403).json({
+                success: false,
+                message: "You have already reviewed this project.",
+            });
+        }
         console.error("Add review error:", error);
         return res.status(500).json({
             success: false,
@@ -222,6 +235,13 @@ const editReview = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid rating or review text",
+            });
+        }
+
+        if (reviewComment.trim().length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Review cannot exceed 2000 characters",
             });
         }
         if (!mongoose.Types.ObjectId.isValid(id)) {
