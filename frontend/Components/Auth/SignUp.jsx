@@ -75,6 +75,8 @@ export default function SignUp() {
       newErrors.password = "Must be at least 8 characters";
     if (password !== confirmPassword)
       newErrors.confirmPassword = "Passwords do not match";
+    if (!agreeTerms)
+      newErrors.agreeTerms = "You must agree to the community guidelines";
 
     setFieldErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
@@ -310,15 +312,24 @@ export default function SignUp() {
             )}
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none pt-0.5">
-            <input
-              type="checkbox"
-              checked={agreeTerms}
-              onChange={(e) => setAgreeTerms(e.target.checked)}
-              className="w-4 h-4 accent-accent cursor-pointer"
-            />
-            <span>I agree to the DevReview community guidelines</span>
-          </label>
+          <div className="space-y-1 pt-0.5">
+            <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={agreeTerms}
+                onChange={(e) => {
+                  setAgreeTerms(e.target.checked);
+                  if (fieldErrors.agreeTerms)
+                    setFieldErrors((p) => ({ ...p, agreeTerms: "" }));
+                }}
+                className="w-4 h-4 accent-accent cursor-pointer"
+              />
+              <span>I agree to the DevReview community guidelines</span>
+            </label>
+            {fieldErrors.agreeTerms && (
+              <p className="text-[11px] text-danger">{fieldErrors.agreeTerms}</p>
+            )}
+          </div>
 
           <button
             type="submit"
