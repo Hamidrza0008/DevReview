@@ -750,9 +750,26 @@ const getSavedProjects = async (req, res) => {
             (project) => project && project._id
         );
 
+        const validIds = validSavedProjects.map((p) => p._id);
+        const reviewCounts = validIds.length > 0
+            ? await Reviews.aggregate([
+                { $match: { project: { $in: validIds } } },
+                { $group: { _id: "$project", count: { $sum: 1 } } },
+            ])
+            : [];
+        const reviewCountMap = new Map(
+            reviewCounts.map((r) => [r._id.toString(), r.count])
+        );
+
+        const enrichedSavedProjects = validSavedProjects.map((project) => ({
+            ...project.toObject(),
+            likesCount: Array.isArray(project.likes) ? project.likes.length : 0,
+            reviewsCount: reviewCountMap.get(project._id.toString()) || 0,
+        }));
+
         return res.status(200).json({
             success: true,
-            savedProjects: validSavedProjects,
+            savedProjects: enrichedSavedProjects,
             hasMore,
             nextCursor,
         });
