@@ -246,16 +246,25 @@ const googleAuth = async (req, res) => {
     try {
         const { credential } = req.body;
 
-        if (!credential) {
+        if (typeof credential !== "string" || !credential.trim()) {
             return res.status(400).json({
+                success: false,
                 message: "Google credential is required"
             });
         }
 
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
+        let ticket;
+        try {
+            ticket = await googleClient.verifyIdToken({
+                idToken: credential,
+                audience: process.env.GOOGLE_CLIENT_ID,
+            });
+        } catch {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired Google credential"
+            });
+        }
 
         const payload = ticket.getPayload();
         const { sub: googleId, email: rawGoogleEmail, name, picture, email_verified } = payload;
