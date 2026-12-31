@@ -246,10 +246,21 @@ export default function MyProfile() {
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedImage(file);
-      setImagePreview(URL.createObjectURL(file));
+    if (!file) return;
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      showToast("error", "Please select a JPEG, PNG, WEBP, or GIF image.");
+      e.target.value = "";
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("error", "Profile image must be 5MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const handleSave = async (e) => {
@@ -269,11 +280,12 @@ export default function MyProfile() {
           credentials: "include",
         });
 
+        const data = await uploadResponse.json().catch(() => ({}));
+
         if (!uploadResponse.ok) {
-          throw new Error("Failed to upload profile image.");
+          throw new Error(data?.message || "Failed to upload profile image.");
         }
 
-        const data = await uploadResponse.json();
         finalImageUrl = data.imageUrl;
       }
 
