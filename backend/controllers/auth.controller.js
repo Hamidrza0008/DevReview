@@ -566,6 +566,29 @@ const updateMe = async (req, res) => {
             }
         }
 
+        if (updates.name !== undefined) {
+            if (typeof updates.name !== "string" || !updates.name.trim()) {
+                return res.status(400).json({ success: false, message: "Name cannot be empty" });
+            }
+            updates.name = updates.name.trim();
+            if (updates.name.length > 80) {
+                return res.status(400).json({ success: false, message: "Name must be 80 characters or fewer" });
+            }
+        }
+
+        if (updates.username !== undefined) {
+            if (typeof updates.username !== "string" || !updates.username.trim()) {
+                return res.status(400).json({ success: false, message: "Username cannot be empty" });
+            }
+            updates.username = updates.username.trim().toLowerCase();
+            if (!/^[a-z0-9_]{3,30}$/.test(updates.username)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Username must be 3-30 characters (letters, numbers, underscores only)",
+                });
+            }
+        }
+
         if (updates.role !== undefined) {
             if (typeof updates.role !== "string") {
                 return res.status(400).json({ success: false, message: "Role must be a string" });
@@ -573,8 +596,31 @@ const updateMe = async (req, res) => {
             updates.role = updates.role.trim().slice(0, 80);
         }
 
-        if (updates.skills && !Array.isArray(updates.skills)) {
-            updates.skills = [];
+        if (updates.skills !== undefined) {
+            if (!Array.isArray(updates.skills)) {
+                return res.status(400).json({ success: false, message: "Skills must be an array" });
+            }
+            if (updates.skills.length > 25) {
+                return res.status(400).json({ success: false, message: "Maximum 25 skills allowed" });
+            }
+            const sanitizedSkills = [];
+            for (const skill of updates.skills) {
+                if (typeof skill !== "string" || !skill.trim()) {
+                    return res.status(400).json({ success: false, message: "Each skill must be a non-empty string" });
+                }
+                if (skill.trim().length > 50) {
+                    return res.status(400).json({ success: false, message: "Each skill must be 50 characters or fewer" });
+                }
+                sanitizedSkills.push(skill.trim());
+            }
+            updates.skills = sanitizedSkills;
+        }
+
+        if (updates.profileImage) {
+            const profileImageErr = validateProjectUrl(updates.profileImage, "Profile image URL");
+            if (profileImageErr) {
+                return res.status(400).json({ success: false, message: profileImageErr });
+            }
         }
 
         if (updates.githubUrl) {

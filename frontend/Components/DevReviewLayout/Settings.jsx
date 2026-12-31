@@ -39,14 +39,17 @@ export default function Settings() {
 
   useEffect(() => {
     if (!user) return;
-    setProfile({
-      username: user.username || "",
-      portfolioUrl: user.portfolioUrl || "",
-    });
-    setPreferences({
-      reviewAlerts: user.notificationPreferences?.reviewAlerts ?? true,
-      weeklyDigest: user.notificationPreferences?.weeklyDigest ?? true,
-    });
+    const id = setTimeout(() => {
+      setProfile({
+        username: user.username || "",
+        portfolioUrl: user.portfolioUrl || "",
+      });
+      setPreferences({
+        reviewAlerts: user.notificationPreferences?.reviewAlerts ?? true,
+        weeklyDigest: user.notificationPreferences?.weeklyDigest ?? true,
+      });
+    }, 0);
+    return () => clearTimeout(id);
   }, [user]);
 
   const messageTimerRef = useRef(null);

@@ -47,6 +47,13 @@ const addReviews = async (req, res) => {
             });
         }
 
+        if (review.trim().length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Review cannot exceed 2000 characters",
+            });
+        }
+
         const isExists = await Reviews.findOne({
             project: id,
             user: userId,
@@ -87,6 +94,12 @@ const addReviews = async (req, res) => {
 
 
     } catch (error) {
+        if (error?.code === 11000) {
+            return res.status(403).json({
+                success: false,
+                message: "You have already reviewed this project.",
+            });
+        }
         console.error("Add review error:", error);
         return res.status(500).json({
             success: false,
@@ -224,6 +237,13 @@ const editReview = async (req, res) => {
                 message: "Invalid rating or review text",
             });
         }
+
+        if (reviewComment.trim().length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Review cannot exceed 2000 characters",
+            });
+        }
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
@@ -303,9 +323,6 @@ const getCurrentUserReview = async (req, res) => {
 
         const hasMoreGiven = givenReviews.length > limit;
         if (hasMoreGiven) givenReviews.pop();
-        const nextCursor = hasMoreGiven && givenReviews.length > 0
-            ? givenReviews[givenReviews.length - 1]._id.toString()
-            : null;
 
         // 3. Total counts for stats (using aggregation)
         const [givenCountResult, receivedCountResult] = await Promise.all([
@@ -330,6 +347,14 @@ const getCurrentUserReview = async (req, res) => {
 
         const hasMoreReceived = receivedReviews.length > limit;
         if (hasMoreReceived) receivedReviews.pop();
+
+        const givenCursor = hasMoreGiven && givenReviews.length > 0
+            ? givenReviews[givenReviews.length - 1]._id.toString()
+            : null;
+        const receivedCursor = hasMoreReceived && receivedReviews.length > 0
+            ? receivedReviews[receivedReviews.length - 1]._id.toString()
+            : null;
+        const nextCursor = givenCursor || receivedCursor;
 
         // 5. Likes Details
         const projectLikes = projects.map(project => ({

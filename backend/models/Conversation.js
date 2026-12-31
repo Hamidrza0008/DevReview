@@ -10,6 +10,12 @@ const conversationSchema = new mongoose.Schema(
             },
         ],
 
+        participantsKey: {
+            type: String,
+            unique: true,
+            sparse: true,
+        },
+
         lastMessage: {
             type: String,
             default: "",

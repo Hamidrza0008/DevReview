@@ -101,7 +101,10 @@ export default function Leaderboard() {
   }, []);
 
   useEffect(() => {
-    fetchLeaderboard(page);
+    const id = setTimeout(() => {
+      fetchLeaderboard(page);
+    }, 0);
+    return () => clearTimeout(id);
   }, [page, fetchLeaderboard]);
 
   useEffect(() => {
@@ -113,24 +116,33 @@ export default function Leaderboard() {
   }, []);
 
   useEffect(() => {
-    if (!user) {
-      setMyRankingLoading(false);
-      return;
-    }
     let cancelled = false;
-    setMyRankingLoading(true);
-    getMyRanking()
-      .then((res) => {
-        if (!cancelled && res?.success && res.data) {
-          setMyRanking(res.data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
+    if (!user) {
+      const id = setTimeout(() => {
         if (!cancelled) setMyRankingLoading(false);
-      });
+      }, 0);
+      return () => {
+        cancelled = true;
+        clearTimeout(id);
+      };
+    }
+    const id = setTimeout(() => {
+      if (cancelled) return;
+      setMyRankingLoading(true);
+      getMyRanking()
+        .then((res) => {
+          if (!cancelled && res?.success && res.data) {
+            setMyRanking(res.data);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setMyRankingLoading(false);
+        });
+    }, 0);
     return () => {
       cancelled = true;
+      clearTimeout(id);
     };
   }, [user]);
 

@@ -125,8 +125,10 @@ export default function MyProfile() {
   }, []);
 
   useEffect(() => {
-    getMyProject();
-    getSavedProj();
+    const id = setTimeout(() => {
+      getMyProject();
+      getSavedProj();
+    }, 0);
 
     getMyRanking()
       .then((res) => {
@@ -147,10 +149,13 @@ export default function MyProfile() {
         }
       })
       .catch(() => {});
+
+    return () => clearTimeout(id);
   }, [getMyProject, getSavedProj]);
 
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+    const id = setTimeout(() => {
       const initialData = {
         name: user.name || "",
         username: user.username || "",
@@ -166,7 +171,8 @@ export default function MyProfile() {
       setSelectedImage(null);
       setImagePreview(null);
       setLoading(false);
-    }
+    }, 0);
+    return () => clearTimeout(id);
   }, [user]);
 
   const hasUnsavedChanges =

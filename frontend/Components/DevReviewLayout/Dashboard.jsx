@@ -120,7 +120,10 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    loadDashboardData();
+    const id = setTimeout(() => {
+      loadDashboardData();
+    }, 0);
+    return () => clearTimeout(id);
   }, [loadDashboardData]);
 
   return (

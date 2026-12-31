@@ -30,7 +30,10 @@ export const AuthProvider = ({ children }) => {
     };
 
     useEffect(() => {
-        fetchUser()
+        const id = setTimeout(() => {
+            fetchUser();
+        }, 0);
+        return () => clearTimeout(id);
     }, [])
 
 

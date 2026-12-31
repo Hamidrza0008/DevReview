@@ -42,7 +42,10 @@ export default function MyProjects() {
   }, []);
 
   useEffect(() => {
-    fetchProjects(true);
+    const id = setTimeout(() => {
+      fetchProjects(true);
+    }, 0);
+    return () => clearTimeout(id);
   }, [fetchProjects]);
 
   const handleRetry = async () => {
