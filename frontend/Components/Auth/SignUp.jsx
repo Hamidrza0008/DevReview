@@ -131,10 +131,11 @@ export default function SignUp() {
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-ink">
+              <label htmlFor="signup-name" className="block text-xs font-medium text-ink">
                 Full Name
               </label>
               <input
+                id="signup-name"
                 type="text"
                 value={name}
                 onChange={(e) => {
@@ -153,10 +154,11 @@ export default function SignUp() {
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-ink">
+              <label htmlFor="signup-username" className="block text-xs font-medium text-ink">
                 Username
               </label>
               <input
+                id="signup-username"
                 type="text"
                 value={username}
                 onChange={(e) => {
@@ -176,10 +178,11 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-ink">
+            <label htmlFor="signup-email" className="block text-xs font-medium text-ink">
               Email Address
             </label>
             <input
+              id="signup-email"
               type="email"
               value={email}
               onChange={(e) => {
@@ -199,7 +202,7 @@ export default function SignUp() {
 
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-ink">
+              <label htmlFor="signup-password" className="block text-xs font-medium text-ink">
                 Password
               </label>
               {passwordStrength.label && (
@@ -210,6 +213,7 @@ export default function SignUp() {
             </div>
             <div className="relative">
               <input
+                id="signup-password"
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => {
@@ -266,11 +270,12 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-ink">
+            <label htmlFor="signup-confirm-password" className="block text-xs font-medium text-ink">
               Confirm Password
             </label>
             <div className="relative">
               <input
+                id="signup-confirm-password"
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => {
