@@ -134,8 +134,17 @@ const verifyOTP = async (req, res) => {
             })
         }
 
-        if (typeof otp !== "string" || otp.length !== otpRecord.otp.length ||
-            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))) {
+        if (typeof otp !== "string") {
+            return res.status(400).json({
+                message: "Invalid OTP"
+            })
+        }
+        const expectedOtpBuf = Buffer.from(otpRecord.otp);
+        const actualOtpBuf = Buffer.from(otp);
+        if (
+            expectedOtpBuf.length !== actualOtpBuf.length ||
+            !crypto.timingSafeEqual(expectedOtpBuf, actualOtpBuf)
+        ) {
             return res.status(400).json({
                 message: "Invalid OTP"
             })
@@ -171,7 +180,7 @@ const verifyOTP = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, rememberMe } = req.body;
 
         const emailError = validateEmail(email);
         if (emailError) {
@@ -217,7 +226,7 @@ const login = async (req, res) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            ...(rememberMe === false ? {} : { maxAge: 7 * 24 * 60 * 60 * 1000 }),
         });
         return res.status(200).json({
             message: "Login successful",
@@ -246,16 +255,25 @@ const googleAuth = async (req, res) => {
     try {
         const { credential } = req.body;
 
-        if (!credential) {
+        if (typeof credential !== "string" || !credential.trim()) {
             return res.status(400).json({
+                success: false,
                 message: "Google credential is required"
             });
         }
 
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
+        let ticket;
+        try {
+            ticket = await googleClient.verifyIdToken({
+                idToken: credential,
+                audience: process.env.GOOGLE_CLIENT_ID,
+            });
+        } catch {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired Google credential"
+            });
+        }
 
         const payload = ticket.getPayload();
         const { sub: googleId, email: rawGoogleEmail, name, picture, email_verified } = payload;
@@ -307,7 +325,7 @@ const googleAuth = async (req, res) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            ...(rememberMe === false ? {} : { maxAge: 7 * 24 * 60 * 60 * 1000 }),
         });
 
         return res.status(200).json({
@@ -413,9 +431,11 @@ const resetPassword = async (req, res) => {
             })
         }
 
+        const expectedResetOtpBuf = Buffer.from(otpRecord.otp);
+        const actualResetOtpBuf = Buffer.from(otp);
         if (
-            otp.length !== otpRecord.otp.length ||
-            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))
+            expectedResetOtpBuf.length !== actualResetOtpBuf.length ||
+            !crypto.timingSafeEqual(expectedResetOtpBuf, actualResetOtpBuf)
         ) {
             return res.status(400).json({
                 message: "OTP Not Found Or Invalid OTP"
@@ -461,7 +481,8 @@ const getMe = async (req, res) => {
         const user = await Users.findById(userId).select("-password");
 
         if (!user) {
-            return res.status(400).json({
+            return res.status(404).json({
+                success: false,
                 message: "User not found"
             })
         }
@@ -518,10 +539,32 @@ const updateMe = async (req, res) => {
         const updates = {};
 
         allowedFields.forEach((field) => {
-            if (req.body[field] !== undefined) {
+            if (field !== "notificationPreferences" && req.body[field] !== undefined) {
                 updates[field] = req.body[field];
             }
-        })
+        });
+
+        if (req.body.notificationPreferences !== undefined) {
+            const rawPrefs = req.body.notificationPreferences;
+            if (typeof rawPrefs !== "object" || rawPrefs === null || Array.isArray(rawPrefs)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "notificationPreferences must be an object",
+                });
+            }
+            const allowedPrefKeys = ["reviewAlerts", "likeAlerts", "followAlerts", "weeklyDigest"];
+            for (const key of allowedPrefKeys) {
+                if (rawPrefs[key] !== undefined) {
+                    if (typeof rawPrefs[key] !== "boolean") {
+                        return res.status(400).json({
+                            success: false,
+                            message: `${key} must be a boolean`,
+                        });
+                    }
+                    updates[`notificationPreferences.${key}`] = rawPrefs[key];
+                }
+            }
+        }
 
         if (updates.role !== undefined) {
             if (typeof updates.role !== "string") {

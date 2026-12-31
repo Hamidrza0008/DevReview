@@ -59,7 +59,7 @@ export default function AuthShell({
             className="flex items-center gap-2.5 w-fit cursor-pointer focus:outline-none"
           >
             <DevReviewMark size={34} />
-            <DevReviewWordmark variant="on-accent" className="text-xl" />
+            <DevReviewWordmark variant="on-dark" className="text-xl" />
           </button>
 
           {/* Bottom Copy */}

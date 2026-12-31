@@ -246,10 +246,21 @@ export default function MyProfile() {
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedImage(file);
-      setImagePreview(URL.createObjectURL(file));
+    if (!file) return;
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      showToast("error", "Please select a JPEG, PNG, WEBP, or GIF image.");
+      e.target.value = "";
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("error", "Profile image must be 5MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const handleSave = async (e) => {
@@ -269,11 +280,12 @@ export default function MyProfile() {
           credentials: "include",
         });
 
+        const data = await uploadResponse.json().catch(() => ({}));
+
         if (!uploadResponse.ok) {
-          throw new Error("Failed to upload profile image.");
+          throw new Error(data?.message || "Failed to upload profile image.");
         }
 
-        const data = await uploadResponse.json();
         finalImageUrl = data.imageUrl;
       }
 
@@ -443,7 +455,7 @@ export default function MyProfile() {
           </div>
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4">
-            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0 flex-1">
               {/* Avatar */}
               <div className="relative shrink-0">
                 <Image
@@ -475,7 +487,7 @@ export default function MyProfile() {
               </div>
 
               {/* Identity */}
-              <div className="space-y-1.5 min-w-0">
+              <div className="space-y-1.5 min-w-0 w-full">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
                     {user.name || "Developer"}

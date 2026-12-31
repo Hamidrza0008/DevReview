@@ -16,6 +16,11 @@ export default function ConfirmDialog({
 }) {
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -32,7 +37,7 @@ export default function ConfirmDialog({
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current?.();
         return;
       }
       if (e.key === "Tab" && dialog) {
@@ -57,7 +62,7 @@ export default function ConfirmDialog({
       window.removeEventListener("keydown", handleKeyDown);
       if (previousFocusRef.current) previousFocusRef.current.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const confirmStyles = {
     danger: "bg-danger text-accent-ink hover:brightness-110",

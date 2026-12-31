@@ -26,19 +26,21 @@ function ReviewCard({ review, className = '' }) {
 
   return (
     <div className={`w-full max-w-sm bg-page border border-line rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-6 flex flex-col gap-4 ${className}`}>
-      <div className="flex items-center justify-between border-b border-line pb-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <Avatar
             src={review.user?.profileImage}
             name={userName}
             size="sm"
           />
-          <div>
-            <p className="text-sm font-bold text-ink">{userName}</p>
-            <p className="text-[11px] text-muted font-medium">reviewed {projectName}</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-ink truncate">{userName}</p>
+            <p className="text-[11px] text-muted font-medium truncate">reviewed {projectName}</p>
           </div>
         </div>
-        <StarRating rating={review.rating} />
+        <div className="shrink-0 whitespace-nowrap">
+          <StarRating rating={review.rating} />
+        </div>
       </div>
 
       <p className="text-sm text-muted leading-relaxed">

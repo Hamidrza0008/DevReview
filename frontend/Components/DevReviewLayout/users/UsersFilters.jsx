@@ -28,7 +28,7 @@ export default function UsersFilters({
 }) {
   return (
     <section className="bg-surface border border-line rounded-2xl p-4 space-y-3">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {USER_TABS.map((tab) => {
@@ -51,7 +51,7 @@ export default function UsersFilters({
         </div>
 
         {/* Search + Sort + Clear */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 md:max-w-lg">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-lg">
           <div className="relative flex-1">
             <Search
               className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"

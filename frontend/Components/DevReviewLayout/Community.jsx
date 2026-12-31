@@ -69,7 +69,11 @@ export default function Community() {
         getLeaderboard(1, 5),
       ]);
 
-      if (statsRes.status === "fulfilled" && statsRes.value?.success) {
+      const statsOk = statsRes.status === "fulfilled" && statsRes.value?.success;
+      const projectsOk = projectsRes.status === "fulfilled" && projectsRes.value?.projects;
+      const leaderboardOk = leaderboardRes.status === "fulfilled" && leaderboardRes.value?.success;
+
+      if (statsOk) {
         setStats({
           developers: statsRes.value.developers ?? 0,
           projects: statsRes.value.projects ?? 0,
@@ -78,12 +82,16 @@ export default function Community() {
         });
       }
 
-      if (projectsRes.status === "fulfilled" && projectsRes.value?.projects) {
+      if (projectsOk) {
         setProjects(projectsRes.value.projects);
       }
 
-      if (leaderboardRes.status === "fulfilled" && leaderboardRes.value?.success) {
+      if (leaderboardOk) {
         setContributors(leaderboardRes.value.data || []);
+      }
+
+      if (!statsOk && !projectsOk && !leaderboardOk) {
+        setError("Failed to load community data.");
       }
     } catch {
       setError("Failed to load community data.");
@@ -444,7 +452,7 @@ export default function Community() {
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-4 text-xs text-muted tabular-nums pt-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted tabular-nums pt-1">
                             <span className="inline-flex items-center gap-1.5">
                               <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                               {getProjectReviewsCount(project)}

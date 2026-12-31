@@ -8,7 +8,7 @@ export default function FinalCTA() {
   const router = useRouter();
 
   return (
-    <section className="w-full px-6 md:px-12  bg-surface">
+    <section className="w-full px-6 md:px-12 py-16 md:py-20 bg-surface">
 
       <div className="max-w-7xl mx-auto relative overflow-hidden rounded-3xl bg-linear-to-r from-accent via-accent to-accent-2 p-8 md:p-14 lg:p-16 flex flex-col lg:flex-row items-center justify-between gap-10 shadow-xl shadow-accent/10">
 
@@ -42,7 +42,7 @@ export default function FinalCTA() {
           <motion.div
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="relative w-72 h-56 md:w-80 md:h-64 flex items-center justify-center"
+            className="relative w-full max-w-72 md:max-w-80 h-56 md:h-64 flex items-center justify-center"
           >
             <Image
               src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80"

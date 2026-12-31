@@ -102,18 +102,13 @@ export default function MyProjectCard({ project, onLike }) {
         {/* Footer */}
         <div className="flex items-center justify-between pt-3 border-t border-line">
           <div className="flex items-center gap-3 text-xs text-muted tabular-nums">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onLike(project._id);
-              }}
-              aria-label="Like project"
-              className="inline-flex items-center gap-1.5 hover:text-like transition-colors cursor-pointer"
+            <span
+              title="Likes on your project"
+              className="inline-flex items-center gap-1.5"
             >
               <Heart className="w-3.5 h-3.5 text-like" strokeWidth={1.75} />
               <span>{likesCount}</span>
-            </button>
+            </span>
 
             <span className="inline-flex items-center gap-1.5">
               <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />

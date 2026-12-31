@@ -61,22 +61,6 @@ export default function Chat({ receiverId, conversationId }) {
     adjustTextareaHeight();
   }, [text, adjustTextareaHeight]);
 
-  useEffect(() => {
-    let focusTimer = null;
-    const handleResize = () => {
-      if (textareaRef.current) {
-        textareaRef.current.blur();
-        if (focusTimer) clearTimeout(focusTimer);
-        focusTimer = setTimeout(() => textareaRef.current?.focus(), 100);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      if (focusTimer) clearTimeout(focusTimer);
-    };
-  }, []);
-
   const scrollToBottom = useCallback((behavior = "instant") => {
     messagesEndRef.current?.scrollIntoView({ behavior });
   }, []);
@@ -95,16 +79,25 @@ export default function Chat({ receiverId, conversationId }) {
 
       try {
         if (conversationId) {
-          const convRes = await getConversationsApi();
-          if (cancelled) return;
-          if (convRes?.success && convRes.data) {
-            const conv = convRes.data.find((c) => c._id === conversationId);
-            if (conv) {
-              const other = conv.participants.find(
-                (p) => p._id !== authUser?._id
-              );
-              if (other) setReceiver(other);
-            }
+          let foundConv = null;
+          let beforeCursor;
+          for (let pageIdx = 0; pageIdx < 10; pageIdx++) {
+            const convRes = await getConversationsApi({
+              limit: 50,
+              ...(beforeCursor ? { before: beforeCursor } : {}),
+            });
+            if (cancelled) return;
+            const list = convRes?.success && Array.isArray(convRes.data) ? convRes.data : [];
+            foundConv = list.find((c) => c._id === conversationId);
+            if (foundConv || list.length < 50 || !convRes?.hasMore) break;
+            beforeCursor = list[list.length - 1]?.lastMessageAt;
+            if (!beforeCursor) break;
+          }
+          if (foundConv) {
+            const other = foundConv.participants?.find(
+              (p) => p._id !== authUser?._id
+            );
+            if (other) setReceiver(other);
           }
 
           const msgRes = await getMessagesApi(conversationId, { limit: PAGE_SIZE });
@@ -112,6 +105,12 @@ export default function Chat({ receiverId, conversationId }) {
           if (msgRes?.success && msgRes.data) {
             setMessages(msgRes.data.messages);
             setHasMore(msgRes.data.hasMore);
+            if (!foundConv) {
+              const otherSender = msgRes.data.messages.find(
+                (m) => m.sender?._id && m.sender._id !== authUser?._id
+              )?.sender;
+              if (otherSender) setReceiver(otherSender);
+            }
           } else {
             setError(msgRes?.message || "Failed to load chat.");
           }

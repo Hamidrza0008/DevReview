@@ -348,14 +348,14 @@ export default function Settings() {
                     setActiveTab(tab.id);
                     setMessage(null);
                   }}
-                  className={`flex-1 min-w-0 shrink-0 flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     activeTab === tab.id
                       ? "bg-surface text-accent border-b-2 border-accent"
                       : "text-muted hover:text-ink"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                  <span className="truncate">{tab.label}</span>
+                  <span>{tab.label}</span>
                 </button>
               );
             })}

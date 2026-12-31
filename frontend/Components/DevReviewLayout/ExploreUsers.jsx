@@ -202,11 +202,17 @@ export default function ExploreUsers() {
     sortBy !== "most_projects";
 
   const totalProjects = useMemo(
-    () => stats?.totalProjects ?? users.reduce((sum, u) => sum + (u.totalProjects || 0), 0),
+    () =>
+      stats?.projects ??
+      stats?.totalProjects ??
+      users.reduce((sum, u) => sum + (u.totalProjects || 0), 0),
     [stats, users]
   );
   const totalReviews = useMemo(
-    () => stats?.totalReviews ?? users.reduce((sum, u) => sum + (u.totalReviews || 0), 0),
+    () =>
+      stats?.reviews ??
+      stats?.totalReviews ??
+      users.reduce((sum, u) => sum + (u.totalReviews || 0), 0),
     [stats, users]
   );
 
@@ -240,7 +246,7 @@ export default function ExploreUsers() {
             className="space-y-4"
           >
             <UsersHero
-              totalUsers={stats?.totalUsers ?? users.length}
+              totalUsers={stats?.developers ?? stats?.totalUsers ?? users.length}
               totalProjects={totalProjects}
               totalReviews={totalReviews}
             />

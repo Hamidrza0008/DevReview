@@ -74,40 +74,70 @@ export function isMenuActive(item, pathname) {
   }
 }
 
+let cachedUnreadCounts = {
+  unreadCount: 0,
+  notificationUnreadCount: 0,
+  reviewUnreadCount: 0,
+};
+let lastFetchKey = null;
+let lastFetchTime = 0;
+let inFlightUnreadPromise = null;
+const unreadListeners = new Set();
+
+function notifyUnreadListeners(nextCounts) {
+  cachedUnreadCounts = nextCounts;
+  unreadListeners.forEach((listener) => listener(nextCounts));
+}
+
+function fetchUnreadCountsShared(pathname) {
+  const now = Date.now();
+  if (inFlightUnreadPromise && lastFetchKey === pathname) {
+    return inFlightUnreadPromise;
+  }
+  if (lastFetchKey === pathname && now - lastFetchTime < 2000) {
+    return Promise.resolve(cachedUnreadCounts);
+  }
+
+  lastFetchKey = pathname;
+  lastFetchTime = now;
+
+  inFlightUnreadPromise = Promise.allSettled([
+    getUnreadCountApi(),
+    getUnreadNotificationCountApi(),
+    getUnreadReviewCountApi(),
+  ])
+    .then(([chatRes, notifRes, reviewRes]) => {
+      const next = { ...cachedUnreadCounts };
+      if (chatRes.status === "fulfilled" && chatRes.value?.success && chatRes.value?.data) {
+        next.unreadCount = chatRes.value.data.totalUnread;
+      }
+      if (notifRes.status === "fulfilled" && notifRes.value?.success && notifRes.value?.data) {
+        next.notificationUnreadCount = notifRes.value.data.unreadCount;
+      }
+      if (reviewRes.status === "fulfilled" && reviewRes.value?.success && reviewRes.value?.data) {
+        next.reviewUnreadCount = reviewRes.value.data.unreadCount;
+      }
+      notifyUnreadListeners(next);
+      return next;
+    })
+    .catch(() => cachedUnreadCounts)
+    .finally(() => {
+      inFlightUnreadPromise = null;
+    });
+
+  return inFlightUnreadPromise;
+}
+
 export function useUnreadCounts(pathname) {
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
-  const [reviewUnreadCount, setReviewUnreadCount] = useState(0);
+  const [counts, setCounts] = useState(cachedUnreadCounts);
 
   useEffect(() => {
-    let cancelled = false;
-    const fetchAllUnread = async () => {
-      try {
-        const [chatRes, notifRes, reviewRes] = await Promise.allSettled([
-          getUnreadCountApi(),
-          getUnreadNotificationCountApi(),
-          getUnreadReviewCountApi(),
-        ]);
-        if (!cancelled) {
-          if (chatRes.status === "fulfilled" && chatRes.value?.success && chatRes.value?.data) {
-            setUnreadCount(chatRes.value.data.totalUnread);
-          }
-          if (notifRes.status === "fulfilled" && notifRes.value?.success && notifRes.value?.data) {
-            setNotificationUnreadCount(notifRes.value.data.unreadCount);
-          }
-          if (reviewRes.status === "fulfilled" && reviewRes.value?.success && reviewRes.value?.data) {
-            setReviewUnreadCount(reviewRes.value.data.unreadCount);
-          }
-        }
-      } catch {
-        // silent
-      }
-    };
-    fetchAllUnread();
+    unreadListeners.add(setCounts);
+    fetchUnreadCountsShared(pathname);
     return () => {
-      cancelled = true;
+      unreadListeners.delete(setCounts);
     };
   }, [pathname]);
 
-  return { unreadCount, notificationUnreadCount, reviewUnreadCount };
+  return counts;
 }

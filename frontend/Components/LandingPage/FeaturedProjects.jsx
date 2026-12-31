@@ -46,15 +46,15 @@ export default function FeaturedProjects() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex items-end justify-between mb-12"
+          className="flex items-end justify-between gap-4 mb-12"
         >
-          <div>
+          <div className="min-w-0">
             <h2 className="text-3xl font-bold text-ink tracking-tight">Featured Projects</h2>
             <p className="text-sm text-muted mt-1">Fresh off the platform — be one of the first to get featured</p>
           </div>
           <Link
             href="/projects/explore"
-            className="text-sm font-semibold text-accent hover:brightness-110 flex items-center gap-1 group/btn transition-colors duration-200"
+            className="text-sm font-semibold text-accent hover:brightness-110 flex items-center gap-1 shrink-0 whitespace-nowrap group/btn transition-colors duration-200"
           >
             View all
             <span className="transform group-hover/btn:translate-x-1 transition-transform duration-200">→</span>
@@ -145,17 +145,17 @@ export default function FeaturedProjects() {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-line pt-4 text-xs text-muted">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-6 h-6 rounded-full bg-accent-soft text-accent font-bold flex items-center justify-center text-[10px] border border-accent/20">
+                    <div className="flex items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="w-6 h-6 rounded-full bg-accent-soft text-accent font-bold flex items-center justify-center text-[10px] border border-accent/20 shrink-0">
                           {project.owner?.name?.charAt(0) || 'U'}
                         </div>
-                        <span>
+                        <span className="truncate">
                           by <strong className="text-ink font-semibold">{project.owner?.name || project.owner?.username || 'Developer'}</strong>
                         </span>
                       </div>
                       {(project.reviewsCount > 0 || project.likesCount > 0) && (
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
                           {project.reviewsCount > 0 && <span>{project.reviewsCount} review{project.reviewsCount !== 1 ? 's' : ''}</span>}
                           {project.likesCount > 0 && <span>{project.likesCount} like{project.likesCount !== 1 ? 's' : ''}</span>}
                         </div>

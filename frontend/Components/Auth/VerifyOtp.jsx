@@ -1,21 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { verifyOTP } from "@/services/authApis";
-import { Loader2, AlertCircle, ShieldCheck, Mail } from "lucide-react";
+import { verifyOTP, resendOTP } from "@/services/authApis";
+import { Loader2, AlertCircle, ShieldCheck, Mail, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import AuthShell from "./AuthShell";
 
 export default function VerifyOtp() {
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [resendMessage, setResendMessage] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialEmail = searchParams.get("email") || "";
   const [email, setEmail] = useState(initialEmail);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => {
+      setCooldown((c) => (c > 0 ? c - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  const handleResend = async () => {
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+    setIsResending(true);
+    setError("");
+    setResendMessage("");
+    try {
+      const res = await resendOTP({ email: email.trim() });
+      if (res?.success) {
+        setResendMessage(res.message || "Verification code resent to your email.");
+        setCooldown(60);
+      } else {
+        setError(res?.message || "Failed to resend verification code.");
+      }
+    } catch {
+      setError("An unexpected network error occurred. Please try again.");
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,6 +99,16 @@ export default function VerifyOtp() {
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
+          </div>
+        )}
+
+        {resendMessage && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 p-3 rounded-xl bg-ok/10 border border-ok/30 text-ok text-xs font-medium"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{resendMessage}</span>
           </div>
         )}
 
@@ -130,15 +174,29 @@ export default function VerifyOtp() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-muted pt-1">
-          Wrong email?{" "}
-          <Link
-            href="/auth/signup"
-            className="font-medium text-accent hover:underline"
+        <div className="flex items-center justify-between text-xs text-muted pt-1">
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={isResending || cooldown > 0}
+            className="font-medium text-accent hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
           >
-            Back to Sign up
-          </Link>
-        </p>
+            {isResending
+              ? "Resending..."
+              : cooldown > 0
+                ? `Resend OTP (${cooldown}s)`
+                : "Resend OTP"}
+          </button>
+          <span>
+            Wrong email?{" "}
+            <Link
+              href="/auth/signup"
+              className="font-medium text-accent hover:underline"
+            >
+              Back to Sign up
+            </Link>
+          </span>
+        </div>
       </div>
     </AuthShell>
   );

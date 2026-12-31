@@ -25,10 +25,17 @@ export default function MobileMoreSheet({
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
+    const mql = window.matchMedia("(min-width: 768px)");
+    const handleMediaChange = (e) => {
+      if (e.matches) onClose();
+    };
+    if (mql.matches) onClose();
     window.addEventListener("keydown", handleKeyDown);
+    mql.addEventListener("change", handleMediaChange);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      mql.removeEventListener("change", handleMediaChange);
     };
   }, [isOpen, onClose]);
 

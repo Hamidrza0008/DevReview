@@ -127,9 +127,11 @@ export default function ExploreProjects() {
       current.map((p) => {
         if (p._id === projectId) {
           const isCurrentlyLiked = p.isLiked;
+          const currentCount = getProjectLikesCount(p);
           return {
             ...p,
             isLiked: !isCurrentlyLiked,
+            likesCount: Math.max(0, currentCount + (isCurrentlyLiked ? -1 : 1)),
             likes: isCurrentlyLiked
               ? (p.likes || []).slice(0, -1)
               : [...(p.likes || []), "temp-like"],

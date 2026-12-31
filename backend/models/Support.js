@@ -12,6 +12,7 @@ const supportRequestSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
 
     email: {
@@ -31,12 +32,14 @@ const supportRequestSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 200,
     },
 
     message: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 5000,
     },
 
     status: {

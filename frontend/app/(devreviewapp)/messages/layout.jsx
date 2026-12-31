@@ -2,7 +2,7 @@ import MessagesLayoutWrapper from "@/Components/DevReviewLayout/chat/MessagesLay
 
 export default function MessagesLayout({ children }) {
   return (
-    <div className="h-[calc(100dvh-7.5rem)] md:h-screen p-0">
+    <div className="h-[calc(100dvh-8.5rem)] md:h-screen p-0">
       <div className="h-full bg-surface overflow-hidden">
         <MessagesLayoutWrapper>{children}</MessagesLayoutWrapper>
       </div>

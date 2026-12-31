@@ -135,9 +135,11 @@ export default function UserProfile() {
         if (p._id === projectId) {
           const hasLiked =
             p.isLiked || (p.likes && p.likes.includes(authUser?._id));
+          const currentCount = getProjectLikesCount(p);
           return {
             ...p,
             isLiked: !hasLiked,
+            likesCount: Math.max(0, currentCount + (hasLiked ? -1 : 1)),
             likes: hasLiked
               ? (p.likes || []).filter(
                   (id) => id !== authUser?._id && id !== "temp-like"
@@ -376,7 +378,7 @@ export default function UserProfile() {
           </div>
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4">
-            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0 flex-1">
               <Image
                 src={avatarSrc}
                 alt={user.name || "Developer"}
@@ -385,7 +387,7 @@ export default function UserProfile() {
                 className="w-20 h-20 rounded-full object-cover ring-2 ring-surface border border-line shrink-0"
               />
 
-              <div className="space-y-1.5 min-w-0">
+              <div className="space-y-1.5 min-w-0 w-full">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
                     {user.name}
@@ -498,7 +500,7 @@ export default function UserProfile() {
           <button
             type="button"
             onClick={() => setActiveTab("projects")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               activeTab === "projects"
                 ? "bg-accent text-accent-ink"
                 : "bg-surface border border-line text-muted hover:text-ink"
@@ -510,7 +512,7 @@ export default function UserProfile() {
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               activeTab === "activity"
                 ? "bg-accent text-accent-ink"
                 : "bg-surface border border-line text-muted hover:text-ink"
@@ -613,7 +615,11 @@ export default function UserProfile() {
                         className="flex items-center justify-between gap-3 py-2 border-b border-line last:border-b-0 text-xs"
                       >
                         <span className="text-ink">
-                          {item.message || item.title || "Community activity"}
+                          {item.type === "project"
+                            ? `Published project "${item.project?.title || "Untitled"}"`
+                            : item.type === "review"
+                              ? `Reviewed "${item.project?.title || "a project"}"${item.rating ? ` (${item.rating}★)` : ""}`
+                              : item.message || item.title || "Community activity"}
                         </span>
                         {item.createdAt && (
                           <span className="text-muted tabular-nums shrink-0">

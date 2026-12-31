@@ -163,25 +163,25 @@ export default function Leaderboard() {
   const communityStatCards = [
     {
       label: "Total Users",
-      value: stats?.totalUsers ?? leaderboardData.length,
+      value: stats?.developers ?? stats?.totalUsers ?? leaderboardData.length,
       icon: Users2,
       style: "bg-accent-soft text-accent",
     },
     {
       label: "Projects",
-      value: stats?.totalProjects ?? 0,
+      value: stats?.projects ?? stats?.totalProjects ?? 0,
       icon: FolderGit2,
       style: "bg-info/15 text-info",
     },
     {
       label: "Reviews",
-      value: stats?.totalReviews ?? 0,
+      value: stats?.reviews ?? stats?.totalReviews ?? 0,
       icon: MessageSquare,
       style: "bg-star/15 text-star",
     },
     {
       label: "Likes",
-      value: stats?.totalLikes ?? 0,
+      value: stats?.likes ?? stats?.totalLikes ?? 0,
       icon: Heart,
       style: "bg-like/10 text-like",
     },
@@ -351,7 +351,7 @@ export default function Leaderboard() {
 
                 {pagination && (
                   <span className="text-xs text-muted tabular-nums pr-1">
-                    Page {pagination.page || page} of {pagination.totalPages || 1}
+                    Page {pagination.page || page} of {pagination.totalPages ?? pagination.pages ?? 1}
                   </span>
                 )}
               </div>
@@ -418,11 +418,16 @@ export default function Leaderboard() {
                               <p className="text-xs font-semibold text-ink truncate">
                                 {userName}
                               </p>
-                              {username && (
-                                <p className="text-[11px] text-muted truncate">
-                                  @{username}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {username && (
+                                  <p className="text-[11px] text-muted truncate">
+                                    @{username}
+                                  </p>
+                                )}
+                                <span className="sm:hidden text-[11px] font-semibold text-accent tabular-nums shrink-0">
+                                  {username ? `· ${dev.score ?? 0} pts` : `${dev.score ?? 0} pts`}
+                                </span>
+                              </div>
                             </div>
                           </div>
 
@@ -451,7 +456,7 @@ export default function Leaderboard() {
               )}
 
               {/* Pagination */}
-              {pagination && pagination.totalPages > 1 && (
+              {pagination && (pagination.totalPages ?? pagination.pages ?? 0) > 1 && (
                 <div className="flex items-center justify-between bg-surface border border-line rounded-2xl px-4 py-3">
                   <button
                     type="button"
@@ -463,11 +468,11 @@ export default function Leaderboard() {
                     <span>Previous</span>
                   </button>
                   <span className="text-xs text-muted tabular-nums">
-                    Page {page} of {pagination.totalPages}
+                    Page {page} of {pagination.totalPages ?? pagination.pages}
                   </span>
                   <button
                     type="button"
-                    disabled={page >= pagination.totalPages}
+                    disabled={page >= (pagination.totalPages ?? pagination.pages)}
                     onClick={() => setPage((p) => p + 1)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-page text-xs font-medium text-ink disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   >

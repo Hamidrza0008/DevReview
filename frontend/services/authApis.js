@@ -56,6 +56,35 @@ export const verifyOTP = async (dataPayload) => {
     }
 };
 
+export const resendOTP = async (dataPayload) => {
+    try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/resend-otp`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataPayload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            return {
+                success: false,
+                message: data?.message || "Failed to resend verification code. Please try again.",
+                ...data
+            };
+        }
+
+        return data;
+    } catch (error) {
+        return {
+            success: false,
+            message: error.message || "Network error. Please try again."
+        };
+    }
+};
+
 export const login = async (dataPayload) => {
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
