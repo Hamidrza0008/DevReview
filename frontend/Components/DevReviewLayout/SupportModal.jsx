@@ -44,6 +44,7 @@ export default function SupportModal({ isOpen, onClose, user }) {
   useEffect(() => {
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     
     const modal = modalRef.current;
@@ -79,7 +80,7 @@ export default function SupportModal({ isOpen, onClose, user }) {
     
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       if (previousFocusRef.current) {
         previousFocusRef.current.focus();
