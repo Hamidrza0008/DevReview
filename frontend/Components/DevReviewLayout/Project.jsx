@@ -145,7 +145,24 @@ export default function SingleProject() {
   const refreshReviews = async () => {
     try {
       const res = await getReviews(id);
-      if (res?.reviews) setReviews(res.reviews);
+      if (res?.reviews) {
+        const nextReviews = res.reviews;
+        setReviews(nextReviews);
+        const nextAvg =
+          nextReviews.length > 0
+            ? nextReviews.reduce((acc, curr) => acc + (curr.rating || 0), 0) /
+              nextReviews.length
+            : 0;
+        setProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                reviewsCount: nextReviews.length,
+                averageRating: nextAvg,
+              }
+            : prev
+        );
+      }
     } catch {
       // silent
     }
@@ -160,11 +177,11 @@ export default function SingleProject() {
 
     try {
       const res = await toggleLikes(id);
-      if (!res?.success) throw new Error("Toggle failed");
-    } catch {
+      if (!res?.success) throw new Error(res?.message || "Action failed. Please try again.");
+    } catch (err) {
       setLiked(previousLiked);
       setLikesCount(previousCount);
-      showToast("error", "Action failed. Please try again.");
+      showToast("error", err?.message || "Action failed. Please try again.");
     }
   };
 
@@ -174,10 +191,10 @@ export default function SingleProject() {
 
     try {
       const res = await toggleSaveProject(id);
-      if (!res?.success) throw new Error("Toggle failed");
-    } catch {
+      if (!res?.success) throw new Error(res?.message || "Action failed. Please try again.");
+    } catch (err) {
       setBookmarked(previousBookmarked);
-      showToast("error", "Action failed. Please try again.");
+      showToast("error", err?.message || "Action failed. Please try again.");
     }
   };
 
