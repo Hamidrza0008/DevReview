@@ -439,8 +439,22 @@ const deleteProject = async (req, res) => {
             });
         }
 
+        const projectReviews = await Reviews.find({ project: id }).select("user");
+        const likeCount = Array.isArray(project.likes) ? project.likes.length : 0;
+
         await project.deleteOne();
         await removeRankingPoints(project.owner, "CREATE_PROJECT");
+
+        for (let i = 0; i < likeCount; i += 1) {
+            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
+        }
+
+        for (const rev of projectReviews) {
+            if (rev.user) {
+                await removeRankingPoints(rev.user, "GIVE_REVIEW");
+            }
+            await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
+        }
 
         await Reviews.deleteMany({ project: id });
 
