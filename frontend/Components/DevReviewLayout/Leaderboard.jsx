@@ -418,11 +418,16 @@ export default function Leaderboard() {
                               <p className="text-xs font-semibold text-ink truncate">
                                 {userName}
                               </p>
-                              {username && (
-                                <p className="text-[11px] text-muted truncate">
-                                  @{username}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {username && (
+                                  <p className="text-[11px] text-muted truncate">
+                                    @{username}
+                                  </p>
+                                )}
+                                <span className="sm:hidden text-[11px] font-semibold text-accent tabular-nums shrink-0">
+                                  {username ? `· ${dev.score ?? 0} pts` : `${dev.score ?? 0} pts`}
+                                </span>
+                              </div>
                             </div>
                           </div>
 
