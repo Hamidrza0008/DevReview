@@ -84,7 +84,7 @@ export default function Login() {
           </p>
         </div>
 
-        <GoogleButton />
+        <GoogleButton onError={setError} />
 
         <div className="relative flex items-center py-1">
           <div className="flex-1 border-t border-line" />
