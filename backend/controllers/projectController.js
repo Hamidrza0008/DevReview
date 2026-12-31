@@ -41,7 +41,7 @@ const createProjects = async (req, res) => {
 
         await addRankingPoints(userId, "CREATE_PROJECT");
 
-        return res.status(200).json({
+        return res.status(201).json({
             success: true,
             message: "Project Created Successfully",
             project
