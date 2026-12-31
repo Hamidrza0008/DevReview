@@ -135,9 +135,11 @@ export default function UserProfile() {
         if (p._id === projectId) {
           const hasLiked =
             p.isLiked || (p.likes && p.likes.includes(authUser?._id));
+          const currentCount = getProjectLikesCount(p);
           return {
             ...p,
             isLiked: !hasLiked,
+            likesCount: Math.max(0, currentCount + (hasLiked ? -1 : 1)),
             likes: hasLiked
               ? (p.likes || []).filter(
                   (id) => id !== authUser?._id && id !== "temp-like"
