@@ -69,7 +69,11 @@ export default function Community() {
         getLeaderboard(1, 5),
       ]);
 
-      if (statsRes.status === "fulfilled" && statsRes.value?.success) {
+      const statsOk = statsRes.status === "fulfilled" && statsRes.value?.success;
+      const projectsOk = projectsRes.status === "fulfilled" && projectsRes.value?.projects;
+      const leaderboardOk = leaderboardRes.status === "fulfilled" && leaderboardRes.value?.success;
+
+      if (statsOk) {
         setStats({
           developers: statsRes.value.developers ?? 0,
           projects: statsRes.value.projects ?? 0,
@@ -78,12 +82,16 @@ export default function Community() {
         });
       }
 
-      if (projectsRes.status === "fulfilled" && projectsRes.value?.projects) {
+      if (projectsOk) {
         setProjects(projectsRes.value.projects);
       }
 
-      if (leaderboardRes.status === "fulfilled" && leaderboardRes.value?.success) {
+      if (leaderboardOk) {
         setContributors(leaderboardRes.value.data || []);
+      }
+
+      if (!statsOk && !projectsOk && !leaderboardOk) {
+        setError("Failed to load community data.");
       }
     } catch {
       setError("Failed to load community data.");
