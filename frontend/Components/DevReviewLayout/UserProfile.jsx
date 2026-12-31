@@ -498,7 +498,7 @@ export default function UserProfile() {
           <button
             type="button"
             onClick={() => setActiveTab("projects")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               activeTab === "projects"
                 ? "bg-accent text-accent-ink"
                 : "bg-surface border border-line text-muted hover:text-ink"
@@ -510,7 +510,7 @@ export default function UserProfile() {
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               activeTab === "activity"
                 ? "bg-accent text-accent-ink"
                 : "bg-surface border border-line text-muted hover:text-ink"
