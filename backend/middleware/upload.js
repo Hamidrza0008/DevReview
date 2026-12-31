@@ -1,13 +1,14 @@
+const crypto = require("crypto");
 const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cloudinary = require("../config/cloudinary");
 
 const storage = new CloudinaryStorage({
   cloudinary,
-  params: async (req, file) => ({
+  params: async () => ({
     folder: "devreview",
     allowed_formats: ["jpg", "jpeg", "png", "webp"],
-    public_id: `${Date.now()}-${file.originalname.split(".")[0]}`,
+    public_id: `${Date.now()}-${crypto.randomBytes(8).toString("hex")}`,
   }),
 });
 
