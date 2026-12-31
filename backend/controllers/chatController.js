@@ -51,17 +51,38 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        const sortedParticipants = [senderId, receiverId].sort();
+        const sortedParticipants = [senderId, receiverId].map(String).sort();
+        const participantsKey = sortedParticipants.join(":");
 
         let conversation = await Conversation.findOne({
-            participants: { $all: sortedParticipants },
-            $expr: { $eq: [{ $size: "$participants" }, 2] },
+            $or: [
+                { participantsKey },
+                {
+                    participants: { $all: sortedParticipants },
+                    $expr: { $eq: [{ $size: "$participants" }, 2] },
+                },
+            ],
         });
 
         if (!conversation) {
-            conversation = await Conversation.create({
-                participants: sortedParticipants,
-            });
+            try {
+                conversation = await Conversation.findOneAndUpdate(
+                    { participantsKey },
+                    {
+                        $setOnInsert: {
+                            participants: sortedParticipants,
+                            participantsKey,
+                        },
+                    },
+                    { upsert: true, new: true }
+                );
+            } catch (err) {
+                if (err?.code === 11000) {
+                    conversation = await Conversation.findOne({ participantsKey });
+                } else {
+                    throw err;
+                }
+            }
         }
 
         const message = await Message.create({
