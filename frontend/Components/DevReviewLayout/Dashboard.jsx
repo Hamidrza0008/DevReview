@@ -167,7 +167,7 @@ export default function Dashboard() {
                     className={
                       showProfileCompletion
                         ? "md:col-span-2 lg:col-span-5"
-                        : "lg:col-span-8"
+                        : "md:col-span-2 lg:col-span-8"
                     }
                   >
                     <FeaturedProjectCard projects={projects} />
