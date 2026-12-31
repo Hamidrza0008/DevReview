@@ -134,8 +134,17 @@ const verifyOTP = async (req, res) => {
             })
         }
 
-        if (typeof otp !== "string" || otp.length !== otpRecord.otp.length ||
-            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))) {
+        if (typeof otp !== "string") {
+            return res.status(400).json({
+                message: "Invalid OTP"
+            })
+        }
+        const expectedOtpBuf = Buffer.from(otpRecord.otp);
+        const actualOtpBuf = Buffer.from(otp);
+        if (
+            expectedOtpBuf.length !== actualOtpBuf.length ||
+            !crypto.timingSafeEqual(expectedOtpBuf, actualOtpBuf)
+        ) {
             return res.status(400).json({
                 message: "Invalid OTP"
             })
@@ -422,9 +431,11 @@ const resetPassword = async (req, res) => {
             })
         }
 
+        const expectedResetOtpBuf = Buffer.from(otpRecord.otp);
+        const actualResetOtpBuf = Buffer.from(otp);
         if (
-            otp.length !== otpRecord.otp.length ||
-            !crypto.timingSafeEqual(Buffer.from(otpRecord.otp), Buffer.from(otp))
+            expectedResetOtpBuf.length !== actualResetOtpBuf.length ||
+            !crypto.timingSafeEqual(expectedResetOtpBuf, actualResetOtpBuf)
         ) {
             return res.status(400).json({
                 message: "OTP Not Found Or Invalid OTP"
