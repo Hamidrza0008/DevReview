@@ -303,9 +303,6 @@ const getCurrentUserReview = async (req, res) => {
 
         const hasMoreGiven = givenReviews.length > limit;
         if (hasMoreGiven) givenReviews.pop();
-        const nextCursor = hasMoreGiven && givenReviews.length > 0
-            ? givenReviews[givenReviews.length - 1]._id.toString()
-            : null;
 
         // 3. Total counts for stats (using aggregation)
         const [givenCountResult, receivedCountResult] = await Promise.all([
@@ -330,6 +327,14 @@ const getCurrentUserReview = async (req, res) => {
 
         const hasMoreReceived = receivedReviews.length > limit;
         if (hasMoreReceived) receivedReviews.pop();
+
+        const givenCursor = hasMoreGiven && givenReviews.length > 0
+            ? givenReviews[givenReviews.length - 1]._id.toString()
+            : null;
+        const receivedCursor = hasMoreReceived && receivedReviews.length > 0
+            ? receivedReviews[receivedReviews.length - 1]._id.toString()
+            : null;
+        const nextCursor = givenCursor || receivedCursor;
 
         // 5. Likes Details
         const projectLikes = projects.map(project => ({
