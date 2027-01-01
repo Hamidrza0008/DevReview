@@ -166,7 +166,7 @@ export default function VerifyOtp() {
 
           <button
             type="submit"
-            disabled={isLoading || otp.length < 4}
+            disabled={isLoading || otp.length < 6}
             className="w-full h-10 rounded-xl bg-accent text-accent-ink text-xs font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
           >
             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}

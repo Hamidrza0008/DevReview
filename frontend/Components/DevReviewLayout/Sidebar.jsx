@@ -174,6 +174,8 @@ function PromoCard({ onNavigate }) {
 
 function ProfileFooter({ onNavigate, forceExpanded = false }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isSettingsActive = pathname?.startsWith("/settings");
   const { user, logout } = useAuth();
   const { collapsed: sidebarCollapsed } = useSidebar();
   const collapsed = forceExpanded ? false : sidebarCollapsed;
@@ -218,7 +220,12 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
           }}
           title="Settings"
           aria-label="Settings"
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36] transition-colors cursor-pointer"
+          aria-current={isSettingsActive ? "page" : undefined}
+          className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+            isSettingsActive
+              ? "bg-accent/15 text-accent"
+              : "text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36]"
+          }`}
         >
           <Settings className="w-4 h-4" strokeWidth={1.75} />
         </button>
@@ -277,7 +284,12 @@ function ProfileFooter({ onNavigate, forceExpanded = false }) {
             }}
             title="Account Settings"
             aria-label="Account Settings"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36] transition-colors cursor-pointer"
+            aria-current={isSettingsActive ? "page" : undefined}
+            className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+              isSettingsActive
+                ? "bg-accent/15 text-accent"
+                : "text-muted dark:text-[#82A6B3] hover:text-ink dark:hover:text-white hover:bg-surface-2 dark:hover:bg-[#102B36]"
+            }`}
           >
             <Settings className="w-4 h-4" strokeWidth={1.75} />
           </button>

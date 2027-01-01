@@ -16,12 +16,20 @@ export default function NotFound() {
         <p className="text-sm text-muted mb-6">
           The page you&apos;re looking for doesn&apos;t exist or has been moved.
         </p>
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center px-5 py-2.5 bg-accent text-accent-ink text-sm font-bold rounded-xl hover:brightness-110 transition-colors"
-        >
-          Go to Dashboard
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center px-5 py-2.5 bg-surface border border-line text-ink text-sm font-bold rounded-xl hover:border-accent/40 transition-colors"
+          >
+            Back to Home
+          </Link>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center px-5 py-2.5 bg-accent text-accent-ink text-sm font-bold rounded-xl hover:brightness-110 transition-colors"
+          >
+            Go to Dashboard
+          </Link>
+        </div>
       </div>
     </div>
   );

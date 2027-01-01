@@ -366,11 +366,12 @@ export default function EditProject() {
             className="lg:col-span-8 bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-5"
           >
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="edit-project-title" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Project Title</span>
               </label>
               <input
+                id="edit-project-title"
                 type="text"
                 name="title"
                 value={formData.title}
@@ -385,11 +386,12 @@ export default function EditProject() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="edit-project-description" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Description</span>
               </label>
               <textarea
+                id="edit-project-description"
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
@@ -404,12 +406,13 @@ export default function EditProject() {
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="edit-project-tech" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Code2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Tech Stack</span>
               </label>
               <div className="flex gap-2">
                 <input
+                  id="edit-project-tech"
                   type="text"
                   value={techInput}
                   onChange={(e) => setTechInput(e.target.value)}
@@ -454,11 +457,12 @@ export default function EditProject() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <label htmlFor="edit-project-thumbnail" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <ImageIcon className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span>Thumbnail URL</span>
               </label>
               <input
+                id="edit-project-thumbnail"
                 type="url"
                 name="thumbnail"
                 value={formData.thumbnail}
@@ -475,11 +479,12 @@ export default function EditProject() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="edit-project-github" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <GitBranch className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>GitHub Repository URL</span>
                 </label>
                 <input
+                  id="edit-project-github"
                   type="url"
                   name="githubUrl"
                   value={formData.githubUrl}
@@ -494,11 +499,12 @@ export default function EditProject() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <label htmlFor="edit-project-live" className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <Globe className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   <span>Live Demo URL</span>
                 </label>
                 <input
+                  id="edit-project-live"
                   type="url"
                   name="liveUrl"
                   value={formData.liveUrl}

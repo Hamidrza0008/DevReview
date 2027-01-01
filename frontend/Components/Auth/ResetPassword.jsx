@@ -46,6 +46,11 @@ export default function ResetPassword() {
       return;
     }
 
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setError("Please enter a valid 6-digit OTP code.");
+      return;
+    }
+
     if (newpassword.length < 8) {
       setError("Password must be at least 8 characters long.");
       return;

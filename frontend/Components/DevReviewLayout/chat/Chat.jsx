@@ -48,6 +48,12 @@ export default function Chat({ receiverId, conversationId }) {
   const topSentinelRef = useRef(null);
   const isLoadingMoreRef = useRef(false);
   const preserveScrollRef = useRef(false);
+  const activeConversationIdRef = useRef(conversationId);
+
+  useEffect(() => {
+    activeConversationIdRef.current = conversationId;
+    isLoadingMoreRef.current = false;
+  }, [conversationId]);
 
   const adjustTextareaHeight = useCallback(() => {
     const textarea = textareaRef.current;
@@ -172,6 +178,7 @@ export default function Chat({ receiverId, conversationId }) {
   const loadOlderMessages = useCallback(async () => {
     if (isLoadingMoreRef.current || !hasMore || !conversationId) return;
 
+    const requestConversationId = conversationId;
     isLoadingMoreRef.current = true;
     setLoadingMore(true);
 
@@ -179,10 +186,14 @@ export default function Chat({ receiverId, conversationId }) {
     const cursor = oldestMessage?._id;
 
     try {
-      const res = await getMessagesApi(conversationId, {
+      const res = await getMessagesApi(requestConversationId, {
         limit: PAGE_SIZE,
         before: cursor,
       });
+
+      if (activeConversationIdRef.current !== requestConversationId) {
+        return;
+      }
 
       if (res?.success && res.data) {
         const { messages: olderMessages, hasMore: more } = res.data;
@@ -213,10 +224,14 @@ export default function Chat({ receiverId, conversationId }) {
         setHasMore(more);
       }
     } catch {
-      setError("Failed to load older messages.");
+      if (activeConversationIdRef.current === requestConversationId) {
+        setError("Failed to load older messages.");
+      }
     } finally {
-      setLoadingMore(false);
-      isLoadingMoreRef.current = false;
+      if (activeConversationIdRef.current === requestConversationId) {
+        setLoadingMore(false);
+        isLoadingMoreRef.current = false;
+      }
     }
   }, [conversationId, messages, hasMore]);
 
