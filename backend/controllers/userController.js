@@ -160,7 +160,7 @@ const getFollowers = async (req, res) => {
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findOne({ username: normalizedUsername });
+        const user = await Users.findOne({ username: normalizedUsername }).select("followers");
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -174,7 +174,10 @@ const getFollowers = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = followerIds.findIndex((id) => id.toString() === before);
-            followerIds = beforeIndex !== -1 ? followerIds.slice(beforeIndex + 1) : [];
+            if (beforeIndex === -1) {
+                return res.status(400).json({ success: false, message: "Invalid or expired cursor" });
+            }
+            followerIds = followerIds.slice(beforeIndex + 1);
         }
 
         const pageIds = followerIds.slice(0, limit + 1);
@@ -213,7 +216,7 @@ const getFollowing = async (req, res) => {
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findOne({ username: normalizedUsername });
+        const user = await Users.findOne({ username: normalizedUsername }).select("following");
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -227,7 +230,10 @@ const getFollowing = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = followingIds.findIndex((id) => id.toString() === before);
-            followingIds = beforeIndex !== -1 ? followingIds.slice(beforeIndex + 1) : [];
+            if (beforeIndex === -1) {
+                return res.status(400).json({ success: false, message: "Invalid or expired cursor" });
+            }
+            followingIds = followingIds.slice(beforeIndex + 1);
         }
 
         const pageIds = followingIds.slice(0, limit + 1);
