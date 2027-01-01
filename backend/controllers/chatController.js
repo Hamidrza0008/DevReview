@@ -397,6 +397,62 @@ const getUserById = async (req, res) => {
     }
 };
 
+const editMessage = async (req, res) => {
+    try {
+        const { messageId } = req.params;
+        const { text } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(messageId)) {
+            return res.status(400).json({ success: false, message: "Invalid message ID" });
+        }
+        if (typeof text !== "string" || !text.trim() || text.trim().length > 5000) {
+            return res.status(400).json({ success: false, message: "Message text must be 1-5000 characters" });
+        }
+        const message = await Message.findOneAndUpdate(
+            { _id: messageId, sender: req.user.id },
+            { $set: { text: text.trim(), isEdited: true } },
+            { new: true }
+        );
+        if (!message) {
+            return res.status(404).json({ success: false, message: "Message not found or unauthorized" });
+        }
+        const latest = await Message.findOne({ conversationId: message.conversationId }).sort({ createdAt: -1 });
+        if (latest && latest._id.toString() === message._id.toString()) {
+            await Conversation.findByIdAndUpdate(message.conversationId, {
+                $set: { lastMessage: message.text },
+            });
+        }
+        return res.status(200).json({ success: true, data: message });
+    } catch (error) {
+        console.error("Edit message error:", error);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+};
+
+const deleteMessage = async (req, res) => {
+    try {
+        const { messageId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(messageId)) {
+            return res.status(400).json({ success: false, message: "Invalid message ID" });
+        }
+        const deleted = await Message.findOneAndDelete({ _id: messageId, sender: req.user.id });
+        if (!deleted) {
+            return res.status(404).json({ success: false, message: "Message not found or unauthorized" });
+        }
+        const latest = await Message.findOne({ conversationId: deleted.conversationId }).sort({ createdAt: -1 });
+        await Conversation.findByIdAndUpdate(deleted.conversationId, {
+            $set: {
+                lastMessage: latest ? latest.text : "",
+                lastMessageSender: latest ? latest.sender : null,
+                lastMessageAt: latest ? latest.createdAt : deleted.createdAt,
+            },
+        });
+        return res.status(200).json({ success: true });
+    } catch (error) {
+        console.error("Delete message error:", error);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+};
+
 module.exports = {
     sendMessage,
     getConversations,
@@ -404,4 +460,6 @@ module.exports = {
     getUnreadCount,
     markAsRead,
     getUserById,
+    editMessage,
+    deleteMessage,
 };
