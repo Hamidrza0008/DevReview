@@ -586,6 +586,12 @@ export default function Community() {
                           onClick={() => username && router.push(`/users/${username}`)}
                           role={username ? "button" : undefined}
                           tabIndex={username ? 0 : undefined}
+                          onKeyDown={(e) => {
+                            if (username && (e.key === "Enter" || e.key === " ")) {
+                              e.preventDefault();
+                              router.push(`/users/${username}`);
+                            }
+                          }}
                           className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-surface-2 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
