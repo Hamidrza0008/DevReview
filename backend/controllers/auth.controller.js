@@ -374,7 +374,7 @@ const forgotPassword = async (req, res) => {
 
         const user = await Users.findOne({ email: normalizedEmail });
 
-        if (user) {
+        if (user && user.authProvider === "local") {
             const otp = crypto.randomInt(100000, 999999).toString();
             const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
@@ -463,10 +463,18 @@ const resetPassword = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(newpassword, 10);
 
-        await Users.findOneAndUpdate(
-            { email: normalizedEmail },
-            { password: hashedPassword }
-        )
+        const updatedUser = await Users.findOneAndUpdate(
+            { email: normalizedEmail, authProvider: "local" },
+            { password: hashedPassword, isVerified: true },
+            { new: true }
+        );
+
+        if (!updatedUser) {
+            return res.status(400).json({
+                message: "Password reset is only available for email and password accounts",
+                success: false,
+            });
+        }
 
         await OTP.findOneAndDelete({
             email: normalizedEmail,
