@@ -276,31 +276,18 @@ const getUnreadCount = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        const result = await Message.aggregate([
-            {
-                $match: {
-                    isRead: false,
-                    sender: { $ne: new mongoose.Types.ObjectId(userId) },
-                },
-            },
-            {
-                $lookup: {
-                    from: "conversations",
-                    localField: "conversationId",
-                    foreignField: "_id",
-                    as: "conversation",
-                },
-            },
-            { $unwind: "$conversation" },
-            {
-                $match: {
-                    "conversation.participants": new mongoose.Types.ObjectId(userId),
-                },
-            },
-            { $count: "total" },
-        ]);
+        const conversations = await Conversation.find({
+            participants: userId,
+        }).select("_id");
 
-        const totalUnread = result.length > 0 ? result[0].total : 0;
+        const convIds = conversations.map((c) => c._id);
+        const totalUnread = convIds.length
+            ? await Message.countDocuments({
+                conversationId: { $in: convIds },
+                isRead: false,
+                sender: { $ne: userId },
+            })
+            : 0;
 
         return res.status(200).json({
             success: true,
