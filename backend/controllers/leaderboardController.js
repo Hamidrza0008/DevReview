@@ -70,7 +70,10 @@ const getMyRanking = async (req, res) => {
         }
 
         const rank = await Leaderboard.countDocuments({
-            score: { $gt: leaderboard.score },
+            $or: [
+                { score: { $gt: leaderboard.score } },
+                { score: leaderboard.score, _id: { $lt: leaderboard._id } },
+            ],
         }) + 1;
 
         return res.status(200).json({
@@ -130,7 +133,10 @@ const getUserRanking = async (req, res) => {
         }
 
         const rank = await Leaderboard.countDocuments({
-            score: { $gt: leaderboard.score },
+            $or: [
+                { score: { $gt: leaderboard.score } },
+                { score: leaderboard.score, _id: { $lt: leaderboard._id } },
+            ],
         }) + 1;
 
         return res.status(200).json({
