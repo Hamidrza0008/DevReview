@@ -58,7 +58,7 @@ export default function MyProjectCard({ project, onLike }) {
       <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
         <div className="space-y-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink truncate group-hover:text-accent transition-colors">
+            <h3 className="min-w-0 flex-1 text-sm font-semibold text-ink truncate group-hover:text-accent transition-colors">
               {project.title}
             </h3>
 
