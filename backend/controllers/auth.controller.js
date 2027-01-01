@@ -746,8 +746,8 @@ const changePassword = async (req, res) => {
         }
 
         const user = await Users.findById(req.user.id).select("+password authProvider");
-        if (!user || user.authProvider !== "local" || !user.password) {
-            return res.status(400).json({ success: false, message: "Password changes are only available for email and password accounts" });
+        if (!user || !user.password) {
+            return res.status(400).json({ success: false, message: "Password changes are only available for accounts with a password" });
         }
 
         const matches = await bcrypt.compare(currentPassword, user.password);
