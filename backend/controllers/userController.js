@@ -266,10 +266,12 @@ const getFollowing = async (req, res) => {
     }
 }
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getAllUsers = async (req, res) => {
 
     try {
-        const { limit: limitStr, before } = req.query;
+        const { limit: limitStr, before, search, skill } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const query = { _id: { $ne: req.user.id } };
@@ -278,6 +280,13 @@ const getAllUsers = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             query._id = { $ne: req.user.id, $lt: new mongoose.Types.ObjectId(before) };
+        }
+        if (typeof search === "string" && search.trim()) {
+            const rx = new RegExp(escapeRegex(search.trim()), "i");
+            query.$or = [{ name: rx }, { username: rx }, { role: rx }];
+        }
+        if (typeof skill === "string" && skill.trim()) {
+            query.skills = new RegExp(`^${escapeRegex(skill.trim())}$`, "i");
         }
 
         const users = await Users.find(query)
