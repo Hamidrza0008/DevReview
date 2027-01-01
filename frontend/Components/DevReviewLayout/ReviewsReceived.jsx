@@ -97,7 +97,24 @@ export default function ReviewsDashboard() {
         r._id === reviewId ? { ...r, isRead: true } : r
       ),
     }));
-    await markReviewAsReadApi(reviewId);
+    try {
+      const res = await markReviewAsReadApi(reviewId);
+      if (!res?.success) {
+        setData((prev) => ({
+          ...prev,
+          receivedReviews: prev.receivedReviews.map((r) =>
+            r._id === reviewId ? { ...r, isRead: false } : r
+          ),
+        }));
+      }
+    } catch {
+      setData((prev) => ({
+        ...prev,
+        receivedReviews: prev.receivedReviews.map((r) =>
+          r._id === reviewId ? { ...r, isRead: false } : r
+        ),
+      }));
+    }
   };
 
   const visibleReviews = useMemo(() => {
