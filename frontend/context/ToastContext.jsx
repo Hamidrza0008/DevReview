@@ -38,8 +38,8 @@ export const ToastProvider = ({ children }) => {
                 toast.type === "success"
                   ? "bg-accent-soft/95 border-accent/30 text-accent"
                   : toast.type === "warning"
-                  ? "bg-star/10 border-star/30 text-star"
-                  : "bg-danger/10 border-danger/30 text-danger"
+                  ? "bg-surface/95 border-star/40 text-star"
+                  : "bg-surface/95 border-danger/40 text-danger"
               }`}
             >
               {toast.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0" />}
