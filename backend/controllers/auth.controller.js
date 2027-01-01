@@ -311,24 +311,38 @@ const googleAuth = async (req, res) => {
         let user = await Users.findOne({ $or: [{ googleId }, { email }] });
 
         if (!user) {
-            const base = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "") || "user";
+            let base = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "");
+            if (base.length < 3) base = `${base}user`.slice(0, 4);
+            base = base.slice(0, 20);
+
             let finalUsername = base;
             let suffix = 0;
 
-            while (await Users.findOne({ username: finalUsername })) {
-                suffix += 1;
-                finalUsername = `${base}${suffix}`;
+            for (let attempt = 0; attempt < 5; attempt += 1) {
+                while (await Users.findOne({ username: finalUsername })) {
+                    suffix += 1;
+                    finalUsername = `${base}${suffix}`.slice(0, 30);
+                }
+                try {
+                    user = await Users.create({
+                        name,
+                        username: finalUsername,
+                        email,
+                        googleId,
+                        authProvider: "google",
+                        profileImage: picture || "",
+                        isVerified: true,
+                    });
+                    break;
+                } catch (createErr) {
+                    if (createErr?.code === 11000 && createErr?.keyPattern?.username && attempt < 4) {
+                        suffix += 1;
+                        finalUsername = `${base}${suffix}_${crypto.randomInt(10, 99)}`.slice(0, 30);
+                        continue;
+                    }
+                    throw createErr;
+                }
             }
-
-            user = await Users.create({
-                name,
-                username: finalUsername,
-                email,
-                googleId,
-                authProvider: "google",
-                profileImage: picture || "",
-                isVerified: true,
-            });
 
             await ensureLeaderboard(user._id);
         } else if (!user.googleId) {
