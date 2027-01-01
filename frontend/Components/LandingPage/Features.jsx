@@ -105,7 +105,7 @@ export default function Features() {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative z-10"
         >
           {featureList.map((item, idx) => (
-            <motion.div variants={itemVariants} key={idx} className="flex flex-col items-center lg:items-start text-center lg:text-left group cursor-pointer">
+            <motion.div variants={itemVariants} key={idx} className="flex flex-col items-center lg:items-start text-center lg:text-left group">
               
 
               <div className="relative flex items-center justify-center w-20 h-20 mb-8 bg-surface border-2 border-line rounded-full shadow-sm group-hover:border-accent/40 group-hover:shadow-accent/20 transition-all duration-500 z-10 overflow-hidden">

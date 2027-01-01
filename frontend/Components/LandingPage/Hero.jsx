@@ -181,8 +181,8 @@ export default function Hero() {
 
 
             <div className="flex items-center gap-5 text-[12px] font-semibold text-muted pt-1">
-              <span className="flex items-center gap-1.5 cursor-pointer hover:text-ink transition-colors">💬 12 Reviews</span>
-              <span className="flex items-center gap-1.5 cursor-pointer hover:text-ink transition-colors">❤️ 24 Likes</span>
+              <span className="flex items-center gap-1.5">💬 12 Reviews</span>
+              <span className="flex items-center gap-1.5">❤️ 24 Likes</span>
             </div>
           </motion.div>
 
