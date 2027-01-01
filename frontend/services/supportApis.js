@@ -1,29 +1,10 @@
-export const supportRequestsApi = async (formData) => {
-  try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/support`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+import { apiFetch } from "./apiClient";
 
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      return {
-        success: false,
-        message: data?.message || "Unable to send your support request",
-        ...data,
-      };
-    }
-
-    return data;
-  } catch (error) {
-    return {
-      success: false,
-      message: error.message || "Unable to send your support request",
-    };
-  }
-};
+export const supportRequestsApi = (formData, opts) =>
+  apiFetch("/support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formData),
+    fallbackError: "Unable to send your support request",
+    ...opts,
+  });

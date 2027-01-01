@@ -25,6 +25,7 @@ import {
   Globe,
   ArrowRight,
   ChevronRight,
+  Share2,
   User as UserIcon,
 } from "lucide-react";
 import { getProjectById } from "@/services/getProjectByIdApi";
@@ -929,6 +930,22 @@ export default function SingleProject() {
                   strokeWidth={1.75}
                 />
                 <span>{liked ? "Liked Project" : "Like Project"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    showToast("success", "Project link copied!");
+                  } catch {
+                    showToast("error", "Could not copy link.");
+                  }
+                }}
+                className="w-full h-9 px-3 rounded-xl border border-line bg-page text-ink hover:border-accent/40 text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>Copy Project Link</span>
               </button>
 
               <button

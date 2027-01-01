@@ -60,6 +60,27 @@ export default function Settings() {
     };
   }, []);
 
+  const hasUnsavedChanges = Boolean(
+    (user &&
+      (profile.username !== (user.username || "") ||
+        profile.portfolioUrl !== (user.portfolioUrl || "") ||
+        preferences.reviewAlerts !== (user.notificationPreferences?.reviewAlerts ?? true) ||
+        preferences.weeklyDigest !== (user.notificationPreferences?.weeklyDigest ?? true))) ||
+      passwords.currentPassword ||
+      passwords.newPassword ||
+      passwords.confirmPassword
+  );
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
   const showMessage = (type, text) => {
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
     setMessage({ type, text });
@@ -332,7 +353,7 @@ export default function Settings() {
         <div className="bg-surface border border-line rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
           {/* Mobile horizontal tabs */}
           <nav
-            className="md:hidden flex border-b border-line bg-page/50 overflow-x-auto no-scrollbar"
+            className="md:hidden flex flex-wrap border-b border-line bg-page/50"
             role="tablist"
             aria-label="Settings sections"
           >

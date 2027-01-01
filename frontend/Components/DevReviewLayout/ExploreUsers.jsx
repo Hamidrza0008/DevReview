@@ -26,7 +26,13 @@ export default function ExploreUsers() {
 
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortBy, setSortBy] = useState("most_projects");
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(searchQuery), 200);
+    return () => clearTimeout(id);
+  }, [searchQuery]);
   const [followLoadingIds, setFollowLoadingIds] = useState({});
 
   const isMountedRef = useRef(true);
@@ -162,7 +168,7 @@ export default function ExploreUsers() {
   };
 
   const filteredDevelopers = useMemo(() => {
-    const query = searchQuery.toLowerCase().trim();
+    const query = debouncedSearch.toLowerCase().trim();
 
     return users
       .filter((dev) => {
@@ -191,7 +197,7 @@ export default function ExploreUsers() {
         }
         return (b.totalProjects ?? b.projects?.length ?? 0) - (a.totalProjects ?? a.projects?.length ?? 0);
       });
-  }, [users, activeTab, searchQuery, sortBy]);
+  }, [users, activeTab, debouncedSearch, sortBy]);
 
   const handleClearAll = () => {
     setActiveTab("all");

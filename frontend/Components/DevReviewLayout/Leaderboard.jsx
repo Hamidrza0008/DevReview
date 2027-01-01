@@ -341,7 +341,7 @@ export default function Leaderboard() {
 
               {/* Sort Tabs */}
               <div className="bg-surface border border-line rounded-2xl p-3 flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {tabs.map((tab) => {
                     const isActive = sortTab === tab.key;
                     return (
