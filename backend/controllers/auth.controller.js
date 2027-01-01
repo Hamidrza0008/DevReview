@@ -1,5 +1,8 @@
 const Users = require("../models/Users");
 const Leaderboard = require("../models/Leaderboard");
+const Projects = require("../models/Projects");
+const Reviews = require("../models/Review");
+const Notification = require("../models/Notification");
 const OTP = require("../models/OTP");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
@@ -819,4 +822,99 @@ const resendOTP = async (req, res) => {
     }
 };
 
-module.exports = { signUp, login, googleAuth, verifyOTP, resendOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword }
+const deleteMe = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const user = await Users.findById(userId).select("+password authProvider");
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
+        if (user.authProvider === "local" && user.password) {
+            const { password } = req.body;
+            if (typeof password !== "string" || !password) {
+                return res.status(400).json({ success: false, message: "Password is required to delete account" });
+            }
+            const ok = await bcrypt.compare(password, user.password);
+            if (!ok) {
+                return res.status(401).json({ success: false, message: "Incorrect password" });
+            }
+        }
+        const userProjects = await Projects.find({ owner: userId }).select("_id");
+        const projectIds = userProjects.map((p) => p._id);
+        await Promise.all([
+            Projects.deleteMany({ owner: userId }),
+            Reviews.deleteMany({ $or: [{ user: userId }, { project: { $in: projectIds } }] }),
+            Notification.deleteMany({ $or: [{ recipient: userId }, { sender: userId }, { project: { $in: projectIds } }] }),
+            Leaderboard.deleteOne({ user: userId }),
+            Users.updateMany({}, { $pull: { followers: userId, following: userId, savedProjects: { $in: projectIds } } }),
+            Users.deleteOne({ _id: userId }),
+        ]);
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        });
+        return res.status(200).json({ success: true, message: "Account deleted successfully" });
+    } catch (error) {
+        console.error("Delete account error:", error);
+        return res.status(500).json({ success: false, message: "Failed to delete account" });
+    }
+};
+
+const requestEmailChange = async (req, res) => {
+    try {
+        const { newEmail } = req.body;
+        const emailError = validateEmail(newEmail);
+        if (emailError) {
+            return res.status(400).json({ success: false, message: emailError });
+        }
+        const normalizedEmail = newEmail.trim().toLowerCase();
+        const existing = await Users.findOne({ email: normalizedEmail }).select("_id");
+        if (existing) {
+            return res.status(409).json({ success: false, message: "Email is already in use" });
+        }
+        const otp = crypto.randomInt(100000, 999999).toString();
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        await OTP.deleteMany({ email: normalizedEmail, type: "CHANGE_EMAIL" });
+        await OTP.create({ email: normalizedEmail, otp, expiresAt, type: "CHANGE_EMAIL" });
+        await sendEmail(normalizedEmail, otp);
+        return res.status(200).json({ success: true, message: "Verification OTP sent to new email" });
+    } catch (error) {
+        console.error("Request email change error:", error);
+        return res.status(500).json({ success: false, message: "Failed to initiate email change" });
+    }
+};
+
+const verifyEmailChange = async (req, res) => {
+    try {
+        const { newEmail, otp } = req.body;
+        const emailError = validateEmail(newEmail);
+        if (emailError) {
+            return res.status(400).json({ success: false, message: emailError });
+        }
+        const normalizedEmail = newEmail.trim().toLowerCase();
+        if (typeof otp !== "string") {
+            return res.status(400).json({ success: false, message: "Invalid OTP" });
+        }
+        const otpRecord = await OTP.findOne({ email: normalizedEmail, type: "CHANGE_EMAIL" });
+        if (!otpRecord || otpRecord.expiresAt < new Date()) {
+            return res.status(400).json({ success: false, message: "OTP not found or expired" });
+        }
+        const a = Buffer.from(otpRecord.otp);
+        const b = Buffer.from(otp);
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+            return res.status(400).json({ success: false, message: "Invalid OTP" });
+        }
+        await Users.findByIdAndUpdate(req.user.id, {
+            $set: { email: normalizedEmail, isVerified: true },
+            $inc: { tokenVersion: 1 },
+        });
+        await OTP.deleteOne({ _id: otpRecord._id });
+        return res.status(200).json({ success: true, message: "Email updated successfully" });
+    } catch (error) {
+        console.error("Verify email change error:", error);
+        return res.status(500).json({ success: false, message: "Failed to verify email change" });
+    }
+};
+
+module.exports = { signUp, login, googleAuth, verifyOTP, resendOTP, forgotPassword, resetPassword, getMe, logout, updateMe, changePassword, deleteMe, requestEmailChange, verifyEmailChange }

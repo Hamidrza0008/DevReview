@@ -111,9 +111,7 @@ const addReviews = async (req, res) => {
 const getReviews = async (req, res) => {
     try {
         const { id } = req.params;
-        const { limit: limitStr, before, givenBefore, receivedBefore } = req.query;
-        const effectiveGivenBefore = givenBefore || before;
-        const effectiveReceivedBefore = receivedBefore || before;
+        const { limit: limitStr, before, rating, sort } = req.query;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
@@ -134,6 +132,13 @@ const getReviews = async (req, res) => {
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const query = { project: id };
+        if (rating !== undefined) {
+            const parsedRating = Number(rating);
+            if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+                return res.status(400).json({ success: false, message: "Invalid rating filter" });
+            }
+            query.rating = parsedRating;
+        }
         if (before) {
             if (!mongoose.Types.ObjectId.isValid(before)) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
@@ -141,9 +146,16 @@ const getReviews = async (req, res) => {
             query._id = { $lt: new mongoose.Types.ObjectId(before) };
         }
 
+        const sortStage =
+            sort === "highest"
+                ? { rating: -1, createdAt: -1 }
+                : sort === "lowest"
+                ? { rating: 1, createdAt: -1 }
+                : { createdAt: -1 };
+
         const reviews = await Reviews.find(query)
             .populate("user", "username name profileImage")
-            .sort({ createdAt: -1 })
+            .sort(sortStage)
             .limit(limit + 1);
 
         const hasMore = reviews.length > limit;
@@ -519,4 +531,19 @@ const getLandingReviews = async (req, res) => {
     }
 };
 
-module.exports = { addReviews, getReviews, deleteReview, editReview , getCurrentUserReview, getUnreadReviewCount, markReviewAsRead, getLandingReviews };
+const markAllReviewsAsRead = async (req, res) => {
+    try {
+        const projects = await Projects.find({ owner: req.user.id }).select("_id");
+        const projectIds = projects.map((p) => p._id);
+        await Reviews.updateMany(
+            { project: { $in: projectIds }, isRead: false },
+            { $set: { isRead: true } }
+        );
+        return res.status(200).json({ success: true });
+    } catch (error) {
+        console.error("Mark all reviews as read error:", error);
+        return res.status(500).json({ success: false, message: "Internal Server Error" });
+    }
+};
+
+module.exports = { addReviews, getReviews, deleteReview, editReview , getCurrentUserReview, getUnreadReviewCount, markReviewAsRead, markAllReviewsAsRead, getLandingReviews };
