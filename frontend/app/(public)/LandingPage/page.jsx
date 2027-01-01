@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Preloader from '@/Components/LandingPage/Preloader';
 import CustomCursor from '@/Components/LandingPage/CustomCursor';
 import Navbar from '@/Components/LandingPage/Navbar';
@@ -17,6 +18,7 @@ export default function DevReviewLandingPage() {
   const [showLoader, setShowLoader] = useState(true);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="custom-cursor-page relative w-full min-h-screen bg-page font-sans antialiased text-ink">
       
       {/* 0. Custom Cursor */}
@@ -49,5 +51,6 @@ export default function DevReviewLandingPage() {
         </footer>
       </div>
     </div>
+    </MotionConfig>
   );
 }

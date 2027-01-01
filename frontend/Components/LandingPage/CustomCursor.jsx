@@ -133,16 +133,14 @@ export default function CustomCursor() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     if (wrapRef.current) wrapRef.current.style.display = 'block';
 
-    // ── Scale helpers — all via Framer motion values ──────────────────
-    // By keeping scale in the same Framer style prop object as x/y,
-    // the browser sees a single transform: translateX/Y + scale on
-    // the element and composites it atomically. This prevents the
-    // jump that occurred when CSS `scale:` was used alongside Framer's
-    // transform on hover/press.
+    let hovering = false;
     const setHover = (on) => {
+      if (hovering === on) return;
+      hovering = on;
       // Dot: shrink to 0.5 on hover
       animate(dotScale, on ? 0.5 : 1, {
         type: 'spring',

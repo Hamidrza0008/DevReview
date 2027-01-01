@@ -9,6 +9,7 @@ import {
   Users,
   ArrowLeft,
   ArrowRight,
+  ArrowDown,
   CheckCheck,
   User as UserIcon,
   Compass,
@@ -544,6 +545,23 @@ export default function Chat({ receiverId, conversationId }) {
           <div ref={messagesEndRef} className="h-1" />
         </div>
 
+        {!isNearBottom && messages.length > 0 && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setIsNearBottom(true);
+                scrollToBottom("smooth");
+              }}
+              aria-label="Jump to latest messages"
+              className="absolute -top-12 right-4 z-10 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-line shadow-md text-xs font-medium text-ink hover:border-accent/40 cursor-pointer"
+            >
+              <ArrowDown className="w-3.5 h-3.5 text-accent" />
+              <span>Latest</span>
+            </button>
+          </div>
+        )}
+
         {error && messages.length > 0 && (
           <div className="px-4 py-2 text-xs text-danger bg-danger/5 border-t border-danger/20" role="alert">
             {error}
@@ -552,33 +570,46 @@ export default function Chat({ receiverId, conversationId }) {
 
         {/* Composer */}
         {sendError && (
-          <p role="alert" className="px-4 py-1.5 text-xs text-danger bg-danger/10 border-t border-danger/20">
-            {sendError}
-          </p>
+          <div role="alert" className="px-4 py-1.5 text-xs text-danger bg-danger/10 border-t border-danger/20 flex items-center justify-between gap-2">
+            <span>{sendError}</span>
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={sending || !text.trim()}
+              className="px-2.5 py-0.5 rounded-md bg-danger/15 hover:bg-danger/25 text-danger font-semibold cursor-pointer disabled:opacity-50"
+            >
+              Retry
+            </button>
+          </div>
         )}
-        <div className="flex items-end gap-2 p-3 border-t border-line bg-surface safe-area-bottom">
-          <textarea
-            ref={textareaRef}
-            placeholder="Type a message"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              if (sendError) setSendError(null);
-            }}
-            onKeyDown={handleKeyDown}
-            rows={1}
-            aria-label="Type a message"
-            className="flex-1 px-3.5 py-2.5 text-sm rounded-xl bg-page border border-line text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none max-h-[120px] overflow-y-auto"
-          />
-          <button
-            type="button"
-            onClick={handleSend}
-            disabled={sending || !text.trim()}
-            className="w-10 h-10 shrink-0 rounded-xl bg-accent text-accent-ink flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            aria-label="Send message"
-          >
-            <Send className="w-4 h-4" strokeWidth={1.75} />
-          </button>
+        <div className="p-3 border-t border-line bg-surface safe-area-bottom space-y-1">
+          <div className="flex items-end gap-2">
+            <textarea
+              ref={textareaRef}
+              placeholder="Type a message"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (sendError) setSendError(null);
+              }}
+              onKeyDown={handleKeyDown}
+              rows={1}
+              aria-label="Type a message"
+              className="flex-1 px-3.5 py-2.5 text-base md:text-sm rounded-xl bg-page border border-line text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none max-h-[120px] overflow-y-auto"
+            />
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={sending || !text.trim()}
+              className="w-10 h-10 shrink-0 rounded-xl bg-accent text-accent-ink flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Send message"
+            >
+              <Send className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          </div>
+          <p className="hidden sm:block text-[10px] text-muted px-1">
+            Enter to send · Shift+Enter for new line
+          </p>
         </div>
       </div>
 

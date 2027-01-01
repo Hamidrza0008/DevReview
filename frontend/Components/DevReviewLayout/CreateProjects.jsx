@@ -118,8 +118,7 @@ export default function CreateProjects() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleThumbnailChange = (e) => {
-    const file = e.target.files?.[0];
+  const processThumbnailFile = (file) => {
     if (!file) return;
     const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
     if (!allowedTypes.has(file.type)) {
@@ -134,6 +133,10 @@ export default function CreateProjects() {
     if (preview) URL.revokeObjectURL(preview);
     setThumbnail(file);
     setPreview(URL.createObjectURL(file));
+  };
+
+  const handleThumbnailChange = (e) => {
+    processThumbnailFile(e.target.files?.[0]);
   };
 
   const addTechTag = () => {
@@ -515,13 +518,30 @@ export default function CreateProjects() {
                   </button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-line bg-page/60 hover:border-accent/50 transition-colors cursor-pointer text-center">
+                <label
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    processThumbnailFile(e.dataTransfer?.files?.[0]);
+                  }}
+                  onPaste={(e) => {
+                    const items = Array.from(e.clipboardData?.items || []);
+                    const imgItem = items.find((it) => it.type.startsWith("image/"));
+                    if (imgItem) processThumbnailFile(imgItem.getAsFile());
+                  }}
+                  tabIndex={0}
+                  className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-line bg-page/60 hover:border-accent/50 transition-colors cursor-pointer text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
                   <div className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
                     <Upload className="w-5 h-5" strokeWidth={1.75} />
                   </div>
                   <div>
                     <p className="text-xs font-medium text-ink">
-                      Click to upload thumbnail
+                      Click, drag & drop, or paste thumbnail
                     </p>
                     <p className="text-[11px] text-muted mt-0.5">
                       PNG, JPG, or WEBP (16:9 recommended)
