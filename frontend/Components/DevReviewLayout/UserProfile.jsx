@@ -697,17 +697,28 @@ export default function UserProfile() {
       {/* Connections Modal */}
       <AnimatePresence>
         {connectionsModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div
+            onClick={() => setConnectionsModal(null)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setConnectionsModal(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+          >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="connections-modal-title"
+              tabIndex={-1}
+              onClick={(e) => e.stopPropagation()}
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[75vh] flex flex-col overflow-hidden shadow-xl"
+              className="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[75vh] flex flex-col overflow-hidden shadow-xl focus:outline-none"
             >
               <div className="px-4 py-3 border-b border-line flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-accent" />
-                  <h3 className="text-sm font-semibold text-ink capitalize">
+                  <h3 id="connections-modal-title" className="text-sm font-semibold text-ink capitalize">
                     {connectionsModal}
                   </h3>
                 </div>
