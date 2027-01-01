@@ -111,7 +111,9 @@ const addReviews = async (req, res) => {
 const getReviews = async (req, res) => {
     try {
         const { id } = req.params;
-        const { limit: limitStr, before } = req.query;
+        const { limit: limitStr, before, givenBefore, receivedBefore } = req.query;
+        const effectiveGivenBefore = givenBefore || before;
+        const effectiveReceivedBefore = receivedBefore || before;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
@@ -303,7 +305,9 @@ const editReview = async (req, res) => {
 const getCurrentUserReview = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { limit: limitStr, before } = req.query;
+        const { limit: limitStr, before, givenBefore, receivedBefore } = req.query;
+        const effectiveGivenBefore = givenBefore || before;
+        const effectiveReceivedBefore = receivedBefore || before;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         // 1. User ke saare projects (needed for stats and likes)
@@ -315,11 +319,11 @@ const getCurrentUserReview = async (req, res) => {
 
         // 2. User ne diye hue reviews (paginated)
         const givenQuery = { user: userId };
-        if (before) {
-            if (!mongoose.Types.ObjectId.isValid(before)) {
+        if (effectiveGivenBefore) {
+            if (!mongoose.Types.ObjectId.isValid(effectiveGivenBefore)) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            givenQuery._id = { $lt: new mongoose.Types.ObjectId(before) };
+            givenQuery._id = { $lt: new mongoose.Types.ObjectId(effectiveGivenBefore) };
         }
 
         const givenReviews = await Reviews.find(givenQuery)
@@ -336,13 +340,13 @@ const getCurrentUserReview = async (req, res) => {
             Reviews.countDocuments({ project: { $in: projectIds } }),
         ]);
 
-        // 4. User ke projects pe aaye reviews (paginated from same cursor)
+        // 4. User ke projects pe aaye reviews (paginated)
         const receivedQuery = { project: { $in: projectIds } };
-        if (before) {
-            if (!mongoose.Types.ObjectId.isValid(before)) {
+        if (effectiveReceivedBefore) {
+            if (!mongoose.Types.ObjectId.isValid(effectiveReceivedBefore)) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            receivedQuery._id = { $lt: new mongoose.Types.ObjectId(before) };
+            receivedQuery._id = { $lt: new mongoose.Types.ObjectId(effectiveReceivedBefore) };
         }
 
         const receivedReviews = await Reviews.find(receivedQuery)
@@ -392,7 +396,11 @@ const getCurrentUserReview = async (req, res) => {
             projectLikes,
 
             hasMore: hasMoreGiven || hasMoreReceived,
+            hasMoreGiven,
+            hasMoreReceived,
             nextCursor,
+            givenNextCursor: givenCursor,
+            receivedNextCursor: receivedCursor,
         });
 
     } catch (error) {
