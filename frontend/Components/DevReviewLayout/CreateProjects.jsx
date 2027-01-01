@@ -178,6 +178,25 @@ export default function CreateProjects() {
     if (techStack.length === 0) newErrors.techStack = "Add at least one technology";
     else if (techStack.length > 25) newErrors.techStack = "Maximum 25 tech tags allowed";
 
+    const isValidHttpUrl = (val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    };
+
+    const githubUrl = formData.GitBranchUrl.trim();
+    if (githubUrl && !isValidHttpUrl(githubUrl)) {
+      newErrors.GitBranchUrl = "Please enter a valid http(s) URL";
+    }
+
+    const liveUrl = formData.liveUrl.trim();
+    if (liveUrl && !isValidHttpUrl(liveUrl)) {
+      newErrors.liveUrl = "Please enter a valid http(s) URL";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -437,8 +456,13 @@ export default function CreateProjects() {
                   value={formData.GitBranchUrl}
                   onChange={handleInputChange}
                   placeholder="https://github.com/username/repo"
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className={`w-full h-10 px-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                    errors.GitBranchUrl ? "border-danger" : "border-line"
+                  }`}
                 />
+                {errors.GitBranchUrl && (
+                  <p className="text-[11px] text-danger">{errors.GitBranchUrl}</p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -453,8 +477,13 @@ export default function CreateProjects() {
                   value={formData.liveUrl}
                   onChange={handleInputChange}
                   placeholder="https://your-project.vercel.app"
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className={`w-full h-10 px-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                    errors.liveUrl ? "border-danger" : "border-line"
+                  }`}
                 />
+                {errors.liveUrl && (
+                  <p className="text-[11px] text-danger">{errors.liveUrl}</p>
+                )}
               </div>
             </div>
 
