@@ -1,110 +1,48 @@
-export const getUserProfile = async (username, { signal } = {}) => {
-    try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/${username}`, {
-            method: "GET",
-            credentials: "include",
-            signal,
-        });
+import { apiFetch } from "./apiClient";
 
-        const data = await response.json().catch(() => ({}));
+export const getUserProfile = (username, { signal } = {}) =>
+  apiFetch(`/users/${username}`, {
+    signal,
+    fallbackError: "Failed to fetch user profile",
+  });
 
-        if (!response.ok) {
-            return {
-                success: false,
-                message: data?.message || "Failed to fetch user profile",
-                ...data,
-            };
-        }
-
-        return data;
-    } catch (error) {
-        return { success: false, message: error.message || "Failed to fetch user profile" };
-    }
+export const getAllUsers = (params = {}, { signal } = {}) => {
+  const searchParams = new URLSearchParams();
+  if (params.limit) searchParams.set("limit", params.limit);
+  if (params.before) searchParams.set("before", params.before);
+  if (params.search) searchParams.set("search", params.search);
+  if (params.skill) searchParams.set("skill", params.skill);
+  const queryString = searchParams.toString();
+  return apiFetch(`/users/${queryString ? `?${queryString}` : ""}`, {
+    signal,
+    fallbackError: "Failed to fetch users",
+  });
 };
 
-export const getAllUsers = async (params = {}) => {
-    try {
-        const searchParams = new URLSearchParams();
-        if (params.limit) searchParams.set("limit", params.limit);
-        if (params.before) searchParams.set("before", params.before);
-        const queryString = searchParams.toString();
-        const url = `${process.env.NEXT_PUBLIC_API_URL}/users/${queryString ? `?${queryString}` : ""}`;
-
-        const response = await fetch(url, {
-            method: "GET",
-            credentials: "include",
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: data?.message || "Failed to fetch users",
-                ...data,
-            };
-        }
-
-        return data;
-    } catch (error) {
-        return { success: false, message: error.message || "Failed to fetch users" };
+export const getFollowers = (username, params = {}, { signal } = {}) => {
+  const searchParams = new URLSearchParams();
+  if (params.limit) searchParams.set("limit", params.limit);
+  if (params.before) searchParams.set("before", params.before);
+  const queryString = searchParams.toString();
+  return apiFetch(
+    `/users/${username}/followers${queryString ? `?${queryString}` : ""}`,
+    {
+      signal,
+      fallbackError: "Failed to fetch followers",
     }
+  );
 };
 
-export const getFollowers = async (username, params = {}) => {
-    try {
-        const searchParams = new URLSearchParams();
-        if (params.limit) searchParams.set("limit", params.limit);
-        if (params.before) searchParams.set("before", params.before);
-        const queryString = searchParams.toString();
-        const url = `${process.env.NEXT_PUBLIC_API_URL}/users/${username}/followers${queryString ? `?${queryString}` : ""}`;
-
-        const response = await fetch(url, {
-            method: "GET",
-            credentials: "include",
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: data?.message || "Failed to fetch followers",
-                ...data,
-            };
-        }
-
-        return data;
-    } catch (error) {
-        return { success: false, message: error.message || "Failed to fetch followers" };
+export const getFollowing = (username, params = {}, { signal } = {}) => {
+  const searchParams = new URLSearchParams();
+  if (params.limit) searchParams.set("limit", params.limit);
+  if (params.before) searchParams.set("before", params.before);
+  const queryString = searchParams.toString();
+  return apiFetch(
+    `/users/${username}/following${queryString ? `?${queryString}` : ""}`,
+    {
+      signal,
+      fallbackError: "Failed to fetch following",
     }
-};
-
-export const getFollowing = async (username, params = {}) => {
-    try {
-        const searchParams = new URLSearchParams();
-        if (params.limit) searchParams.set("limit", params.limit);
-        if (params.before) searchParams.set("before", params.before);
-        const queryString = searchParams.toString();
-        const url = `${process.env.NEXT_PUBLIC_API_URL}/users/${username}/following${queryString ? `?${queryString}` : ""}`;
-
-        const response = await fetch(url, {
-            method: "GET",
-            credentials: "include",
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: data?.message || "Failed to fetch following",
-                ...data,
-            };
-        }
-
-        return data;
-    } catch (error) {
-        return { success: false, message: error.message || "Failed to fetch following" };
-    }
+  );
 };
