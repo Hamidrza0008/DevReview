@@ -385,7 +385,7 @@ export default function Community() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search community"
                     aria-label="Search community"
-                    className="w-full h-9 pl-8 pr-3 rounded-xl bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
+                    className="w-full h-9 pl-8 pr-3 rounded-xl bg-page border border-line text-base sm:text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
                   />
                 </div>
               </div>
