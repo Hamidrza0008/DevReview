@@ -487,6 +487,9 @@ export default function CreateProjects() {
                   />
                 </label>
               )}
+              {errors.thumbnail && (
+                <p className="text-[11px] text-danger">{errors.thumbnail}</p>
+              )}
             </div>
 
             {/* Actions */}
