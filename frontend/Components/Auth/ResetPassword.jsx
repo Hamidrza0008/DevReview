@@ -132,7 +132,7 @@ export default function ResetPassword() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
               </div>
@@ -158,7 +158,7 @@ export default function ResetPassword() {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
                   placeholder="6-digit code"
-                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm font-mono tracking-widest text-ink placeholder:text-muted placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-base sm:text-sm font-mono tracking-widest text-ink placeholder:text-muted placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
               </div>
             </div>
@@ -178,7 +178,7 @@ export default function ResetPassword() {
                   value={newpassword}
                   onChange={(e) => setNewpassword(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
                 <button
                   type="button"
@@ -210,7 +210,7 @@ export default function ResetPassword() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
                 <button
                   type="button"

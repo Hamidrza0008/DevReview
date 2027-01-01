@@ -146,7 +146,7 @@ export default function SignUp() {
                     setFieldErrors((p) => ({ ...p, name: "" }));
                 }}
                 placeholder="Hamid Rza"
-                className={`w-full h-9 px-3 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-9 px-3 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.name ? "border-danger" : "border-line"
                 }`}
               />
@@ -169,7 +169,7 @@ export default function SignUp() {
                     setFieldErrors((p) => ({ ...p, username: "" }));
                 }}
                 placeholder="hamidrza"
-                className={`w-full h-9 px-3 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-9 px-3 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.username ? "border-danger" : "border-line"
                 }`}
               />
@@ -193,7 +193,7 @@ export default function SignUp() {
                   setFieldErrors((p) => ({ ...p, email: "" }));
               }}
               placeholder="you@example.com"
-              className={`w-full h-9 px-3 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+              className={`w-full h-9 px-3 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                 fieldErrors.email ? "border-danger" : "border-line"
               }`}
             />
@@ -224,7 +224,7 @@ export default function SignUp() {
                     setFieldErrors((p) => ({ ...p, password: "" }));
                 }}
                 placeholder="Min 8 characters"
-                className={`w-full h-9 pl-3 pr-9 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-9 pl-3 pr-9 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.password ? "border-danger" : "border-line"
                 }`}
               />
@@ -286,7 +286,7 @@ export default function SignUp() {
                     setFieldErrors((p) => ({ ...p, confirmPassword: "" }));
                 }}
                 placeholder="Re-enter password"
-                className={`w-full h-9 pl-3 pr-9 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-9 pl-3 pr-9 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.confirmPassword ? "border-danger" : "border-line"
                 }`}
               />

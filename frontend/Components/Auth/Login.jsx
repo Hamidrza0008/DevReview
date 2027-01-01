@@ -125,7 +125,7 @@ export default function Login() {
                     setFieldErrors((p) => ({ ...p, email: "" }));
                 }}
                 placeholder="you@example.com"
-                className={`w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.email ? "border-danger" : "border-line"
                 }`}
               />
@@ -161,7 +161,7 @@ export default function Login() {
                     setFieldErrors((p) => ({ ...p, password: "" }));
                 }}
                 placeholder="Enter your password"
-                className={`w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.password ? "border-danger" : "border-line"
                 }`}
               />
