@@ -209,10 +209,12 @@ const getProjectById = async (req, res) => {
     }
 }
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getExploreProjects = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { limit: limitStr, before } = req.query;
+        const { limit: limitStr, before, search, techStack, sort } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const query = {};
@@ -222,11 +224,20 @@ const getExploreProjects = async (req, res) => {
             }
             query._id = { $lt: new mongoose.Types.ObjectId(before) };
         }
+        if (typeof search === "string" && search.trim()) {
+            const rx = new RegExp(escapeRegex(search.trim()), "i");
+            query.$or = [{ title: rx }, { description: rx }];
+        }
+        if (typeof techStack === "string" && techStack.trim()) {
+            query.techStack = new RegExp(`^${escapeRegex(techStack.trim())}$`, "i");
+        }
+
+        const sortStage = sort === "mostLiked" ? { likesCount: -1, createdAt: -1 } : { createdAt: -1 };
 
         const [projects, currentUser] = await Promise.all([
             Projects.find(query)
                 .populate("owner", "username name profileImage")
-                .sort({ createdAt: -1 })
+                .sort(sortStage)
                 .limit(limit + 1),
             Users.findById(userId).select("savedProjects"),
         ]);
