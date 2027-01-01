@@ -7,9 +7,9 @@ const { addRankingPoints, removeRankingPoints } = require("../services/rankingSe
 
 const getUserProfile = async (req, res) => {
     try {
-        const { username } = req.params
+        const normalizedUsername = typeof req.params.username === "string" ? req.params.username.trim().toLowerCase() : "";
 
-        const user = await Users.findOne({ username }).select(
+        const user = await Users.findOne({ username: normalizedUsername }).select(
             "name username bio profileImage skills githubUrl portfolioUrl role followers following createdAt"
         );
         if (!user) {
@@ -69,10 +69,10 @@ const getUserProfile = async (req, res) => {
 
 const toggleFollow = async (req, res) => {
     try {
-        const { username } = req.params;
+        const normalizedUsername = typeof req.params.username === "string" ? req.params.username.trim().toLowerCase() : "";
         const currentUserId = req.user.id;
 
-        const targetUser = await Users.findOne({ username });
+        const targetUser = await Users.findOne({ username: normalizedUsername });
         if (!targetUser) {
             return res.status(404).json({
                 success: false,
@@ -156,11 +156,11 @@ const toggleFollow = async (req, res) => {
 
 const getFollowers = async (req, res) => {
     try {
-        const { username } = req.params;
+        const normalizedUsername = typeof req.params.username === "string" ? req.params.username.trim().toLowerCase() : "";
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findOne({ username });
+        const user = await Users.findOne({ username: normalizedUsername });
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -209,11 +209,11 @@ const getFollowers = async (req, res) => {
 
 const getFollowing = async (req, res) => {
     try {
-        const { username } = req.params;
+        const normalizedUsername = typeof req.params.username === "string" ? req.params.username.trim().toLowerCase() : "";
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findOne({ username });
+        const user = await Users.findOne({ username: normalizedUsername });
         if (!user) {
             return res.status(404).json({
                 success: false,
