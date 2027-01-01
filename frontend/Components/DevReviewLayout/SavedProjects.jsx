@@ -27,6 +27,7 @@ export default function SavedProjects() {
   const [savedProjects, setSavedProjects] = useState([]);
   const [retrying, setRetrying] = useState(false);
   const [projectToRemove, setProjectToRemove] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const [selectedTech, setSelectedTech] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,18 +66,27 @@ export default function SavedProjects() {
   };
 
   const confirmRemove = async () => {
-    if (!projectToRemove) return;
+    if (!projectToRemove || isRemoving) return;
+    setIsRemoving(true);
+    const targetId = projectToRemove;
     const previousProjects = savedProjects;
     setSavedProjects((projects) =>
-      projects.filter((project) => project._id !== projectToRemove)
+      projects.filter((project) => project._id !== targetId)
     );
 
-    const res = await toggleSaveProject(projectToRemove);
-    if (!res?.success || res.saved !== false) {
+    try {
+      const res = await toggleSaveProject(targetId);
+      if (!res?.success || res.saved !== false) {
+        setSavedProjects(previousProjects);
+        showToast("error", res?.message || "Failed to remove project from saved.");
+      }
+    } catch {
       setSavedProjects(previousProjects);
-      showToast("error", res?.message || "Failed to remove project from saved.");
+      showToast("error", "Failed to remove project from saved.");
+    } finally {
+      setProjectToRemove(null);
+      setIsRemoving(false);
     }
-    setProjectToRemove(null);
   };
 
   const topTechs = useMemo(() => {
@@ -313,6 +323,17 @@ export default function SavedProjects() {
                 <p className="text-xs text-muted">
                   Clear your search or tech filter to see all saved projects.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTech("All");
+                    setSearchQuery("");
+                  }}
+                  className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-ink text-xs font-medium hover:opacity-90 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Reset Filters</span>
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
