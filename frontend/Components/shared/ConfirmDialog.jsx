@@ -60,7 +60,9 @@ export default function ConfirmDialog({
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
-      if (previousFocusRef.current) previousFocusRef.current.focus();
+      if (previousFocusRef.current?.isConnected && typeof previousFocusRef.current.focus === "function") {
+        previousFocusRef.current.focus();
+      }
     };
   }, [isOpen]);
 
@@ -130,7 +132,10 @@ export default function ConfirmDialog({
                 </button>
                 <button
                   type="button"
-                  onClick={() => { onConfirm(); onClose(); }}
+                  onClick={async () => {
+                    await onConfirm?.();
+                    onClose();
+                  }}
                   className={`px-5 py-2 text-sm font-bold rounded-lg shadow-sm transition-all cursor-pointer ${confirmStyles[variant] || confirmStyles.default}`}
                 >
                   {confirmLabel}
