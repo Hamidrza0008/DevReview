@@ -97,7 +97,24 @@ export default function ReviewsDashboard() {
         r._id === reviewId ? { ...r, isRead: true } : r
       ),
     }));
-    await markReviewAsReadApi(reviewId);
+    try {
+      const res = await markReviewAsReadApi(reviewId);
+      if (!res?.success) {
+        setData((prev) => ({
+          ...prev,
+          receivedReviews: prev.receivedReviews.map((r) =>
+            r._id === reviewId ? { ...r, isRead: false } : r
+          ),
+        }));
+      }
+    } catch {
+      setData((prev) => ({
+        ...prev,
+        receivedReviews: prev.receivedReviews.map((r) =>
+          r._id === reviewId ? { ...r, isRead: false } : r
+        ),
+      }));
+    }
   };
 
   const visibleReviews = useMemo(() => {
@@ -486,6 +503,12 @@ export default function ReviewsDashboard() {
                         onClick={() => proj._id && router.push(`/projects/${proj._id}`)}
                         role={proj._id ? "button" : undefined}
                         tabIndex={proj._id ? 0 : undefined}
+                        onKeyDown={(e) => {
+                          if (proj._id && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            router.push(`/projects/${proj._id}`);
+                          }
+                        }}
                         className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-surface-2 transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2 min-w-0">

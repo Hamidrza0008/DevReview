@@ -321,7 +321,7 @@ export default function CreateProjects() {
                 value={formData.title}
                 onChange={handleInputChange}
                 placeholder="e.g. DevReview — Code Review Platform"
-                className={`w-full h-10 px-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-10 px-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   errors.title ? "border-danger" : "border-line"
                 }`}
               />
@@ -343,7 +343,7 @@ export default function CreateProjects() {
                 onChange={handleInputChange}
                 rows={4}
                 placeholder="Describe what your project solves, key features, and architecture..."
-                className={`w-full p-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none ${
+                className={`w-full p-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent resize-none ${
                   errors.description ? "border-danger" : "border-line"
                 }`}
               />
@@ -366,7 +366,7 @@ export default function CreateProjects() {
                   onChange={(e) => setTechInput(e.target.value)}
                   onKeyDown={handleTechKeyDown}
                   placeholder="Type a technology and press Enter (e.g. Next.js, Tailwind)"
-                  className={`flex-1 h-10 px-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                  className={`flex-1 h-10 px-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                     errors.techStack ? "border-danger" : "border-line"
                   }`}
                 />
@@ -418,7 +418,7 @@ export default function CreateProjects() {
                   value={formData.GitBranchUrl}
                   onChange={handleInputChange}
                   placeholder="https://github.com/username/repo"
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
               </div>
 
@@ -434,7 +434,7 @@ export default function CreateProjects() {
                   value={formData.liveUrl}
                   onChange={handleInputChange}
                   placeholder="https://your-project.vercel.app"
-                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
               </div>
             </div>
@@ -486,6 +486,9 @@ export default function CreateProjects() {
                     className="hidden"
                   />
                 </label>
+              )}
+              {errors.thumbnail && (
+                <p className="text-[11px] text-danger">{errors.thumbnail}</p>
               )}
             </div>
 

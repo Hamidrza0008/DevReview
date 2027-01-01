@@ -278,6 +278,10 @@ export default function SingleProject() {
         return;
       }
       showToast("success", "Review removed.");
+      setEditingReview(null);
+      setReviewComment("");
+      setReviewRating(0);
+      setReviewError("");
       await refreshReviews();
     } catch {
       showToast("error", "Failed to delete review.");

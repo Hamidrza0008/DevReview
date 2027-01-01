@@ -12,7 +12,7 @@ const getLeaderboard = async (req, res) => {
 
         const entries = await Leaderboard.find({})
             .populate("user", "name username profileImage")
-            .sort({ score: -1 })
+            .sort({ score: -1, _id: 1 })
             .skip(skip)
             .limit(limit);
 
@@ -53,9 +53,17 @@ const getMyRanking = async (req, res) => {
         const leaderboard = await Leaderboard.findOne({ user: userId });
 
         if (!leaderboard) {
-            return res.status(404).json({
-                success: false,
-                message: "Leaderboard record not found",
+            const total = await Leaderboard.countDocuments();
+            return res.status(200).json({
+                success: true,
+                data: {
+                    rank: total + 1,
+                    score: 0,
+                    projectPoints: 0,
+                    reviewPoints: 0,
+                    likePoints: 0,
+                    followerPoints: 0,
+                },
             });
         }
 
@@ -105,9 +113,17 @@ const getUserRanking = async (req, res) => {
         const leaderboard = await Leaderboard.findOne({ user: userId });
 
         if (!leaderboard) {
-            return res.status(404).json({
-                success: false,
-                message: "Leaderboard record not found",
+            const total = await Leaderboard.countDocuments();
+            return res.status(200).json({
+                success: true,
+                data: {
+                    rank: total + 1,
+                    score: 0,
+                    projectPoints: 0,
+                    reviewPoints: 0,
+                    likePoints: 0,
+                    followerPoints: 0,
+                },
             });
         }
 

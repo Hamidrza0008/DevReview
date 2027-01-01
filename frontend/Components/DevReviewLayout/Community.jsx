@@ -385,7 +385,7 @@ export default function Community() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search community"
                     aria-label="Search community"
-                    className="w-full h-9 pl-8 pr-3 rounded-xl bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
+                    className="w-full h-9 pl-8 pr-3 rounded-xl bg-page border border-line text-base sm:text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
                   />
                 </div>
               </div>
@@ -586,6 +586,12 @@ export default function Community() {
                           onClick={() => username && router.push(`/users/${username}`)}
                           role={username ? "button" : undefined}
                           tabIndex={username ? 0 : undefined}
+                          onKeyDown={(e) => {
+                            if (username && (e.key === "Enter" || e.key === " ")) {
+                              e.preventDefault();
+                              router.push(`/users/${username}`);
+                            }
+                          }}
                           className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-surface-2 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">

@@ -145,6 +145,14 @@ const verifyOTP = async (req, res) => {
             expectedOtpBuf.length !== actualOtpBuf.length ||
             !crypto.timingSafeEqual(expectedOtpBuf, actualOtpBuf)
         ) {
+            const nextAttempts = (otpRecord.attempts || 0) + 1;
+            if (nextAttempts >= 5) {
+                await OTP.deleteOne({ _id: otpRecord._id });
+                return res.status(429).json({
+                    message: "Too many failed OTP attempts. Please request a new OTP."
+                });
+            }
+            await OTP.updateOne({ _id: otpRecord._id }, { $inc: { attempts: 1 } });
             return res.status(400).json({
                 message: "Invalid OTP"
             })
@@ -195,28 +203,28 @@ const login = async (req, res) => {
         const user = await Users.findOne({ email: normalizedEmail }).select("+password");
 
         if (!user) {
-            return res.status(400).json({
-                message: "User not found"
+            return res.status(401).json({
+                message: "Invalid email or password"
             });
         }
 
         if (!user.isVerified) {
-            return res.status(400).json({
+            return res.status(403).json({
                 message: "Please verify your email first"
             });
         }
 
         if (!user.password) {
-            return res.status(400).json({
-                message: "This account uses Google Sign-In. Please continue with Google."
+            return res.status(401).json({
+                message: "Invalid email or password"
             });
         }
 
         const isMatched = await bcrypt.compare(password, user.password);
 
         if (!isMatched) {
-            return res.status(400).json({
-                message: "Invalid credentials"
+            return res.status(401).json({
+                message: "Invalid email or password"
             });
         }
 
@@ -253,7 +261,7 @@ const login = async (req, res) => {
 
 const googleAuth = async (req, res) => {
     try {
-        const { credential } = req.body;
+        const { credential, rememberMe } = req.body;
 
         if (typeof credential !== "string" || !credential.trim()) {
             return res.status(400).json({
@@ -476,7 +484,13 @@ const resetPassword = async (req, res) => {
 
 const getMe = async (req, res) => {
     try {
-        const userId = req.user.id
+        if (!req.user?.id) {
+            return res.status(200).json({
+                success: true,
+                user: null,
+            });
+        }
+        const userId = req.user.id;
 
         const user = await Users.findById(userId).select("-password");
 

@@ -40,7 +40,7 @@ app.use((req, res, next) => {
 });
 app.use(cookieParser());
 
-connectDB();
+// DB will be awaited before app.listen() at startup;
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -97,4 +97,7 @@ app.use((err, req, res, next) => {
     });
 });
 
-app.listen(PORT, () => { });
+(async () => {
+    await connectDB();
+    app.listen(PORT, () => { });
+})();

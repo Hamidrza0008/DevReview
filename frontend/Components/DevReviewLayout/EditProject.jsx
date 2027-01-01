@@ -464,8 +464,13 @@ export default function EditProject() {
                 value={formData.thumbnail}
                 onChange={handleInputChange}
                 placeholder="https://..."
-                className="w-full h-10 px-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                className={`w-full h-10 px-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                  errors.thumbnail ? "border-danger" : "border-line"
+                }`}
               />
+              {errors.thumbnail && (
+                <p className="text-[11px] text-danger">{errors.thumbnail}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

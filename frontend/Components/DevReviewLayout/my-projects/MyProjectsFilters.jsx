@@ -65,7 +65,7 @@ export default function MyProjectsFilters({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search your projects"
             aria-label="Search your projects"
-            className="w-full h-9 pl-9 pr-3 rounded-xl bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
+            className="w-full h-9 pl-9 pr-3 rounded-xl bg-page border border-line text-base sm:text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
           />
         </div>
 

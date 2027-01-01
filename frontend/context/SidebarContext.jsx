@@ -5,15 +5,19 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 const SidebarContext = createContext();
 
 export function SidebarProvider({ children }) {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      const stored = localStorage.getItem("sidebar-collapsed");
-      if (stored !== null) {
-        return JSON.parse(stored);
-      }
-    } catch {}
-    return false;
-  });
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        const stored = localStorage.getItem("sidebar-collapsed");
+        if (stored !== null) {
+          setCollapsed(JSON.parse(stored));
+        }
+      } catch {}
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   const toggle = () => {
     setCollapsed((prev) => {

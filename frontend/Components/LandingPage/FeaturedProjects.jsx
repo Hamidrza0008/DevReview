@@ -110,7 +110,7 @@ export default function FeaturedProjects() {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: idx * 0.1, type: 'spring', stiffness: 80, damping: 15 }}
               >
-                <Link href={`/projects/${project._id}`} className="block bg-surface border border-line rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-accent/30 transition-all duration-300 transform hover:-translate-y-1.5 group cursor-pointer flex flex-col h-full">
+                <Link href={`/projects/${project._id}`} className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-accent/30 transition-all duration-300 transform hover:-translate-y-1.5 group cursor-pointer flex flex-col h-full">
                   <div className="h-48 bg-surface-2 dark:bg-[#0D1F18] border-b border-line relative overflow-hidden flex items-center justify-center">
                     {project.thumbnail ? (
                       <Image

@@ -924,7 +924,14 @@ export default function MyProfile() {
                     onClick={() => router.push(`/projects/${project._id}`)}
                     role="button"
                     tabIndex={0}
-                    className="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer group hover:border-accent/45 transition-colors"
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        router.push(`/projects/${project._id}`);
+                      }
+                    }}
+                    className="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer group hover:border-accent/45 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <div className="relative aspect-video w-full bg-surface-2 border-b border-line overflow-hidden">
                       <Image
@@ -952,6 +959,7 @@ export default function MyProfile() {
                           <button
                             type="button"
                             onClick={(e) => handleProjectLike(e, project._id)}
+                            aria-label={`Like ${project.title || "project"}`}
                             className="inline-flex items-center gap-1 hover:text-like cursor-pointer"
                           >
                             <Heart className="w-3.5 h-3.5 text-like" strokeWidth={1.75} />

@@ -9,15 +9,15 @@ import AppShellSkeleton from "@/Components/Skeleton/AppShellSkeleton";
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 
 function DashboardLayoutInner({ children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, loggingOut } = useAuth();
   const { collapsed } = useSidebar();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !loggingOut) {
       router.push("/auth/login");
     }
-  }, [user, loading, router]);
+  }, [user, loading, loggingOut, router]);
 
   if (loading) return <AppShellSkeleton />;
   if (!user) return null;

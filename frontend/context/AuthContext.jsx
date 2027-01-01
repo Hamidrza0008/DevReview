@@ -13,10 +13,12 @@ export const AuthProvider = ({ children }) => {
     const { showToast } = useToast();
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true);
+    const [loggingOut, setLoggingOut] = useState(false);
     const fetchUser = async () => {
         try {
             const res = await getMe();
             if (res && res.success && res.user) {
+                setLoggingOut(false);
                 setUser(res.user);
             } else {
                 setUser(null);
@@ -45,6 +47,7 @@ export const AuthProvider = ({ children }) => {
                 return;
             }
 
+            setLoggingOut(true);
             setUser(null);
             router.push("/")
             showToast("success", "Logged out successfully. See you soon!");
@@ -54,7 +57,7 @@ export const AuthProvider = ({ children }) => {
         }
     }
 
-    return <AuthContext.Provider value={{ user, setUser, loading, logout, initialized, fetchUser }}>
+    return <AuthContext.Provider value={{ user, setUser, loading, loggingOut, logout, initialized, fetchUser }}>
         {children}
     </AuthContext.Provider>
 }

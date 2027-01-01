@@ -71,7 +71,7 @@ export default function ExploreFilters({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search projects by name, tech stack, or description"
             aria-label="Search projects"
-            className="w-full h-9 pl-9 pr-3 rounded-xl bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
+            className="w-full h-9 pl-9 pr-3 rounded-xl bg-page border border-line text-base sm:text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
           />
         </div>
 
@@ -85,7 +85,7 @@ export default function ExploreFilters({
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
               aria-label="Sort projects"
-              className="h-9 pl-8 pr-7 rounded-xl bg-page border border-line text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer"
+              className="h-9 pl-8 pr-7 rounded-xl bg-page border border-line text-base sm:text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
