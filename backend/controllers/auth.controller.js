@@ -253,7 +253,7 @@ const login = async (req, res) => {
 
 const googleAuth = async (req, res) => {
     try {
-        const { credential } = req.body;
+        const { credential, rememberMe } = req.body;
 
         if (typeof credential !== "string" || !credential.trim()) {
             return res.status(400).json({
@@ -476,7 +476,13 @@ const resetPassword = async (req, res) => {
 
 const getMe = async (req, res) => {
     try {
-        const userId = req.user.id
+        if (!req.user?.id) {
+            return res.status(200).json({
+                success: true,
+                user: null,
+            });
+        }
+        const userId = req.user.id;
 
         const user = await Users.findById(userId).select("-password");
 
