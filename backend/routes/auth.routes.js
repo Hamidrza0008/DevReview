@@ -4,7 +4,7 @@ const authMiddleware = require("../middleware/auth.middleware");
 const { optionalAuth } = require("../middleware/auth.middleware");
 const { authLimiter, otpLimiter } = require("../middleware/rateLimiter.middleware");
 
-const { signUp, verifyOTP, resendOTP, login, googleAuth, forgotPassword, resetPassword , getMe , logout , updateMe, changePassword } = require("../controllers/auth.controller");
+const { signUp, verifyOTP, resendOTP, login, googleAuth, forgotPassword, resetPassword , getMe , logout , updateMe, changePassword, deleteMe, requestEmailChange, verifyEmailChange } = require("../controllers/auth.controller");
 router.post("/signup", authLimiter, signUp);
 
 router.post("/verify-otp", otpLimiter, verifyOTP);
@@ -21,6 +21,9 @@ router.post("/reset-password", otpLimiter, resetPassword);
 router.get("/me" ,optionalAuth , getMe );
 router.patch("/me" ,authMiddleware , updateMe );
 router.patch("/me/password", authLimiter, authMiddleware, changePassword);
+router.delete("/me", authLimiter, authMiddleware, deleteMe);
+router.post("/me/email", otpLimiter, authMiddleware, requestEmailChange);
+router.post("/me/email/verify", otpLimiter, authMiddleware, verifyEmailChange);
 
 router.post("/logout", logout);
 
