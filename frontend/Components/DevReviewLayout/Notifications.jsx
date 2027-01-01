@@ -474,7 +474,7 @@ export default function Notifications() {
 
                 {/* Filter Pills */}
                 <div
-                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-line"
+                  className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-line"
                   role="tablist"
                   aria-label="Notification filters"
                 >

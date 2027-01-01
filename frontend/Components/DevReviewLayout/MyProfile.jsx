@@ -698,7 +698,7 @@ export default function MyProfile() {
 
         {/* Navigation Tabs */}
         <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+          className="flex items-center gap-2 flex-wrap"
           role="tablist"
           aria-label="Profile sections"
         >
