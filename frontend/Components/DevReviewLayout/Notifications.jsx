@@ -240,6 +240,7 @@ export default function Notifications() {
     if (isLoadingMoreRef.current || !hasMore) return;
     isLoadingMoreRef.current = true;
     setLoadingMore(true);
+    setError(null);
 
     const cursor = notifications[notifications.length - 1]?._id;
     try {
@@ -313,19 +314,27 @@ export default function Notifications() {
     setNotifications((items) =>
       items.map((item) => (item._id === id ? { ...item, isRead: true } : item))
     );
-    const res = await markNotificationRead(id);
-    if (!res?.success) {
+    try {
+      const res = await markNotificationRead(id);
+      if (!res?.success) throw new Error();
+    } catch {
       setNotifications((items) =>
         items.map((item) => (item._id === id ? { ...item, isRead: false } : item))
       );
+      setError("Failed to mark notification as read.");
     }
   };
 
   const handleReadAll = async () => {
     const previous = notifications;
     setNotifications((items) => items.map((item) => ({ ...item, isRead: true })));
-    const res = await markAllNotificationsRead();
-    if (!res?.success) setNotifications(previous);
+    try {
+      const res = await markAllNotificationsRead();
+      if (!res?.success) throw new Error();
+    } catch {
+      setNotifications(previous);
+      setError("Failed to mark all notifications as read.");
+    }
   };
 
   const readRate =
