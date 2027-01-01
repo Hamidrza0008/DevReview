@@ -129,6 +129,7 @@ export default function VerifyOtp() {
                 <input
                   id="otp-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -154,6 +155,7 @@ export default function VerifyOtp() {
                 id="otp-input"
                 type="text"
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 required
                 maxLength={6}
                 value={otp}

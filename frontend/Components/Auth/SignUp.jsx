@@ -139,6 +139,7 @@ export default function SignUp() {
               <input
                 id="signup-name"
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -162,6 +163,7 @@ export default function SignUp() {
               <input
                 id="signup-username"
                 type="text"
+                autoComplete="username"
                 value={username}
                 onChange={(e) => {
                   setUsername(e.target.value);
@@ -186,6 +188,7 @@ export default function SignUp() {
             <input
               id="signup-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -217,6 +220,7 @@ export default function SignUp() {
               <input
                 id="signup-password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -279,6 +283,7 @@ export default function SignUp() {
               <input
                 id="signup-confirm-password"
                 type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);

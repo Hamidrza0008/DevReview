@@ -128,6 +128,7 @@ export default function ResetPassword() {
                   <input
                     id="reset-email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -153,6 +154,7 @@ export default function ResetPassword() {
                   id="reset-otp"
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   required
                   maxLength={6}
                   value={otp}
@@ -174,6 +176,7 @@ export default function ResetPassword() {
                 <input
                   id="reset-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={newpassword}
                   onChange={(e) => setNewpassword(e.target.value)}
@@ -206,6 +209,7 @@ export default function ResetPassword() {
                 <input
                   id="reset-confirm"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
