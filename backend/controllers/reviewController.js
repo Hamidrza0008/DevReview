@@ -203,6 +203,12 @@ const deleteReview = async (req, res) => {
 
         await removeRankingPoints(userId, "GIVE_REVIEW");
         await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
+        await Notification.deleteMany({
+            recipient: project.owner,
+            sender: userId,
+            type: "review",
+            project: project._id,
+        });
         return res.status(200).json(
             {
                 "success": true,
