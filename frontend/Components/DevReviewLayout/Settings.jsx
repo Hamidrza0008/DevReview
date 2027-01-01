@@ -200,7 +200,7 @@ export default function Settings() {
         <div
           id="settings-panel-notifications"
           role="tabpanel"
-          aria-labelledby="settings-tab-notifications"
+          aria-labelledby="settings-tab-notifications settings-tab-desktop-notifications"
           className="space-y-4"
         >
           <div className="pb-3 border-b border-line">
@@ -241,7 +241,7 @@ export default function Settings() {
         <div
           id="settings-panel-security"
           role="tabpanel"
-          aria-labelledby="settings-tab-security"
+          aria-labelledby="settings-tab-security settings-tab-desktop-security"
           className="space-y-4"
         >
           <div className="pb-3 border-b border-line">
@@ -350,6 +350,22 @@ export default function Settings() {
                   onClick={() => {
                     setActiveTab(tab.id);
                     setMessage(null);
+                  }}
+                  onKeyDown={(e) => {
+                    const currentIndex = tabs.findIndex((t) => t.id === tab.id);
+                    let newIndex = currentIndex;
+                    if (e.key === "ArrowRight")
+                      newIndex = (currentIndex + 1) % tabs.length;
+                    if (e.key === "ArrowLeft")
+                      newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                    if (newIndex !== currentIndex) {
+                      e.preventDefault();
+                      document
+                        .getElementById(`settings-tab-${tabs[newIndex].id}`)
+                        ?.focus();
+                      setActiveTab(tabs[newIndex].id);
+                      setMessage(null);
+                    }
                   }}
                   className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     activeTab === tab.id
