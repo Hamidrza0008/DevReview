@@ -291,8 +291,8 @@ export default function SingleProject() {
   };
 
   const isThumbnailValid = project?.thumbnail && project.thumbnail.trim() !== "";
-  const hasLive = Boolean(project?.liveUrl && project.liveUrl.trim());
-  const hasRepo = Boolean(project?.githubUrl && project.githubUrl.trim());
+  const hasLive = Boolean(getSafeExternalUrl(project?.liveUrl));
+  const hasRepo = Boolean(getSafeExternalUrl(project?.githubUrl));
   const avgRating =
     project?.averageRating !== undefined && project?.averageRating !== null
       ? Number(project.averageRating).toFixed(1)
