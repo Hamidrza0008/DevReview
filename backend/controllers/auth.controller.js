@@ -590,6 +590,16 @@ const updateMe = async (req, res) => {
             }
         }
 
+        if (updates.bio !== undefined) {
+            if (typeof updates.bio !== "string") {
+                return res.status(400).json({ success: false, message: "Bio must be a string" });
+            }
+            updates.bio = updates.bio.trim();
+            if (updates.bio.length > 500) {
+                return res.status(400).json({ success: false, message: "Bio must be 500 characters or fewer" });
+            }
+        }
+
         if (updates.username !== undefined) {
             if (typeof updates.username !== "string" || !updates.username.trim()) {
                 return res.status(400).json({ success: false, message: "Username cannot be empty" });

@@ -51,7 +51,8 @@ const userSchema = new mongoose.Schema({
     },
     bio: {
         type: String,
-        default: ""
+        default: "",
+        maxlength: 500
     },
     skills: {
         type: [String],
