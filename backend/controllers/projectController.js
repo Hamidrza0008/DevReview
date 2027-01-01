@@ -727,7 +727,7 @@ const getSavedProjects = async (req, res) => {
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findById(userId);
+        const user = await Users.findById(userId).select("savedProjects");
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -741,27 +741,28 @@ const getSavedProjects = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = savedIds.findIndex((id) => id.toString() === before);
-            savedIds = beforeIndex !== -1 ? savedIds.slice(beforeIndex + 1) : [];
+            if (beforeIndex === -1) {
+                return res.status(400).json({ success: false, message: "Invalid or expired cursor" });
+            }
+            savedIds = savedIds.slice(beforeIndex + 1);
         }
 
         const pageIds = savedIds.slice(0, limit + 1);
-        const hasMore = pageIds.length > limit;
-        if (hasMore) pageIds.pop();
-        const nextCursor = hasMore && pageIds.length > 0
-            ? pageIds[pageIds.length - 1].toString()
-            : null;
+        const hasMoreRaw = pageIds.length > limit;
+        if (hasMoreRaw) pageIds.pop();
 
         const projects = await Projects.find({ _id: { $in: pageIds } })
             .populate("owner", "name username profileImage");
 
         const projectMap = new Map(projects.map((p) => [p._id.toString(), p]));
-        const orderedProjects = pageIds
+        const validSavedProjects = pageIds
             .map((id) => projectMap.get(id.toString()))
-            .filter(Boolean);
+            .filter((project) => project && project._id);
 
-        const validSavedProjects = orderedProjects.filter(
-            (project) => project && project._id
-        );
+        const hasMore = hasMoreRaw && validSavedProjects.length > 0;
+        const nextCursor = hasMore
+            ? validSavedProjects[validSavedProjects.length - 1]._id.toString()
+            : null;
 
         const validIds = validSavedProjects.map((p) => p._id);
         const reviewCounts = validIds.length > 0
