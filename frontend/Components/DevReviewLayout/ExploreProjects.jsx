@@ -32,6 +32,8 @@ export default function ExploreProjects() {
   const isMountedRef = useRef(true);
   const bottomSentinelRef = useRef(null);
   const isLoadingMoreRef = useRef(false);
+  const likingIdsRef = useRef(new Set());
+  const savingIdsRef = useRef(new Set());
 
   const fetchProjects = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -125,18 +127,20 @@ export default function ExploreProjects() {
 
   const handleLike = async (e, projectId) => {
     e.stopPropagation();
-    const previousProjects = [...projects];
+    if (likingIdsRef.current.has(projectId)) return;
+    likingIdsRef.current.add(projectId);
 
+    let wasLiked = false;
     setProjects((current) =>
       current.map((p) => {
         if (p._id === projectId) {
-          const isCurrentlyLiked = p.isLiked;
+          wasLiked = Boolean(p.isLiked);
           const currentCount = getProjectLikesCount(p);
           return {
             ...p,
-            isLiked: !isCurrentlyLiked,
-            likesCount: Math.max(0, currentCount + (isCurrentlyLiked ? -1 : 1)),
-            likes: isCurrentlyLiked
+            isLiked: !wasLiked,
+            likesCount: Math.max(0, currentCount + (wasLiked ? -1 : 1)),
+            likes: wasLiked
               ? (p.likes || []).slice(0, -1)
               : [...(p.likes || []), "temp-like"],
           };
@@ -145,31 +149,64 @@ export default function ExploreProjects() {
       })
     );
 
+    const revertLike = () => {
+      setProjects((current) =>
+        current.map((p) => {
+          if (p._id !== projectId) return p;
+          const currentCount = getProjectLikesCount(p);
+          return {
+            ...p,
+            isLiked: wasLiked,
+            likesCount: Math.max(0, currentCount + (wasLiked ? 1 : -1)),
+            likes: wasLiked
+              ? [...(p.likes || []), "temp-like"]
+              : (p.likes || []).slice(0, -1),
+          };
+        })
+      );
+    };
+
     try {
       const res = await toggleLikes(projectId);
       if (!res?.success) {
-        setProjects(previousProjects);
+        revertLike();
       }
     } catch {
-      setProjects(previousProjects);
+      revertLike();
+    } finally {
+      likingIdsRef.current.delete(projectId);
     }
   };
 
   const handleSave = async (e, projectId) => {
     e.stopPropagation();
-    const previousProjects = [...projects];
+    if (savingIdsRef.current.has(projectId)) return;
+    savingIdsRef.current.add(projectId);
 
+    let wasSaved = false;
     setProjects((current) =>
-      current.map((p) => (p._id === projectId ? { ...p, isSaved: !p.isSaved } : p))
+      current.map((p) => {
+        if (p._id === projectId) {
+          wasSaved = Boolean(p.isSaved);
+          return { ...p, isSaved: !wasSaved };
+        }
+        return p;
+      })
     );
 
     try {
       const res = await toggleSaveProject(projectId);
       if (!res?.success) {
-        setProjects(previousProjects);
+        setProjects((current) =>
+          current.map((p) => (p._id === projectId ? { ...p, isSaved: wasSaved } : p))
+        );
       }
     } catch {
-      setProjects(previousProjects);
+      setProjects((current) =>
+        current.map((p) => (p._id === projectId ? { ...p, isSaved: wasSaved } : p))
+      );
+    } finally {
+      savingIdsRef.current.delete(projectId);
     }
   };
 

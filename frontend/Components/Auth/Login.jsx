@@ -118,6 +118,7 @@ export default function Login() {
               <input
                 id="login-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -125,7 +126,7 @@ export default function Login() {
                     setFieldErrors((p) => ({ ...p, email: "" }));
                 }}
                 placeholder="you@example.com"
-                className={`w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.email ? "border-danger" : "border-line"
                 }`}
               />
@@ -154,6 +155,7 @@ export default function Login() {
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -161,7 +163,7 @@ export default function Login() {
                     setFieldErrors((p) => ({ ...p, password: "" }));
                 }}
                 placeholder="Enter your password"
-                className={`w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
+                className={`w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent ${
                   fieldErrors.password ? "border-danger" : "border-line"
                 }`}
               />
@@ -169,7 +171,7 @@ export default function Login() {
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-ink cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" strokeWidth={1.75} />

@@ -89,11 +89,12 @@ export default function ForgotPassword() {
                 <input
                   id="forgot-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
               </div>
             </div>

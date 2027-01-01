@@ -91,11 +91,13 @@ const sendMessage = async (req, res) => {
             text: text.trim(),
         });
 
-        conversation.lastMessage = text.trim();
-        conversation.lastMessageSender = senderId;
-        conversation.lastMessageAt = new Date();
-
-        await conversation.save();
+        await Conversation.findByIdAndUpdate(conversation._id, {
+            $set: {
+                lastMessage: text.trim(),
+                lastMessageSender: senderId,
+                lastMessageAt: message.createdAt || new Date(),
+            },
+        });
 
         return res.status(201).json({
             success: true,
@@ -131,6 +133,8 @@ const getConversations = async (req, res) => {
 
         const conversations = await Conversation.aggregate([
             { $match: matchStage },
+            { $sort: { lastMessageAt: -1 } },
+            { $limit: limit + 1 },
             {
                 $lookup: {
                     from: "messages",
@@ -171,8 +175,6 @@ const getConversations = async (req, res) => {
                     ],
                 },
             },
-            { $sort: { lastMessageAt: -1 } },
-            { $limit: limit + 1 },
         ]);
 
         const hasMore = conversations.length > limit;
@@ -274,31 +276,18 @@ const getUnreadCount = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        const result = await Message.aggregate([
-            {
-                $match: {
-                    isRead: false,
-                    sender: { $ne: new mongoose.Types.ObjectId(userId) },
-                },
-            },
-            {
-                $lookup: {
-                    from: "conversations",
-                    localField: "conversationId",
-                    foreignField: "_id",
-                    as: "conversation",
-                },
-            },
-            { $unwind: "$conversation" },
-            {
-                $match: {
-                    "conversation.participants": new mongoose.Types.ObjectId(userId),
-                },
-            },
-            { $count: "total" },
-        ]);
+        const conversations = await Conversation.find({
+            participants: userId,
+        }).select("_id");
 
-        const totalUnread = result.length > 0 ? result[0].total : 0;
+        const convIds = conversations.map((c) => c._id);
+        const totalUnread = convIds.length
+            ? await Message.countDocuments({
+                conversationId: { $in: convIds },
+                isRead: false,
+                sender: { $ne: userId },
+            })
+            : 0;
 
         return res.status(200).json({
             success: true,

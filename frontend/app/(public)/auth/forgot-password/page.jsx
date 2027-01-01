@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import ForgotPassword from "@/Components/Auth/ForgotPassword"
+import { LoginSkeleton } from "@/Components/Auth/Login"
 
 export const metadata = {
   title: "Forgot Password",
@@ -9,7 +10,7 @@ export const metadata = {
 const ForgotPasswordPage = () => {
     return (
         <>
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={<LoginSkeleton />}>
                 <ForgotPassword />
             </Suspense>
         </>

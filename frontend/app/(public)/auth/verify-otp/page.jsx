@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import VerifyOtp from "@/Components/Auth/VerifyOtp"
+import { LoginSkeleton } from "@/Components/Auth/Login"
 
 export const metadata = {
   title: "Verify Email",
@@ -9,7 +10,7 @@ export const metadata = {
 const verifyOtp = () => {
     return (
         <>
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={<LoginSkeleton />}>
                 <VerifyOtp />
             </Suspense>
         </>

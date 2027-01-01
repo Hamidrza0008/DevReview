@@ -501,6 +501,12 @@ const toggleLikes = async (req, res) => {
 
         if (unliked) {
             await removeRankingPoints(unliked.owner, "RECEIVE_PROJECT_LIKE");
+            await Notification.deleteMany({
+                recipient: unliked.owner,
+                sender: userId,
+                type: "like",
+                project: unliked._id,
+            });
             return res.status(200).json({
                 success: true,
                 message: "Project unliked successfully",

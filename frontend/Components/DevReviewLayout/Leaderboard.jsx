@@ -480,7 +480,7 @@ export default function Leaderboard() {
                     <span>Previous</span>
                   </button>
                   <span className="text-xs text-muted tabular-nums">
-                    Page {page} of {pagination.totalPages ?? pagination.pages}
+                    Page {page} of {Math.max(1, pagination.totalPages ?? pagination.pages ?? 1)}
                   </span>
                   <button
                     type="button"

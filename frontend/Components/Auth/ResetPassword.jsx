@@ -128,11 +128,12 @@ export default function ResetPassword() {
                   <input
                     id="reset-email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
               </div>
@@ -153,12 +154,13 @@ export default function ResetPassword() {
                   id="reset-otp"
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   required
                   maxLength={6}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
                   placeholder="6-digit code"
-                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-sm font-mono tracking-widest text-ink placeholder:text-muted placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-page border border-line text-base sm:text-sm font-mono tracking-widest text-ink placeholder:text-muted placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
               </div>
             </div>
@@ -174,17 +176,18 @@ export default function ResetPassword() {
                 <input
                   id="reset-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={newpassword}
                   onChange={(e) => setNewpassword(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-ink cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" strokeWidth={1.75} />
@@ -206,11 +209,12 @@ export default function ResetPassword() {
                 <input
                   id="reset-confirm"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-page border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
                 <button
                   type="button"
@@ -218,7 +222,7 @@ export default function ResetPassword() {
                   aria-label={
                     showConfirmPassword ? "Hide password" : "Show password"
                   }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-ink cursor-pointer"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="w-4 h-4" strokeWidth={1.75} />
