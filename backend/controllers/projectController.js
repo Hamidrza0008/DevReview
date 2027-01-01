@@ -1,5 +1,7 @@
 const Notification = require("../models/Notification");
 const Projects = require("../models/Projects");
+const Leaderboard = require("../models/Leaderboard");
+const { POINTS } = require("../services/rankingService");
 const Reviews = require("../models/Review");
 const Users = require("../models/Users")
 const mongoose = require("mongoose");
@@ -443,27 +445,61 @@ const deleteProject = async (req, res) => {
         const likeCount = Array.isArray(project.likes) ? project.likes.length : 0;
 
         await project.deleteOne();
-        await removeRankingPoints(project.owner, "CREATE_PROJECT");
 
-        for (let i = 0; i < likeCount; i += 1) {
-            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
-        }
+        const ownerProjectLoss = POINTS.CREATE_PROJECT || 20;
+        const ownerLikeLoss = likeCount * (POINTS.RECEIVE_PROJECT_LIKE || 5);
+        const ownerReviewLoss = projectReviews.length * (POINTS.RECEIVE_REVIEW || 10);
 
+        const reviewerCounts = new Map();
         for (const rev of projectReviews) {
             if (rev.user) {
-                await removeRankingPoints(rev.user, "GIVE_REVIEW");
+                const uid = rev.user.toString();
+                reviewerCounts.set(uid, (reviewerCounts.get(uid) || 0) + 1);
             }
-            await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
         }
 
-        await Reviews.deleteMany({ project: id });
+        const deductPipeline = (pLoss, rLoss, lLoss) => [
+            {
+                $set: {
+                    projectPoints: { $max: [0, { $subtract: [{ $ifNull: ["$projectPoints", 0] }, pLoss] }] },
+                    reviewPoints: { $max: [0, { $subtract: [{ $ifNull: ["$reviewPoints", 0] }, rLoss] }] },
+                    likePoints: { $max: [0, { $subtract: [{ $ifNull: ["$likePoints", 0] }, lLoss] }] },
+                },
+            },
+            {
+                $set: {
+                    score: {
+                        $add: [
+                            "$projectPoints",
+                            "$reviewPoints",
+                            "$likePoints",
+                            { $ifNull: ["$followerPoints", 0] },
+                        ],
+                    },
+                },
+            },
+        ];
 
-        await Notification.deleteMany({ project: id });
-
-        await Users.updateMany(
-            { savedProjects: id },
-            { $pull: { savedProjects: id } }
-        );
+        await Promise.all([
+            Leaderboard.findOneAndUpdate(
+                { user: project.owner },
+                deductPipeline(ownerProjectLoss, ownerReviewLoss, ownerLikeLoss),
+                { updatePipeline: true }
+            ),
+            ...Array.from(reviewerCounts.entries()).map(([uid, count]) =>
+                Leaderboard.findOneAndUpdate(
+                    { user: uid },
+                    deductPipeline(0, count * (POINTS.GIVE_REVIEW || 15), 0),
+                    { updatePipeline: true }
+                )
+            ),
+            Reviews.deleteMany({ project: id }),
+            Notification.deleteMany({ project: id }),
+            Users.updateMany(
+                { savedProjects: id },
+                { $pull: { savedProjects: id } }
+            ),
+        ]);
 
         return res.status(200).json({
             success: true,
@@ -727,7 +763,7 @@ const getSavedProjects = async (req, res) => {
         const { limit: limitStr, before } = req.query;
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
-        const user = await Users.findById(userId);
+        const user = await Users.findById(userId).select("savedProjects");
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -741,27 +777,28 @@ const getSavedProjects = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
             const beforeIndex = savedIds.findIndex((id) => id.toString() === before);
-            savedIds = beforeIndex !== -1 ? savedIds.slice(beforeIndex + 1) : [];
+            if (beforeIndex === -1) {
+                return res.status(400).json({ success: false, message: "Invalid or expired cursor" });
+            }
+            savedIds = savedIds.slice(beforeIndex + 1);
         }
 
         const pageIds = savedIds.slice(0, limit + 1);
-        const hasMore = pageIds.length > limit;
-        if (hasMore) pageIds.pop();
-        const nextCursor = hasMore && pageIds.length > 0
-            ? pageIds[pageIds.length - 1].toString()
-            : null;
+        const hasMoreRaw = pageIds.length > limit;
+        if (hasMoreRaw) pageIds.pop();
 
         const projects = await Projects.find({ _id: { $in: pageIds } })
             .populate("owner", "name username profileImage");
 
         const projectMap = new Map(projects.map((p) => [p._id.toString(), p]));
-        const orderedProjects = pageIds
+        const validSavedProjects = pageIds
             .map((id) => projectMap.get(id.toString()))
-            .filter(Boolean);
+            .filter((project) => project && project._id);
 
-        const validSavedProjects = orderedProjects.filter(
-            (project) => project && project._id
-        );
+        const hasMore = hasMoreRaw && validSavedProjects.length > 0;
+        const nextCursor = hasMore
+            ? validSavedProjects[validSavedProjects.length - 1]._id.toString()
+            : null;
 
         const validIds = validSavedProjects.map((p) => p._id);
         const reviewCounts = validIds.length > 0

@@ -16,7 +16,9 @@ const getLeaderboard = async (req, res) => {
             .skip(skip)
             .limit(limit);
 
-        const data = entries.map((entry, index) => ({
+        const validEntries = entries.filter((entry) => entry.user !== null);
+
+        const data = validEntries.map((entry, index) => ({
             rank: skip + index + 1,
             user: entry.user,
             score: entry.score,
@@ -68,7 +70,10 @@ const getMyRanking = async (req, res) => {
         }
 
         const rank = await Leaderboard.countDocuments({
-            score: { $gt: leaderboard.score },
+            $or: [
+                { score: { $gt: leaderboard.score } },
+                { score: leaderboard.score, _id: { $lt: leaderboard._id } },
+            ],
         }) + 1;
 
         return res.status(200).json({
@@ -128,7 +133,10 @@ const getUserRanking = async (req, res) => {
         }
 
         const rank = await Leaderboard.countDocuments({
-            score: { $gt: leaderboard.score },
+            $or: [
+                { score: { $gt: leaderboard.score } },
+                { score: leaderboard.score, _id: { $lt: leaderboard._id } },
+            ],
         }) + 1;
 
         return res.status(200).json({
@@ -154,37 +162,46 @@ const getUserRanking = async (req, res) => {
 
 const initializeMissingLeaderboards = async (req, res) => {
     try {
-        const allUsers = await Users.find({}).select("_id");
-        const allUserIds = allUsers.map((u) => u._id);
+        const BATCH_SIZE = 500;
+        let batch = [];
+        let createdCount = 0;
 
-        const existingLeaderboards = await Leaderboard.find({
-            user: { $in: allUserIds },
-        }).select("user");
-        const existingUserIds = new Set(
-            existingLeaderboards.map((l) => l.user.toString())
-        );
-
-        const missingUsers = allUserIds.filter(
-            (id) => !existingUserIds.has(id.toString())
-        );
-
-        if (missingUsers.length > 0) {
-            const docs = missingUsers.map((userId) => ({
-                user: userId,
-                score: 0,
-                projectPoints: 0,
-                reviewPoints: 0,
-                likePoints: 0,
-                followerPoints: 0,
+        const flushBatch = async (ids) => {
+            if (ids.length === 0) return;
+            const ops = ids.map((userId) => ({
+                updateOne: {
+                    filter: { user: userId },
+                    update: {
+                        $setOnInsert: {
+                            user: userId,
+                            score: 0,
+                            projectPoints: 0,
+                            reviewPoints: 0,
+                            likePoints: 0,
+                            followerPoints: 0,
+                        },
+                    },
+                    upsert: true,
+                },
             }));
+            const result = await Leaderboard.bulkWrite(ops, { ordered: false });
+            createdCount += result.upsertedCount || 0;
+        };
 
-            await Leaderboard.insertMany(docs, { ordered: false });
+        const cursor = Users.find({}).select("_id").cursor();
+        for await (const doc of cursor) {
+            batch.push(doc._id);
+            if (batch.length >= BATCH_SIZE) {
+                await flushBatch(batch);
+                batch = [];
+            }
         }
+        await flushBatch(batch);
 
         return res.status(200).json({
             success: true,
-            message: `Initialized ${missingUsers.length} missing leaderboard records`,
-            initialized: missingUsers.length,
+            message: `Initialized ${createdCount} missing leaderboard records`,
+            initialized: createdCount,
         });
     } catch (error) {
         console.error("Initialize missing leaderboards error:", error);

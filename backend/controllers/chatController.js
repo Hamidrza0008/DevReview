@@ -124,16 +124,24 @@ const getConversations = async (req, res) => {
 
         const matchStage = { participants: new mongoose.Types.ObjectId(userId) };
         if (before) {
-            const beforeDate = new Date(before);
+            const [datePart, idPart] = String(before).split("_");
+            const beforeDate = new Date(datePart);
             if (Number.isNaN(beforeDate.getTime())) {
                 return res.status(400).json({ success: false, message: "Invalid cursor" });
             }
-            matchStage.lastMessageAt = { $lt: beforeDate };
+            if (idPart && mongoose.Types.ObjectId.isValid(idPart)) {
+                matchStage.$or = [
+                    { lastMessageAt: { $lt: beforeDate } },
+                    { lastMessageAt: beforeDate, _id: { $lt: new mongoose.Types.ObjectId(idPart) } },
+                ];
+            } else {
+                matchStage.lastMessageAt = { $lt: beforeDate };
+            }
         }
 
         const conversations = await Conversation.aggregate([
             { $match: matchStage },
-            { $sort: { lastMessageAt: -1 } },
+            { $sort: { lastMessageAt: -1, _id: -1 } },
             { $limit: limit + 1 },
             {
                 $lookup: {
@@ -179,8 +187,9 @@ const getConversations = async (req, res) => {
 
         const hasMore = conversations.length > limit;
         if (hasMore) conversations.pop();
-        const nextCursor = hasMore && conversations.length > 0
-            ? conversations[conversations.length - 1].lastMessageAt?.toISOString() || null
+        const lastConv = hasMore && conversations.length > 0 ? conversations[conversations.length - 1] : null;
+        const nextCursor = lastConv?.lastMessageAt
+            ? `${lastConv.lastMessageAt.toISOString()}_${lastConv._id}`
             : null;
 
         return res.status(200).json({
