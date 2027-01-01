@@ -351,10 +351,15 @@ export default function CreateProjects() {
           >
             {/* Title */}
             <div className="space-y-1.5">
-              <label htmlFor="create-project-title" className="flex items-center gap-1.5 text-xs font-medium text-ink">
-                <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-                <span>Project Title</span>
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="create-project-title" className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                  <Type className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                  <span>Project Title</span>
+                </label>
+                <span className="text-[11px] text-muted tabular-nums">
+                  {formData.title.length}/100
+                </span>
+              </div>
               <input
                 id="create-project-title"
                 type="text"
@@ -373,10 +378,15 @@ export default function CreateProjects() {
 
             {/* Description */}
             <div className="space-y-1.5">
-              <label htmlFor="create-project-description" className="flex items-center gap-1.5 text-xs font-medium text-ink">
-                <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-                <span>Description</span>
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="create-project-description" className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                  <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                  <span>Description</span>
+                </label>
+                <span className="text-[11px] text-muted tabular-nums">
+                  {formData.description.length}/5000
+                </span>
+              </div>
               <textarea
                 id="create-project-description"
                 name="description"
