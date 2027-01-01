@@ -38,6 +38,7 @@ export const metadata = {
     index: true,
     follow: true,
   },
+  manifest: "/brand/variants/site.webmanifest",
 };
 
 const themeInitScript = `
