@@ -91,11 +91,13 @@ const sendMessage = async (req, res) => {
             text: text.trim(),
         });
 
-        conversation.lastMessage = text.trim();
-        conversation.lastMessageSender = senderId;
-        conversation.lastMessageAt = new Date();
-
-        await conversation.save();
+        await Conversation.findByIdAndUpdate(conversation._id, {
+            $set: {
+                lastMessage: text.trim(),
+                lastMessageSender: senderId,
+                lastMessageAt: message.createdAt || new Date(),
+            },
+        });
 
         return res.status(201).json({
             success: true,
