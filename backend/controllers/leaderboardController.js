@@ -16,7 +16,9 @@ const getLeaderboard = async (req, res) => {
             .skip(skip)
             .limit(limit);
 
-        const data = entries.map((entry, index) => ({
+        const validEntries = entries.filter((entry) => entry.user !== null);
+
+        const data = validEntries.map((entry, index) => ({
             rank: skip + index + 1,
             user: entry.user,
             score: entry.score,
