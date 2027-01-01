@@ -52,28 +52,29 @@ const removeRankingPoints = async (userId, action) => {
         if (points === undefined) return;
 
         const category = CATEGORY_MAP[action];
+        const categoryExpr = {
+            $max: [0, { $subtract: [{ $ifNull: [`$${category}`, 0] }, points] }],
+        };
 
         const leaderboard = await Leaderboard.findOneAndUpdate(
             { user: userId },
-            {
-                $inc: {
-                    score: -points,
-                    [category]: -points,
+            [
+                { $set: { [category]: categoryExpr } },
+                {
+                    $set: {
+                        score: {
+                            $add: [
+                                { $ifNull: ["$projectPoints", 0] },
+                                { $ifNull: ["$reviewPoints", 0] },
+                                { $ifNull: ["$likePoints", 0] },
+                                { $ifNull: ["$followerPoints", 0] },
+                            ],
+                        },
+                    },
                 },
-            },
-            { new: true }
+            ],
+            { new: true, updatePipeline: true }
         );
-
-        if (leaderboard) {
-            await Leaderboard.findOneAndUpdate(
-                { user: userId, score: { $lt: 0 } },
-                { $set: { score: 0 } }
-            );
-            await Leaderboard.findOneAndUpdate(
-                { user: userId, [category]: { $lt: 0 } },
-                { $set: { [category]: 0 } }
-            );
-        }
 
         return leaderboard;
     } catch (error) {

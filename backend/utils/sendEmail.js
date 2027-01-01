@@ -5,8 +5,9 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 const sendEmail = async (email, otp) => {
     try {
+        const fromAddress = process.env.EMAIL_FROM || "onboarding@resend.dev";
         const { error } = await resend.emails.send({
-            from: "onboarding@resend.dev",
+            from: fromAddress,
             to: email,
             subject: "DevReview Verification OTP",
             html: `

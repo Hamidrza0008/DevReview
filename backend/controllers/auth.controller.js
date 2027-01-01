@@ -1,4 +1,5 @@
 const Users = require("../models/Users");
+const Leaderboard = require("../models/Leaderboard");
 const OTP = require("../models/OTP");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
@@ -41,7 +42,12 @@ const signUp = async (req, res) => {
         }
 
         const trimmedName = name.trim();
-        const trimmedUsername = username.trim();
+        const trimmedUsername = username.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,30}$/.test(trimmedUsername)) {
+            return res.status(400).json({
+                message: "Username must be 3-30 characters and contain only lowercase letters, numbers, and underscores",
+            });
+        }
 
         const existingUser = await Users.findOne({
             $or: [
@@ -94,7 +100,16 @@ const signUp = async (req, res) => {
             type: "VERIFY_EMAIL"
         })
 
-        await sendEmail(normalizedEmail, otp);
+        try {
+            await sendEmail(normalizedEmail, otp);
+        } catch (emailError) {
+            await Promise.all([
+                Users.deleteOne({ _id: user._id }),
+                Leaderboard.deleteOne({ user: user._id }),
+                OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" }),
+            ]);
+            throw emailError;
+        }
 
         return res.status(200).json({
             message: "OTP sent successfully",
@@ -369,7 +384,7 @@ const forgotPassword = async (req, res) => {
 
         const user = await Users.findOne({ email: normalizedEmail });
 
-        if (user) {
+        if (user && user.authProvider === "local") {
             const otp = crypto.randomInt(100000, 999999).toString();
             const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
@@ -458,10 +473,18 @@ const resetPassword = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(newpassword, 10);
 
-        await Users.findOneAndUpdate(
-            { email: normalizedEmail },
-            { password: hashedPassword }
-        )
+        const updatedUser = await Users.findOneAndUpdate(
+            { email: normalizedEmail, authProvider: "local" },
+            { password: hashedPassword, isVerified: true },
+            { new: true }
+        );
+
+        if (!updatedUser) {
+            return res.status(400).json({
+                message: "Password reset is only available for email and password accounts",
+                success: false,
+            });
+        }
 
         await OTP.findOneAndDelete({
             email: normalizedEmail,
@@ -587,6 +610,16 @@ const updateMe = async (req, res) => {
             updates.name = updates.name.trim();
             if (updates.name.length > 80) {
                 return res.status(400).json({ success: false, message: "Name must be 80 characters or fewer" });
+            }
+        }
+
+        if (updates.bio !== undefined) {
+            if (typeof updates.bio !== "string") {
+                return res.status(400).json({ success: false, message: "Bio must be a string" });
+            }
+            updates.bio = updates.bio.trim();
+            if (updates.bio.length > 500) {
+                return res.status(400).json({ success: false, message: "Bio must be 500 characters or fewer" });
             }
         }
 
@@ -723,8 +756,8 @@ const changePassword = async (req, res) => {
         }
 
         const user = await Users.findById(req.user.id).select("+password authProvider");
-        if (!user || user.authProvider !== "local" || !user.password) {
-            return res.status(400).json({ success: false, message: "Password changes are only available for email and password accounts" });
+        if (!user || !user.password) {
+            return res.status(400).json({ success: false, message: "Password changes are only available for accounts with a password" });
         }
 
         const matches = await bcrypt.compare(currentPassword, user.password);

@@ -99,7 +99,7 @@ const supportLimiter = rateLimit({
 // Rate limiter for stats endpoint
 const statsLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 60,
+    max: 180,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
