@@ -4,11 +4,15 @@ const Notification = require("../models/Notification");
 const getNotifications = async(req, res) => {
     try {
         const userId = req.user.id;
-        const { limit: limitStr, before } = req.query;
+        const { limit: limitStr, before, unreadOnly, type } = req.query;
 
         const limit = Math.min(Math.max(parseInt(limitStr, 10) || 20, 1), 50);
 
         const query = { recipient: userId };
+        if (unreadOnly === "true") query.isRead = false;
+        if (typeof type === "string" && ["like", "review", "follow"].includes(type)) {
+            query.type = type;
+        }
         if (before) {
             if (!mongoose.Types.ObjectId.isValid(before)) {
                 return res.status(400).json({
@@ -93,4 +97,35 @@ const getUnreadNotificationCount = async (req, res) => {
     }
 };
 
-module.exports = { getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadNotificationCount }
+const deleteNotification = async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid notification ID" });
+        }
+        const deleted = await Notification.findOneAndDelete({
+            _id: req.params.id,
+            recipient: req.user.id,
+        });
+        if (!deleted) {
+            return res.status(404).json({ success: false, message: "Notification not found" });
+        }
+        return res.status(200).json({ success: true });
+    } catch (error) {
+        console.error("Delete notification error:", error);
+        return res.status(500).json({ success: false, message: "Internal Server Error" });
+    }
+};
+
+const clearNotifications = async (req, res) => {
+    try {
+        const query = { recipient: req.user.id };
+        if (req.query.readOnly === "true") query.isRead = true;
+        await Notification.deleteMany(query);
+        return res.status(200).json({ success: true });
+    } catch (error) {
+        console.error("Clear notifications error:", error);
+        return res.status(500).json({ success: false, message: "Internal Server Error" });
+    }
+};
+
+module.exports = { getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadNotificationCount, deleteNotification, clearNotifications }
