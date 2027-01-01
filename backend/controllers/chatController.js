@@ -133,6 +133,8 @@ const getConversations = async (req, res) => {
 
         const conversations = await Conversation.aggregate([
             { $match: matchStage },
+            { $sort: { lastMessageAt: -1 } },
+            { $limit: limit + 1 },
             {
                 $lookup: {
                     from: "messages",
@@ -173,8 +175,6 @@ const getConversations = async (req, res) => {
                     ],
                 },
             },
-            { $sort: { lastMessageAt: -1 } },
-            { $limit: limit + 1 },
         ]);
 
         const hasMore = conversations.length > limit;
