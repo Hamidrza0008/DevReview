@@ -1,4 +1,5 @@
 const Users = require("../models/Users");
+const Leaderboard = require("../models/Leaderboard");
 const OTP = require("../models/OTP");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
@@ -99,7 +100,16 @@ const signUp = async (req, res) => {
             type: "VERIFY_EMAIL"
         })
 
-        await sendEmail(normalizedEmail, otp);
+        try {
+            await sendEmail(normalizedEmail, otp);
+        } catch (emailError) {
+            await Promise.all([
+                Users.deleteOne({ _id: user._id }),
+                Leaderboard.deleteOne({ user: user._id }),
+                OTP.deleteMany({ email: normalizedEmail, type: "VERIFY_EMAIL" }),
+            ]);
+            throw emailError;
+        }
 
         return res.status(200).json({
             message: "OTP sent successfully",
