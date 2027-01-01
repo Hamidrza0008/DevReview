@@ -41,7 +41,12 @@ const signUp = async (req, res) => {
         }
 
         const trimmedName = name.trim();
-        const trimmedUsername = username.trim();
+        const trimmedUsername = username.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,30}$/.test(trimmedUsername)) {
+            return res.status(400).json({
+                message: "Username must be 3-30 characters and contain only lowercase letters, numbers, and underscores",
+            });
+        }
 
         const existingUser = await Users.findOne({
             $or: [
