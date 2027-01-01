@@ -18,6 +18,10 @@ const otpSchema = new mongoose.Schema({
     type: {
         type: String,
         required: true
+    },
+    attempts: {
+        type: Number,
+        default: 0
     }
 }, {
     timestamps: true
