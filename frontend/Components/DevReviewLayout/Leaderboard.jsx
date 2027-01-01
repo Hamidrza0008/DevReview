@@ -110,7 +110,7 @@ export default function Leaderboard() {
   useEffect(() => {
     getStats()
       .then((res) => {
-        if (res) setStats(res);
+        if (res?.success) setStats(res);
       })
       .catch(() => {});
   }, []);
