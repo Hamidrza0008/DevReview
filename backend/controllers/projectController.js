@@ -544,9 +544,16 @@ const toggleLikes = async (req, res) => {
             });
         }
 
-        return res.status(403).json({
+        if (project.owner.toString() === userId) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot like your own project"
+            });
+        }
+
+        return res.status(409).json({
             success: false,
-            message: "You cannot like your own project"
+            message: "Like state changed concurrently, please retry"
         });
     } catch (error) {
         console.error("Toggle likes error:", error);
