@@ -243,7 +243,7 @@ const login = async (req, res) => {
             });
         }
 
-        const token = generateToken(user._id, Boolean(user.isAdmin));
+        const token = generateToken(user._id, Boolean(user.isAdmin), user.tokenVersion ?? 0);
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -342,7 +342,7 @@ const googleAuth = async (req, res) => {
             await user.save();
         }
 
-        const token = generateToken(user._id, Boolean(user.isAdmin));
+        const token = generateToken(user._id, Boolean(user.isAdmin), user.tokenVersion ?? 0);
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -475,7 +475,7 @@ const resetPassword = async (req, res) => {
 
         const updatedUser = await Users.findOneAndUpdate(
             { email: normalizedEmail, authProvider: "local" },
-            { password: hashedPassword, isVerified: true },
+            { password: hashedPassword, isVerified: true, $inc: { tokenVersion: 1 } },
             { new: true }
         );
 
@@ -764,6 +764,7 @@ const changePassword = async (req, res) => {
         if (!matches) return res.status(400).json({ success: false, message: "Current password is incorrect" });
 
         user.password = await bcrypt.hash(newPassword, 10);
+        user.tokenVersion = (user.tokenVersion ?? 0) + 1;
         await user.save();
         return res.status(200).json({ success: true, message: "Password updated successfully" });
     } catch (error) {

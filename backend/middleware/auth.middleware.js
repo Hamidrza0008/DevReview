@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const Users = require("../models/Users");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
 
     const token = req.cookies?.token;
@@ -13,6 +14,14 @@ const authMiddleware = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 
+    if (decoded.tv !== undefined) {
+      const user = await Users.findById(decoded.id).select("tokenVersion");
+      if (!user || (user.tokenVersion ?? 0) !== decoded.tv) {
+        return res.status(401).json({
+          message: "Session expired. Please log in again.",
+        });
+      }
+    }
 
     req.user = decoded;
     next();
