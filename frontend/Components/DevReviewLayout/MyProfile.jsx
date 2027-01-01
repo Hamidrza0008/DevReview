@@ -586,7 +586,7 @@ export default function MyProfile() {
                     value={formData.name}
                     onChange={handleInputChange}
                     required
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -598,7 +598,7 @@ export default function MyProfile() {
                     value={formData.username}
                     onChange={handleInputChange}
                     required
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -610,7 +610,7 @@ export default function MyProfile() {
                     value={formData.role}
                     onChange={handleInputChange}
                     placeholder="e.g. Full Stack Developer"
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -624,7 +624,7 @@ export default function MyProfile() {
                     value={formData.skillsString}
                     onChange={handleInputChange}
                     placeholder="React, Next.js, TypeScript, Node.js"
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -636,7 +636,7 @@ export default function MyProfile() {
                     value={formData.githubUrl}
                     onChange={handleInputChange}
                     placeholder="https://github.com/username"
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -648,7 +648,7 @@ export default function MyProfile() {
                     value={formData.portfolioUrl}
                     onChange={handleInputChange}
                     placeholder="https://yourportfolio.com"
-                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                    className="w-full h-10 px-3 rounded-xl bg-page border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                   />
                 </div>
               </div>
