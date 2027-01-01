@@ -36,6 +36,7 @@ export default function UserCard({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (dev.username && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           router.push(`/users/${dev.username}`);
