@@ -284,6 +284,8 @@ export default function Chat({ receiverId, conversationId }) {
 
         setMessages((prev) => [...prev, newMessage]);
         setText("");
+        setIsNearBottom(true);
+        requestAnimationFrame(() => scrollToBottom("smooth"));
         if (textareaRef.current) {
           textareaRef.current.style.height = "auto";
         }
