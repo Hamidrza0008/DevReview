@@ -1,4 +1,5 @@
 const Leaderboard = require("../models/Leaderboard");
+const mongoose = require("mongoose");
 
 const POINTS = {
     CREATE_PROJECT: 20,
@@ -24,6 +25,7 @@ const CATEGORY_MAP = {
 
 const addRankingPoints = async (userId, action) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(userId)) return;
         const points = POINTS[action];
         if (points === undefined) return;
 
@@ -42,12 +44,13 @@ const addRankingPoints = async (userId, action) => {
 
         return leaderboard;
     } catch (error) {
-        // Silently fail to not break main functionality
+        console.error("addRankingPoints error:", error);
     }
 };
 
 const removeRankingPoints = async (userId, action) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(userId)) return;
         const points = POINTS[action];
         if (points === undefined) return;
 
@@ -78,36 +81,45 @@ const removeRankingPoints = async (userId, action) => {
 
         return leaderboard;
     } catch (error) {
-        // Silently fail to not break main functionality
+        console.error("removeRankingPoints error:", error);
     }
 };
 
 const ensureLeaderboard = async (userId) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(userId)) return;
         const existing = await Leaderboard.findOne({ user: userId });
         if (existing) return existing;
 
         return await Leaderboard.create({ user: userId, score: 0 });
     } catch (error) {
-        // Silently fail
+        console.error("ensureLeaderboard error:", error);
     }
 };
 
 const recalculateScore = async (userId) => {
     try {
-        const leaderboard = await Leaderboard.findOne({ user: userId });
-        if (!leaderboard) return;
-
-        leaderboard.score =
-            leaderboard.projectPoints +
-            leaderboard.reviewPoints +
-            leaderboard.likePoints +
-            leaderboard.followerPoints;
-
-        await leaderboard.save();
-        return leaderboard;
+        if (!mongoose.Types.ObjectId.isValid(userId)) return;
+        return await Leaderboard.findOneAndUpdate(
+            { user: userId },
+            [
+                {
+                    $set: {
+                        score: {
+                            $add: [
+                                { $ifNull: ["$projectPoints", 0] },
+                                { $ifNull: ["$reviewPoints", 0] },
+                                { $ifNull: ["$likePoints", 0] },
+                                { $ifNull: ["$followerPoints", 0] },
+                            ],
+                        },
+                    },
+                },
+            ],
+            { new: true, updatePipeline: true }
+        );
     } catch (error) {
-        // Silently fail
+        console.error("recalculateScore error:", error);
     }
 };
 
