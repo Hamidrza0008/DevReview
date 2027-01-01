@@ -1,5 +1,7 @@
 const Notification = require("../models/Notification");
 const Projects = require("../models/Projects");
+const Leaderboard = require("../models/Leaderboard");
+const { POINTS } = require("../services/rankingService");
 const Reviews = require("../models/Review");
 const Users = require("../models/Users")
 const mongoose = require("mongoose");
@@ -443,27 +445,61 @@ const deleteProject = async (req, res) => {
         const likeCount = Array.isArray(project.likes) ? project.likes.length : 0;
 
         await project.deleteOne();
-        await removeRankingPoints(project.owner, "CREATE_PROJECT");
 
-        for (let i = 0; i < likeCount; i += 1) {
-            await removeRankingPoints(project.owner, "RECEIVE_PROJECT_LIKE");
-        }
+        const ownerProjectLoss = POINTS.CREATE_PROJECT || 20;
+        const ownerLikeLoss = likeCount * (POINTS.RECEIVE_PROJECT_LIKE || 5);
+        const ownerReviewLoss = projectReviews.length * (POINTS.RECEIVE_REVIEW || 10);
 
+        const reviewerCounts = new Map();
         for (const rev of projectReviews) {
             if (rev.user) {
-                await removeRankingPoints(rev.user, "GIVE_REVIEW");
+                const uid = rev.user.toString();
+                reviewerCounts.set(uid, (reviewerCounts.get(uid) || 0) + 1);
             }
-            await removeRankingPoints(project.owner, "RECEIVE_REVIEW");
         }
 
-        await Reviews.deleteMany({ project: id });
+        const deductPipeline = (pLoss, rLoss, lLoss) => [
+            {
+                $set: {
+                    projectPoints: { $max: [0, { $subtract: [{ $ifNull: ["$projectPoints", 0] }, pLoss] }] },
+                    reviewPoints: { $max: [0, { $subtract: [{ $ifNull: ["$reviewPoints", 0] }, rLoss] }] },
+                    likePoints: { $max: [0, { $subtract: [{ $ifNull: ["$likePoints", 0] }, lLoss] }] },
+                },
+            },
+            {
+                $set: {
+                    score: {
+                        $add: [
+                            "$projectPoints",
+                            "$reviewPoints",
+                            "$likePoints",
+                            { $ifNull: ["$followerPoints", 0] },
+                        ],
+                    },
+                },
+            },
+        ];
 
-        await Notification.deleteMany({ project: id });
-
-        await Users.updateMany(
-            { savedProjects: id },
-            { $pull: { savedProjects: id } }
-        );
+        await Promise.all([
+            Leaderboard.findOneAndUpdate(
+                { user: project.owner },
+                deductPipeline(ownerProjectLoss, ownerReviewLoss, ownerLikeLoss),
+                { updatePipeline: true }
+            ),
+            ...Array.from(reviewerCounts.entries()).map(([uid, count]) =>
+                Leaderboard.findOneAndUpdate(
+                    { user: uid },
+                    deductPipeline(0, count * (POINTS.GIVE_REVIEW || 15), 0),
+                    { updatePipeline: true }
+                )
+            ),
+            Reviews.deleteMany({ project: id }),
+            Notification.deleteMany({ project: id }),
+            Users.updateMany(
+                { savedProjects: id },
+                { $pull: { savedProjects: id } }
+            ),
+        ]);
 
         return res.status(200).json({
             success: true,
