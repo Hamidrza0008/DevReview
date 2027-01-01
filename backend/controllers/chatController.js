@@ -51,7 +51,7 @@ const sendMessage = async (req, res) => {
             });
         }
 
-        const sortedParticipants = [senderId, receiverId].map(String).sort();
+        const sortedParticipants = [senderId, receiverId].map((id) => String(id).toLowerCase()).sort();
         const participantsKey = sortedParticipants.join(":");
 
         let conversation = await Conversation.findOne({
