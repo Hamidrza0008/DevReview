@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -42,6 +42,15 @@ export default function Dashboard() {
   const [notifications, setNotifications] = useState([]);
   const [trendingProjects, setTrendingProjects] = useState([]);
 
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const loadDashboardData = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -61,6 +70,8 @@ export default function Dashboard() {
         getExploreProjects({ limit: 4 }),
       ]);
 
+      if (!isMountedRef.current) return;
+
       const allFailed = [projectsRes, reviewsRes].every(
         (r) =>
           r.status === "rejected" ||
@@ -71,6 +82,13 @@ export default function Dashboard() {
       if (allFailed) {
         setError("Failed to load dashboard data. Please try again.");
         return;
+      }
+
+      const anyCoreFailed = [projectsRes, reviewsRes].some(
+        (r) => r.status === "rejected" || !r.value || r.value.success === false
+      );
+      if (anyCoreFailed) {
+        setError("Some dashboard data failed to load. Showing available data.");
       }
 
       if (projectsRes.status === "fulfilled" && projectsRes.value?.projects) {
@@ -113,9 +131,9 @@ export default function Dashboard() {
         setTrendingProjects(Array.isArray(list) ? list : []);
       }
     } catch {
-      setError("Failed to load dashboard data.");
+      if (isMountedRef.current) setError("Failed to load dashboard data.");
     } finally {
-      setIsLoading(false);
+      if (isMountedRef.current) setIsLoading(false);
     }
   }, []);
 

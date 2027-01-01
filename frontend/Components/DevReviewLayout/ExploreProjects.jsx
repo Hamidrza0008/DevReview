@@ -22,6 +22,7 @@ export default function ExploreProjects() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
   const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(true);
 
@@ -59,6 +60,7 @@ export default function ExploreProjects() {
     if (isLoadingMoreRef.current || !hasMore) return;
     isLoadingMoreRef.current = true;
     setLoadingMore(true);
+    setLoadMoreError(false);
 
     const cursor = projects[projects.length - 1]?._id;
     try {
@@ -72,11 +74,15 @@ export default function ExploreProjects() {
           return [...prev, ...newProjects];
         });
         setHasMore(Boolean(res.hasMore));
+      } else if (res?.success === false) {
+        setLoadMoreError(true);
       }
     } catch {
-      // silent
+      if (isMountedRef.current) setLoadMoreError(true);
     } finally {
-      setLoadingMore(false);
+      if (isMountedRef.current) {
+        setLoadingMore(false);
+      }
       isLoadingMoreRef.current = false;
     }
   }, [projects, hasMore]);
@@ -331,9 +337,18 @@ export default function ExploreProjects() {
 
               {/* Infinite scroll sentinel */}
               <div ref={bottomSentinelRef} className="py-2 flex justify-center">
-                {loadingMore && (
+                {loadingMore ? (
                   <span className="text-xs text-muted">Loading more projects...</span>
-                )}
+                ) : loadMoreError ? (
+                  <button
+                    type="button"
+                    onClick={loadMore}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-ink hover:border-accent/40 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-accent" />
+                    <span>Failed to load more — Retry</span>
+                  </button>
+                ) : null}
               </div>
             </div>
 

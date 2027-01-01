@@ -111,6 +111,32 @@ export default function ConversationList({
     };
   }, [pathname, loaded]);
 
+  useEffect(() => {
+    if (!loaded) return;
+    let cancelled = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await getConversationsApi({ limit: 20 });
+        if (!cancelled && res?.success && res.data) {
+          setConversations(res.data);
+          setHasMore(Boolean(res.hasMore));
+        }
+      } catch {
+        // silent
+      }
+    };
+    const interval = setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loaded]);
+
   const getOtherParticipant = useCallback(
     (conversation) => {
       if (!authUser) return null;
