@@ -91,6 +91,8 @@ export default function SingleProject() {
   const [reviewToDelete, setReviewToDelete] = useState(null);
   const redirectTimerRef = useRef(null);
   const scrollTimerRef = useRef(null);
+  const isLikingRef = useRef(false);
+  const isSavingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -169,32 +171,40 @@ export default function SingleProject() {
   };
 
   const handleLikeButton = async () => {
-    const previousLiked = liked;
-    const previousCount = likesCount;
+    if (isLikingRef.current) return;
+    isLikingRef.current = true;
 
-    setLiked(!liked);
-    setLikesCount(liked ? Math.max(0, likesCount - 1) : likesCount + 1);
+    const wasLiked = liked;
+    setLiked(!wasLiked);
+    setLikesCount((c) => (wasLiked ? Math.max(0, c - 1) : c + 1));
 
     try {
       const res = await toggleLikes(id);
       if (!res?.success) throw new Error(res?.message || "Action failed. Please try again.");
     } catch (err) {
-      setLiked(previousLiked);
-      setLikesCount(previousCount);
+      setLiked(wasLiked);
+      setLikesCount((c) => (wasLiked ? c + 1 : Math.max(0, c - 1)));
       showToast("error", err?.message || "Action failed. Please try again.");
+    } finally {
+      isLikingRef.current = false;
     }
   };
 
   const handleSaveButton = async () => {
-    const previousBookmarked = bookmarked;
-    setBookmarked(!bookmarked);
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+
+    const wasBookmarked = bookmarked;
+    setBookmarked(!wasBookmarked);
 
     try {
       const res = await toggleSaveProject(id);
       if (!res?.success) throw new Error(res?.message || "Action failed. Please try again.");
     } catch (err) {
-      setBookmarked(previousBookmarked);
+      setBookmarked(wasBookmarked);
       showToast("error", err?.message || "Action failed. Please try again.");
+    } finally {
+      isSavingRef.current = false;
     }
   };
 
