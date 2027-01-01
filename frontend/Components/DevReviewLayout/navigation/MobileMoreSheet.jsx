@@ -83,16 +83,16 @@ export default function MobileMoreSheet({
             {/* Drag Handle + Header */}
             <div className="pt-2.5 pb-3 px-4 border-b border-line shrink-0">
               <div className="w-10 h-1 rounded-full bg-line mx-auto mb-3" />
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-ink">Explore Workspace</h2>
-                  <p className="text-[11px] text-muted">Quick access to all pages</p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold text-ink truncate">Explore Workspace</h2>
+                  <p className="text-[11px] text-muted truncate">Quick access to all pages</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => navigate("/projects/create")}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" strokeWidth={2} />
                     <span>New Project</span>
@@ -179,7 +179,7 @@ export default function MobileMoreSheet({
             </div>
 
             {/* Footer Profile + Theme + Logout */}
-            <div className="p-3.5 border-t border-line bg-page/60 flex items-center justify-between gap-3 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+            <div className="p-3.5 border-t border-line bg-page/60 flex flex-wrap items-center justify-between gap-2.5 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={() => navigate("/profile/my")}
@@ -211,7 +211,7 @@ export default function MobileMoreSheet({
                     logout();
                   }}
                   aria-label="Log Out"
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-danger/10 text-danger text-xs font-medium hover:bg-danger/15 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 rounded-xl bg-danger/10 text-danger text-xs font-medium whitespace-nowrap shrink-0 hover:bg-danger/15 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
                   <span>Log Out</span>
