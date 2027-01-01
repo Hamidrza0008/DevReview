@@ -43,6 +43,7 @@ export default function CreateProjects() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showBackConfirm, setShowBackConfirm] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const redirectTimerRef = useRef(null);
 
@@ -75,6 +76,24 @@ export default function CreateProjects() {
     formData.liveUrl ||
     techStack.length > 0 ||
     thumbnail;
+
+  useEffect(() => {
+    if (!hasFormData || submitStatus === "success") return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasFormData, submitStatus]);
+
+  const handleBack = () => {
+    if (hasFormData && submitStatus !== "success") {
+      setShowBackConfirm(true);
+    } else {
+      router.back();
+    }
+  };
 
   const clearForm = () => {
     setFormData(INITIAL_FORM_DATA);
@@ -260,7 +279,7 @@ export default function CreateProjects() {
           <div className="flex items-center gap-3.5">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={handleBack}
               aria-label="Go back"
               className="w-9 h-9 rounded-xl bg-page border border-line text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
@@ -604,6 +623,16 @@ export default function CreateProjects() {
         title="Clear project form?"
         message="This will reset all fields, tech tags, and your uploaded thumbnail."
         confirmLabel="Clear Form"
+        variant="danger"
+      />
+
+      <ConfirmDialog
+        isOpen={showBackConfirm}
+        onClose={() => setShowBackConfirm(false)}
+        onConfirm={() => router.back()}
+        title="Discard unsaved project?"
+        message="You have unsaved project details. Leaving now will discard your draft."
+        confirmLabel="Discard"
         variant="danger"
       />
     </div>
